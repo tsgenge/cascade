@@ -24,4 +24,23 @@ public static class InfrastructureBuilderExtensions
 
         return builder;
     }
+
+    public static InfrastructureBuilder UsingAzureServiceBusSender(
+        this InfrastructureBuilder builder,
+        Action<ServiceBusSenderBuilder> configure)
+    {
+        return builder.UsingAzureServiceBusSender(name: null, configure);
+    }
+
+    public static InfrastructureBuilder UsingAzureServiceBusSender(
+        this InfrastructureBuilder builder,
+        string? name,
+        Action<ServiceBusSenderBuilder> configure)
+    {
+        var senderBuilder = new ServiceBusSenderBuilder(builder, name);
+        configure(senderBuilder);
+        senderBuilder.Build();
+
+        return builder;
+    }
 }
