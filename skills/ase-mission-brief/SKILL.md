@@ -1,11 +1,11 @@
 ---
 name: ase-mission-brief
-description: Draft, refine, and approve a Mission Brief (Agentic Software Engineering, Ahmed E. Hassan), the unit of delegation to an AI teammate. It covers goal and intent, conceptual plan, acceptance properties, curated context, autonomy envelope, and evidence obligation. Use when a human wants to start, scope, or delegate a task to an agent, asks for a mission, brief, or work order, or when a Mission Brief needs changing after a decision.
+description: Draft, refine, and approve a Mission Brief, the unit of delegation to an AI teammate. It covers goal and intent, conceptual plan, acceptance properties, curated context, autonomy envelope, and evidence obligation. Use when a human wants to start, scope, or delegate a task to an agent, asks for a mission, brief, or work order, or when a Mission Brief needs changing after a decision. This is the entry point for work under Agentic Software Engineering.
 ---
 
 # Mission Brief
 
-Template: [template.md](template.md). Save to `ase/missions/MB-NNNN/MB-NNNN-<slug>.md`. Allocate `NNNN` repo-wide: search `ase/missions/` for the highest existing `MB-` number and add one. Do not restart numbering inside a new mission folder.
+Template: [template.md](template.md). Save to `ase/missions/MB-NNNN/MB-NNNN-<slug>.md`. Allocate `NNNN` repo-wide: search `ase/missions/` for the highest existing `MB-` number and add one. Do not restart numbering inside a new mission folder. Alternatively, use the number provided by the human if they specify one.
 
 ## Roles
 
@@ -18,13 +18,13 @@ Template: [template.md](template.md). Save to `ase/missions/MB-NNNN/MB-NNNN-<slu
 - [ ] 1. Collect intent
 - [ ] 2. Load governing artifacts
 - [ ] 3. Draft
-- [ ] 4. Form the mission mentorship pack
+- [ ] 4. Form the mission-specific mentorship pack
 - [ ] 5. Completeness check
 - [ ] 6. Human approval
 ```
 
 1. **Collect intent.** Brainstorm with the human: objective, user value, non-goals, constraints, risks, candidate approaches. Ask at most 5 questions per round. Stop once every `[core]` section can be filled.
-2. **Load governing artifacts.** Read the cross-cutting Mentorship Pack in `ase/mentorship/` for owners and risk tiers, and the Workflow Runbook in `ase/runbooks/`. Record the runbook as `ID@version` in the frontmatter. Reference its checks and triggers from sections 6 and 7; do not copy them. Do not read every source pack; step 4 selects them.
+2. **Load governing artifacts.** Read the cross-cutting Mentorship Packs in `docs/constitution` for owners and risk tiers, and the Workflow Runbook in `docs/runbooks/`. Record the runbook as `ID@version` in the frontmatter. Reference its checks and triggers from sections 6 and 7; do not copy them. Do not read every source pack; step 4 selects them.
 3. **Draft.** Fill every `[core]` section. Fill `[extend]` sections only with content the human supplied. Write unknowns as `OPEN: <question>`. Never invent rules, owners, roles, or thresholds.
 4. **Form the mission mentorship pack.** Once section 4 names the touch set, use `ase-mentorship-pack` ("Form a mission pack") to write `ase/missions/MB-NNNN/mentorship/MP-MB-NNNN.md`. Set `mentorship:` to its path and list its `sources` under `mentorship_packs`. Cite mentorship rules from sections 5 and 7 by reference (`MP-<slug>@<v>#R-n`); do not copy them into the brief.
 5. **Completeness check.**

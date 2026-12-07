@@ -9,7 +9,7 @@ Two kinds of pack:
 
 | Kind | Template | Location | Authored by | Holds |
 |---|---|---|---|---|
-| Source pack | [template.md](template.md) | `ase/mentorship/MP-<slug>.md` | Human (agent drafts and proposes) | Canonical rules |
+| Source pack | [template.md](template.md) | `docs/constitution/MP-<slug>.md` | Human (agent drafts and proposes) | Canonical rules |
 | Mission pack | [mission-template.md](mission-template.md) | `ase/missions/MB-NNNN/mentorship/MP-MB-NNNN.md` | Agent, derived from source packs | Verbatim excerpts with references, nothing original |
 
 Agents executing a mission load the mission pack, not the source packs. Source packs are where rules change.
