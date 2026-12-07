@@ -1,0 +1,54 @@
+---
+name: ase-mission-brief
+description: Draft, refine, and approve a Mission Brief (Agentic Software Engineering, Ahmed E. Hassan), the unit of delegation to an AI teammate. It covers goal and intent, conceptual plan, acceptance properties, curated context, autonomy envelope, and evidence obligation. Use when a human wants to start, scope, or delegate a task to an agent, asks for a mission, brief, or work order, or when a Mission Brief needs changing after a decision.
+---
+
+# Mission Brief
+
+Template: [template.md](template.md). Save to `ase/missions/MB-NNNN/MB-NNNN-<slug>.md`. Allocate `NNNN` repo-wide: search `ase/missions/` for the highest existing `MB-` number and add one. Do not restart numbering inside a new mission folder.
+
+## Roles
+
+- The human authors and approves. The agent may draft.
+- Execution starts only against a brief with `status: approved` or `active`.
+
+## Drafting workflow
+
+```
+- [ ] 1. Collect intent
+- [ ] 2. Load governing artifacts
+- [ ] 3. Draft
+- [ ] 4. Form the mission mentorship pack
+- [ ] 5. Completeness check
+- [ ] 6. Human approval
+```
+
+1. **Collect intent.** Brainstorm with the human: objective, user value, non-goals, constraints, risks, candidate approaches. Ask at most 5 questions per round. Stop once every `[core]` section can be filled.
+2. **Load governing artifacts.** Read the cross-cutting Mentorship Pack in `ase/mentorship/` for owners and risk tiers, and the Workflow Runbook in `ase/runbooks/`. Record the runbook as `ID@version` in the frontmatter. Reference its checks and triggers from sections 6 and 7; do not copy them. Do not read every source pack; step 4 selects them.
+3. **Draft.** Fill every `[core]` section. Fill `[extend]` sections only with content the human supplied. Write unknowns as `OPEN: <question>`. Never invent rules, owners, roles, or thresholds.
+4. **Form the mission mentorship pack.** Once section 4 names the touch set, use `ase-mentorship-pack` ("Form a mission pack") to write `ase/missions/MB-NNNN/mentorship/MP-MB-NNNN.md`. Set `mentorship:` to its path and list its `sources` under `mentorship_packs`. Cite mentorship rules from sections 5 and 7 by reference (`MP-<slug>@<v>#R-n`); do not copy them into the brief.
+5. **Completeness check.**
+   - Every acceptance property has an ID (`AC-n`), a check method, and the evidence it requires.
+   - Every must-escalate item names a target role.
+   - Non-goals are not empty.
+   - Curated context holds pointers, not pasted content.
+   - The conceptual plan has checkpoints and slow-mode triggers, not a step script.
+   - No `OPEN:` items remain, unless the human explicitly accepts them.
+   - The mission pack exists, every touch-set path was matched against source pack `applies_to`, and every excluded invariant has a reason.
+6. **Approval.** Show the human a summary: objective, ACs, envelope, open items, and the mentorship selection (source packs included, invariants excluded, load-on-demand conditions). Approving the brief approves that selection; set the mission pack `status: active` with the brief. Do not set `status` from "looks good", "go", or "I'll accept or reject". The message must name this brief and say to approve it, and say separately if it should become `active`. If the artifact, the outcome, or any acceptance property is ambiguous, stop and ask. On an explicit approval, set `status: approved`, `approver`, and `approved` date.
+
+## Changing an approved brief
+
+- **Decision-bearing change** (for example, from a Consultation Request Pack): record a Resolution Record first. Then edit the brief, bump `version`, add a row to section 8, and append the RR ID to `resolutions`.
+- **Non-decision edit** (typo, pointer fix): bump `version` and add a row to section 8.
+- **Touch set change:** refresh the mission pack as well (`ase-mentorship-pack`, "Keep a mission pack current") and update `mentorship_packs`.
+- Never change an approved brief silently during execution.
+
+## Executing against a brief (agent)
+
+1. Read the brief, its mission mentorship pack (`mentorship:`), its Workflow Runbook, and the Continuity Pack if resuming. Load source Mentorship Packs only as the mission pack's Load on demand section directs.
+2. Pass the runbook entry gate.
+3. Stay inside the autonomy envelope. Make allowed decisions yourself and note them in the Continuity Pack.
+4. When you hit a must-escalate decision, a consult trigger, or a slow-mode trigger that requires a consult, use `ase-consultation-request`.
+5. At reset points, use `ase-continuity-pack`.
+6. At delivery, use `ase-merge-readiness`.

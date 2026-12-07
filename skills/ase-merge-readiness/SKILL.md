@@ -1,0 +1,35 @@
+---
+name: ase-merge-readiness
+description: Assemble or review a Merge-Readiness Pack (Agentic Software Engineering, Ahmed E. Hassan), the evidence bundle proving that delivered work meets its Mission Brief. It covers the scope-to-proof map, verification bundle, engineering hygiene, rationale, plan ledger, exploration archive, manifest, audit trail, risk and rollout, compliance, and integration readiness. Use when an agent finishes a mission or PR, before requesting review or merge, or when a human reviewer wants proof rather than a raw diff.
+---
+
+# Merge-Readiness Pack
+
+Template: [template.md](template.md). Save to `ase/missions/MB-NNNN/merge-readiness/MRP-NNNN-<slug>.md`, under the mission it belongs to, and link it from the PR description. Put the pack's Summary in the PR body. Allocate `NNNN` repo-wide: search `ase/missions/**/merge-readiness/` for the highest existing `MRP-` number and add one. Do not restart numbering inside a mission folder.
+
+## Assemble (agent)
+
+```
+- [ ] 1. Load governing artifacts
+- [ ] 2. Run required checks
+- [ ] 3. Scope-to-proof map
+- [ ] 4. Plan ledger
+- [ ] 5. Remaining sections
+- [ ] 6. Readiness level and summary
+```
+
+1. **Load governing artifacts:** the Mission Brief at its current version, the Workflow Runbook required outputs, the mission mentorship pack with its source pack versions, and all Resolution Records for the mission.
+2. **Run every required check now.** Record the command, result, and output location. Never report a check that was not run; write `not run: <reason>` instead.
+3. **Build the scope-to-proof map.** Every `AC-n` → check → evidence → status (`pass` | `fail` | `partial` | `not verified`). Do not omit an AC that failed.
+4. **Fill the plan ledger.** Compare conceptual plan checkpoints with what was executed. Give every divergence a rationale, plus a Resolution Record if the runbook requires approval for it.
+5. **Fill the remaining sections.** Always fill `[core]`. Fill `[extend]` where the runbook requires it or risk tier is high.
+6. **Set the readiness level** using the runbook definitions. Any `fail` or unapproved divergence means not merge-ready; say so in the Summary.
+
+Summary rules: five lines at most, covering readiness level, AC status counts, open risks, and decisions needed from the reviewer.
+
+## Review (human)
+
+1. Read the Summary, then the scope-to-proof map, then Risk and rollout.
+2. Drill into the verification bundle, plan ledger, and audit trail only as needed. Open the diff for the areas the pack flags or that you doubt.
+3. Decide `accept`, `changes required`, or `reject`. The reviewer's message must name this pack and one of those outcomes. If it does not, ask before recording anything. Record it with `ase-resolution-record`, linking this MRP.
+4. If the review revealed a reusable lesson, propose a source Mentorship Pack update (not a mission pack edit) or a Workflow Runbook gate through the Resolution Record's roll-back section.
