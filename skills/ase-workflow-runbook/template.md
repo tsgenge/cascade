@@ -5,6 +5,8 @@ version: 1
 status: draft            # draft | active | deprecated
 owner: <human>
 applies_to: <repos / paths / change classes>
+mission: none            # mission runbooks only: MB-NNNN
+parent: none             # mission runbooks only: WR-<slug>@<version> this deviates from
 risk_tiers:              # definitions used by Mission Briefs and packs
   low: <definition>
   medium: <definition>
@@ -12,6 +14,20 @@ risk_tiers:              # definitions used by Mission Briefs and packs
 ---
 
 # WR-<slug>: <title>
+
+<!-- Repo runbooks live at docs/runbooks/WR-<slug>.md and are canonical.
+     Mission runbooks live at ase/missions/MB-NNNN/WR-MB-NNNN.md and are
+     optional delta files: they list only deviations from `parent`, cite
+     parent entries as WR-<slug>@<v>#S-n / #C-n / #T-n, and number their own
+     new entries fresh. Omit sections with no mission-specific content. -->
+
+## 0. Deviations from parent runbook [core]
+
+<!-- Mission runbooks only. Repo runbooks omit this section. -->
+
+| Parent ref | Change (override / add / remove) | Rationale |
+|---|---|---|
+| WR-<slug>@<v>#T-1 | | |
 
 ## 1. Entry gate [core]
 

@@ -23,7 +23,7 @@ The default policy below applies unless the Mentorship Pack's governance section
 2. **Link** the triggering CRP and/or MRP. Do not copy content those packs already hold.
 3. **Rationale:** say why the option was chosen and what was rejected, and why.
 4. **Constraints and follow-on rules:** state them as `MUST` / `SHOULD` statements that future work can check.
-5. **Roll-back:** for each target (Mentorship Pack, Workflow Runbook, Mission Brief template / active brief), either propose the concrete edit or write `none`. Mentorship roll-back targets a source pack in `ase/mentorship/`, cited by rule (`MP-<slug>@<v>#R-n`) or as a new rule; never a mission pack. Apply edits only after approval, link the resulting versions, and refresh any active mission pack that lists the changed source.
+5. **Roll-back:** for each target (Mentorship Pack, Workflow Runbook, Mission Brief template / active brief), either propose the concrete edit or write `none`. Mentorship roll-back targets a source pack in `docs/constitution/`, cited by rule (`MP-<slug>@<v>#R-n`) or as a new rule; never a mission pack. Workflow Runbook roll-back targets the repo runbook in `docs/runbooks/` for reusable gates, checks, and triggers; mission runbooks (`WR-MB-NNNN`) are per-mission records and are only edited to reflect decisions inside that mission. Apply edits only after approval, link the resulting versions, and refresh any active mission pack that lists the changed source.
 6. **Supersession:** if this replaces an earlier record, set `supersedes` here, and on the old record set `superseded_by` and `status: superseded`.
 7. **Set `status: active`** once approval matches the tier.
 8. **Close the loop:**

@@ -50,7 +50,8 @@ superseded_by: none
 | Target | Change | Status |
 |---|---|---|
 | Mentorship Pack (source) | none / <proposed edit to MP-<slug>#R-n or new rule> | proposed / applied (MP-<slug>@<v>) |
-| Workflow Runbook | none / <proposed edit> | proposed / applied (WR-<slug>@<v>) |
+| Workflow Runbook (repo, `docs/runbooks/`) | none / <proposed gate, check, or trigger> | proposed / applied (WR-<slug>@<v>) |
+| Workflow Runbook (mission delta) | none / <proposed edit to WR-MB-NNNN> | proposed / applied (WR-MB-NNNN@<v>) |
 | Mission Brief (active / template) | none / <proposed edit> | proposed / applied (MB-0000@<v>) |
 
 ## 7. Supersession and history [extend]

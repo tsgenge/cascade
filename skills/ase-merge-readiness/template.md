@@ -3,6 +3,7 @@ id: MRP-0000
 title: <short title>
 mission: MB-0000@<version>
 runbook: WR-<slug>@<version>
+mission_runbook: none        # WR-MB-0000@<version>, only when the mission deviates
 mentorship: MP-MB-0000@<version>   # mission pack in force at delivery
 mentorship_packs:        # its sources
   - MP-<slug>@<version>
@@ -77,6 +78,7 @@ evidence:
 
 - **Mission Brief:** MB-0000@<version>
 - **Workflow Runbook:** WR-<slug>@<version>
+- **Mission Runbook:** none / WR-MB-0000@<version>
 - **Mentorship Packs:** MP-MB-0000@<version>, derived from MP-<slug>@<version>
 - **Resolution Records:**
 - **Consultation Request Packs raised:**

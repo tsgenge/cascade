@@ -63,7 +63,7 @@ Run this while drafting a Mission Brief, once its touch set (section 4 key files
 - [ ] 5. Link and approve with the brief
 ```
 
-1. **Select from frontmatter.** Read only the frontmatter of each pack in `ase/mentorship/` with `status: active`. Include:
+1. **Select from frontmatter.** Read only the frontmatter of each pack in `docs/constitution/` with `status: active`. Include:
    - the `cross-cutting` pack, always;
    - each `folder` pack whose `applies_to` globs match a path in the touch set;
    - each `domain` pack whose domain the brief names or whose area the touch set enters;

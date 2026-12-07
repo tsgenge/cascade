@@ -10,7 +10,8 @@ risk_tier: low           # low | medium | high (as defined in the Workflow Runbo
 mentorship: ase/missions/MB-0000/mentorship/MP-MB-0000.md   # focused pack the agent loads
 mentorship_packs:        # source packs it was derived from (its `sources`)
   - MP-<slug>@<version>
-runbook: WR-<slug>@<version>
+runbook: WR-<slug>@<version>   # repo-wide runbook in docs/runbooks/
+mission_runbook: none          # ase/missions/MB-0000/WR-MB-0000.md, only when the mission deviates
 continuity_pack: ase/missions/MB-0000/continuity/CP-MB-0000.md   # or "inline" to use a Current State section
 resolutions: []          # RR IDs that changed this brief
 created: <YYYY-MM-DD>
@@ -54,7 +55,7 @@ created: <YYYY-MM-DD>
 - **Mentorship Packs in scope:** <!-- mission pack path; source packs it draws on -->
 - **Domains / change classes:** <!-- used with key files to select source packs -->
 - **Mentorship rules relied on:** <!-- references such as MP-<slug>@<v>#R-n, not copies -->
-- **Workflow Runbook entry point:**
+- **Workflow Runbook entry point:** <!-- repo runbook ID@version; mission runbook path if any -->
 - **Examples to follow:**
 - **Data model notes:**
 - **Resuming from:** <!-- Continuity Pack link, or n/a -->

@@ -18,12 +18,12 @@ Template: [template.md](template.md). Save to `ase/missions/MB-NNNN/merge-readin
 - [ ] 6. Readiness level and summary
 ```
 
-1. **Load governing artifacts:** the Mission Brief at its current version, the Workflow Runbook required outputs, the mission mentorship pack with its source pack versions, and all Resolution Records for the mission.
+1. **Load governing artifacts:** the Mission Brief at its current version, the repo Workflow Runbook (`runbook:`) and the mission runbook (`mission_runbook:`) if one exists, together with their required outputs, the mission mentorship pack with its source pack versions, and all Resolution Records for the mission.
 2. **Run every required check now.** Record the command, result, and output location. Never report a check that was not run; write `not run: <reason>` instead.
 3. **Build the scope-to-proof map.** Every `AC-n` → check → evidence → status (`pass` | `fail` | `partial` | `not verified`). Do not omit an AC that failed.
 4. **Fill the plan ledger.** Compare conceptual plan checkpoints with what was executed. Give every divergence a rationale, plus a Resolution Record if the runbook requires approval for it.
 5. **Fill the remaining sections.** Always fill `[core]`. Fill `[extend]` where the runbook requires it or risk tier is high.
-6. **Set the readiness level** using the runbook definitions. Any `fail` or unapproved divergence means not merge-ready; say so in the Summary.
+6. **Set the readiness level** using the runbook definitions (repo runbook as modified by the mission runbook). Any `fail` or unapproved divergence means not merge-ready; say so in the Summary.
 
 Summary rules: five lines at most, covering readiness level, AC status counts, open risks, and decisions needed from the reviewer.
 
@@ -32,4 +32,4 @@ Summary rules: five lines at most, covering readiness level, AC status counts, o
 1. Read the Summary, then the scope-to-proof map, then Risk and rollout.
 2. Drill into the verification bundle, plan ledger, and audit trail only as needed. Open the diff for the areas the pack flags or that you doubt.
 3. Decide `accept`, `changes required`, or `reject`. The reviewer's message must name this pack and one of those outcomes. If it does not, ask before recording anything. Record it with `ase-resolution-record`, linking this MRP.
-4. If the review revealed a reusable lesson, propose a source Mentorship Pack update (not a mission pack edit) or a Workflow Runbook gate through the Resolution Record's roll-back section.
+4. If the review revealed a reusable lesson, propose a source Mentorship Pack update (not a mission pack edit) or a repo Workflow Runbook gate or trigger through the Resolution Record's roll-back section. Mission-runbook deviations that proved generally useful are promotion candidates for the repo runbook; record them as such in the RR.
