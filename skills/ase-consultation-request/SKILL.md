@@ -1,11 +1,13 @@
 ---
 name: ase-consultation-request
-description: Raise a Consultation Request Pack (Agentic Software Engineering, Ahmed E. Hassan), a structured, routable escalation that asks a human or role to decide at a decision boundary. It contains routing metadata, a one-sentence decision statement, options and trade-offs, evidence, blast radius and rollback, and a crisp question. Use when an agent hits a must-escalate decision, a Workflow Runbook escalation trigger, or anything outside the Mission Brief autonomy envelope, or when a human wants a decision framed for someone else.
+description: Raise a Consultation Request Pack, a structured, routable escalation that asks a human or role to decide at a decision boundary. It contains routing metadata, a one-sentence decision statement, options and trade-offs, evidence, blast radius and rollback, and a crisp question. Use when an agent hits a must-escalate decision, a Workflow Runbook escalation trigger, or anything outside the Mission Brief autonomy envelope, or when a human wants a decision framed for someone else.
 ---
 
 # Consultation Request Pack
 
-Template: [template.md](template.md). Save to `ase/missions/MB-NNNN/consults/CRP-NNNN-<slug>.md`, under the mission it belongs to. Allocate `NNNN` repo-wide: search `ase/missions/**/consults/` for the highest existing `CRP-` number and add one. Do not restart numbering inside a mission folder.
+Template: [template.md](references/template.md). Save to `<missionsPath>/MB-NNNN/consults/CRP-NNNN-<slug>.md`, under the mission it belongs to. Allocate `NNNN` repo-wide: search `<missionsPath>/**/consults/` for the highest existing `CRP-` number and add one. Do not restart numbering inside a mission folder.
+
+**Repo options.** This skill runs only inside a mission, so it never prompts for options itself. Read `missionsPath` from this skill's `references/options.json` (written by `ase-set-options` when the mission was set up) and use it wherever this skill says `ase/missions`; default `ase/missions` when unset.
 
 ## When to raise one
 

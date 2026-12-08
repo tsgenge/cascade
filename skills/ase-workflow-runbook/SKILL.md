@@ -1,6 +1,6 @@
 ---
 name: ase-workflow-runbook
-description: Author or extend a Workflow Runbook (Agentic Software Engineering, Ahmed E. Hassan), the execution SOP for agent work. It covers the entry gate, stages and gates, deterministic checks, exploration policy, ownership, escalation triggers, required outputs, layered readiness, plan ledger rules, commands and triggers, and traceability. Use when defining how agent work must be executed in a repo, adding gates or consult triggers, wiring packs into CI, hooks, or commands, or when a Mission Brief needs runbook behavior the repo-wide runbook does not cover. Repo-wide runbooks are canonical; mission runbooks are optional deviation files generated per mission.
+description: Author or extend a Workflow Runbook — the execution SOP for agent work, covering entry gates, stages, deterministic checks, escalation triggers, and required outputs. Use when defining how agent work must run in a repo, adding gates or consult triggers, wiring packs into CI or hooks, or when a Mission Brief needs behavior the repo runbook does not cover.
 ---
 
 # Workflow Runbook
@@ -9,10 +9,12 @@ Two kinds of runbook:
 
 | Kind | Template | Location | Authored by | Holds |
 |---|---|---|---|---|
-| Repo runbook | [template.md](template.md) | `docs/runbooks/WR-<slug>.md` | Human (agent drafts and proposes) | Canonical stages, gates, checks, triggers |
-| Mission runbook | [template.md](template.md) | `ase/missions/MB-NNNN/WR-MB-NNNN.md` | Agent, deviations only | Overrides, additions, and mission-specific gates; never restates the parent |
+| Repo runbook | [template.md](references/template.md) | `<workflowRunbookPath>/WR-<slug>.md` (default `docs/runbooks/`) | Human (agent drafts and proposes) | Canonical stages, gates, checks, triggers |
+| Mission runbook | [template.md](references/template.md) | `<missionsPath>/MB-NNNN/WR-MB-NNNN.md` | Agent, deviations only | Overrides, additions, and mission-specific gates; never restates the parent |
 
 A mission needs a mission runbook only when it deviates from every applicable repo runbook. Otherwise the Mission Brief's `runbook:` field points at the repo runbook directly and no `WR-MB-NNNN` is created.
+
+**Repo options.** On first invoke in a repo, read this skill's own `references/options.json`. If `workflowRunbookPath` or `missionsPath` is unset (`null`), invoke `ase-set-options` to prompt the human and write the values before proceeding; if `ase-set-options` is not installed locally, fetch `skills/ase-set-options/` from `https://github.com/tsgenge/ase` into this repo's `skills/` folder first. Use `workflowRunbookPath` wherever this skill says `docs/runbooks` (default `docs/runbooks`) and `missionsPath` wherever it says `ase/missions` (default `ase/missions`).
 
 ## Roles
 

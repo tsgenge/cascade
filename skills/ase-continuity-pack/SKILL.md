@@ -1,11 +1,13 @@
 ---
 name: ase-continuity-pack
-description: Write, update, or resume from a Continuity Pack (Agentic Software Engineering, Ahmed E. Hassan), the bounded, resumable state of a mission. It covers the current snapshot, decisions and constraints, next steps, dead ends, evidence pointers, and handoff metadata. Use at handoffs, before context compaction, on agent swap, at end of day, when pausing for a consult, or when resuming work on an existing Mission Brief.
+description: Write, update, or resume from a Continuity Pack, the bounded, resumable state of a mission. It covers the current snapshot, decisions and constraints, next steps, dead ends, evidence pointers, and handoff metadata. Use at handoffs, before context compaction, on agent swap, at end of day, when pausing for a consult, or when resuming work on an existing Mission Brief.
 ---
 
 # Continuity Pack
 
-Template: [template.md](template.md). Use one file per mission, at `ase/missions/MB-NNNN/continuity/CP-MB-NNNN.md`, overwritten in place (git keeps the history). The number matches the mission. If the Mission Brief sets `continuity_pack: inline`, maintain a `## Current State` section in the brief instead, using the same sections.
+Template: [template.md](references/template.md). Use one file per mission, at `<missionsPath>/MB-NNNN/continuity/CP-MB-NNNN.md`, overwritten in place (git keeps the history). The number matches the mission. If the Mission Brief sets `continuity_pack: inline`, maintain a `## Current State` section in the brief instead, using the same sections.
+
+**Repo options.** This skill runs only inside a mission, so it never prompts for options itself. Read `missionsPath` from this skill's `references/options.json` (written by `ase-set-options` when the mission was set up) and use it wherever this skill says `ase/missions`; default `ase/missions` when unset.
 
 ## When to update
 
