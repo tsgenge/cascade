@@ -66,7 +66,7 @@ Do not paste pack sections other than Summary — link to the pack instead. If `
 
 1. **Load governing artifacts:** the Mission Brief at its current version, the repo Workflow Runbook (`runbook:`) and the mission runbook (`mission_runbook:`) if one exists, together with their required outputs, the mission mentorship pack with its source pack versions, and all Resolution Records for the mission. Verify every post-brief decision has a linked RR — scan the diff for changes not covered by an AC or RR.
 2. **Run every required check now.** Record the command, result, and output location. Never report a check that was not run; write `not run: <reason>` instead.
-3. **Build the scope-to-proof map.** Every `AC-n` → check → evidence → status (`pass` | `fail` | `partial` | `not verified`). Do not omit an AC that failed.
+3. **Build the scope-to-proof map.** Every `AC-n` → check → evidence → status (`pass` | `fail` | `partial` | `not verified`). Do not omit an AC that failed. Each row's acceptance-property cell must restate the brief's AC text (verbatim or faithful condensation) — never the check method alone; the pack must be reviewable without opening the brief.
 4. **Fill the plan ledger.** Compare conceptual plan checkpoints with what was executed. Give every divergence a rationale, plus a Resolution Record if the runbook requires approval for it.
 5. **Fill the remaining sections.** Always fill `[core]`. Fill `[extend]` where the runbook requires it or risk tier is high.
 6. **Set the readiness level** using the runbook definitions (repo runbook as modified by the mission runbook). Any `fail` or unapproved divergence means not merge-ready; say so in the Summary.

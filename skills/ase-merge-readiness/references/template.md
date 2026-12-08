@@ -23,6 +23,10 @@ review_outcome: pending  # pending | accepted | changes-required | rejected (RR 
 
 ## 1. Scope-to-proof map [core]
 
+<!-- One row per AC-n from the Mission Brief. Column 1 restates the acceptance property
+     itself (verbatim or a faithful condensation) so the pack is reviewable without
+     cross-referencing the brief — do NOT substitute the check method for the AC text. -->
+
 | Acceptance property | Check | Evidence | Status |
 |---|---|---|---|
 | AC-1 | | <!-- pointer --> | pass / fail / partial / not verified |
