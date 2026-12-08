@@ -1,7 +1,7 @@
 ---
 id: MB-0004
 title: Drop net8.0 target from ReadModel and upgrade held-back packages
-version: 1
+version: 2
 status: approved
 owner: Tim Genge
 approver: Tim Genge
@@ -10,7 +10,7 @@ risk_tier: high          # high: breaking change to shipped package compatibilit
 mentorship: ase/missions/MB-0004/mentorship/MP-MB-0004.md
 mentorship_packs:
   - MP-cascade-core@2
-runbook: WR-cascade-dotnet@2
+runbook: WR-cascade-dotnet@3
 mission_runbook: none
 continuity_pack: ase/missions/MB-0004/continuity/CP-MB-0004.md
 resolutions: []
@@ -150,3 +150,4 @@ Clarifications land as deltas linked to a Resolution Record. This file is the ro
 |---|---|---|---|
 | 1 | 2026-12-08 | Initial | — |
 | 1 | 2026-12-08 | Status `draft` → `approved` on human instruction "I approve MB-0004" | — |
+| 2 | 2026-12-08 | `runbook:` pointer synced to WR-cascade-dotnet@3 after governance doc version bump (MB-0004 R-8 docs pass); no scope/envelope change | — |
