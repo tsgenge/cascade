@@ -9,7 +9,7 @@ mentorship_packs:
   - MP-cascade-core@2
 resolutions: []
 readiness: code-complete
-pr: pending
+pr: https://github.com/tsgenge/cascade/pull/38
 risk_tier: medium
 created: 2026-12-08
 review_outcome: pending
@@ -19,7 +19,7 @@ review_outcome: pending
 
 ## Summary [core]
 
-Code-complete pending human review (merge-ready requires pack approval). All 10 acceptance properties pass: contract reshaped (`Message` hardened, `SessionId` VO, `MessageOptions`), `IMessageSender` gained optional `MessageOptions` + per-message batch resolver, `AzureServiceBusSender` applies `ServiceBusMessage.SessionId`, and 8 new functional tests verify send/batch/session/missing-entity against the ASB emulator via raw `Azure.Messaging.ServiceBus` receivers. 559 tests green, 0 failures; `build-local.ps1` green. No open risks; no decisions needed beyond review acceptance. PR not yet raised — no `gh`/GitHub MCP in this environment; branch pushed, compare URL provided to human.
+Code-complete pending human review (merge-ready requires pack approval). All 10 acceptance properties pass: contract reshaped (`Message` hardened, `SessionId` VO, `MessageOptions`), `IMessageSender` gained optional `MessageOptions` + per-message batch resolver, `AzureServiceBusSender` applies `ServiceBusMessage.SessionId`, and 8 new functional tests verify send/batch/session/missing-entity against the ASB emulator via raw `Azure.Messaging.ServiceBus` receivers. 559 tests green, 0 failures; `build-local.ps1` green. No open risks; no decisions needed beyond review acceptance.
 
 ## 1. Scope-to-proof map [core]
 
