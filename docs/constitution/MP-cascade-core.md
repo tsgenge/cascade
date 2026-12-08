@@ -5,7 +5,7 @@ scope: cross-cutting
 applies_to: all
 summary: How the Cascade ESDM .NET solution is structured, built, tested, and packaged; global invariants for any change.
 parent: none
-version: 2
+version: 3
 status: active
 owner: Tim Genge
 ---
@@ -26,7 +26,7 @@ Rules are tagged `[invariant]` (must hold) or `[preference]` (guides trade-offs)
   - `src/tools/` — EventExtractor, AIContext, Testing
   - `tests/` — one test project per area plus `TestDomain`/`OtherTestDomain` fixture domains
 - **UI surfaces:** none (class libraries only).
-- **Tech stack:** .NET, multi-targeted `netstandard2.1;net10.0` (`Directory.Build.props`), `System.Text.Json`, xUnit + FluentAssertions + NSubstitute/Moq.
+- **Tech stack:** .NET, multi-targeted `netstandard2.1;net10.0` (`Directory.Build.props`; `CascadeEsdm.ReadModel` targets `net10.0` only), `System.Text.Json`, xUnit + FluentAssertions + NSubstitute/Moq.
 - **Agent role here:** implement approved Mission Briefs inside their autonomy envelope; escalate on runbook triggers.
 
 ## 2. Engineering intent [core]
@@ -97,3 +97,4 @@ Rules are tagged `[invariant]` (must hold) or `[preference]` (guides trade-offs)
 |---|---|---|---|---|
 | 1 | 2026-12-07 | Initial | MB-0001 drafting | Tim Genge |
 | 2 | 2026-12-08 | Added `src/contracts/` to map; new R-9 (Contracts referenced only by SharedKernel.Abstractions, transitive flow downstream); updated stale patterns pointer | RR-0001 | Tim Genge |
+| 3 | 2026-12-08 | Tech-stack line notes `CascadeEsdm.ReadModel` `net10.0`-only exception (net8.0 target dropped) | MB-0004 | Tim Genge |

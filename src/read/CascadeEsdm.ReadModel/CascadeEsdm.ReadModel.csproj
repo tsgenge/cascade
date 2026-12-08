@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
-        <TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+        <TargetFrameworks>net10.0</TargetFrameworks>
         <PackageId>CascadeEsdm.ReadModel</PackageId>
         <Description>View/Query implementation for the Cascade Event Sourcing framework</Description>
         <PackageIcon>icon.jpg</PackageIcon>
@@ -23,8 +23,8 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="AutoMapper" Version="16.3.0"/>
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.16"/>
+        <PackageReference Include="AutoMapper" Version="17.0.0"/>
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1"/>
     </ItemGroup>
 
     <ItemGroup>
