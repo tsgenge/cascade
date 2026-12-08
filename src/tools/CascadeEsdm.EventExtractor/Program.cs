@@ -4,29 +4,33 @@ using CascadeEsdm.EventExtractor.Diagnostics;
 using CascadeEsdm.EventExtractor.Generation;
 using CascadeEsdm.EventExtractor.Scanning;
 
-var sourceRootOption = new Option<string>(
-    name: "--source-root",
-    description: "Absolute path to the root directory of the source project.")
-{ IsRequired = true };
+var sourceRootOption = new Option<string>("--source-root")
+{
+    Description = "Absolute path to the root directory of the source project.",
+    Arity = ArgumentArity.ExactlyOne,
+};
 
-var outputDirOption = new Option<string>(
-    name: "--output-dir",
-    description: "Absolute path to the directory where the generated events assembly will be written.")
-{ IsRequired = true };
+var outputDirOption = new Option<string>("--output-dir")
+{
+    Description = "Absolute path to the directory where the generated events assembly will be written.",
+    Arity = ArgumentArity.ExactlyOne,
+};
 
-var rootNamespaceOption = new Option<string>(
-    name: "--root-namespace",
-    description: "The RootNamespace of the source project (passed from MSBuild $(RootNamespace)).")
-{ IsRequired = true };
+var rootNamespaceOption = new Option<string>("--root-namespace")
+{
+    Description = "The RootNamespace of the source project (passed from MSBuild $(RootNamespace)).",
+    Arity = ArgumentArity.ExactlyOne,
+};
 
-var assemblyNameOption = new Option<string?>(
-    name: "--assembly-name",
-    description: "Override the generated assembly name. Defaults to stripping a write-model suffix from RootNamespace and appending .Events.");
+var assemblyNameOption = new Option<string?>("--assembly-name")
+{
+    Description = "Override the generated assembly name. Defaults to stripping a write-model suffix from RootNamespace and appending .Events.",
+};
 
-var overwriteOption = new Option<bool>(
-    name: "--overwrite",
-    description: "When true, existing generated files are overwritten. When false (default), the .csproj is never overwritten and .cs files are only updated if changed.",
-    getDefaultValue: () => false);
+var overwriteOption = new Option<bool>("--overwrite")
+{
+    Description = "When true, existing generated files are overwritten. When false (default), the .csproj is never overwritten and .cs files are only updated if changed.",
+};
 
 var rootCommand = new RootCommand("Extracts IDomainEvent records from a CascadeEsdm WriteModel project into a standalone events assembly.")
 {
@@ -37,27 +41,21 @@ var rootCommand = new RootCommand("Extracts IDomainEvent records from a CascadeE
     overwriteOption,
 };
 
-rootCommand.SetHandler(
-    (string sourceRoot, string outputDir, string rootNamespace, string? assemblyName, bool overwrite) =>
+rootCommand.SetAction(parseResult =>
+{
+    var options = new ExtractorOptions
     {
-        var options = new ExtractorOptions
-        {
-            SourceRoot = sourceRoot,
-            OutputDir = outputDir,
-            RootNamespace = rootNamespace,
-            AssemblyName = assemblyName,
-            Overwrite = overwrite,
-        };
+        SourceRoot = parseResult.GetValue(sourceRootOption)!,
+        OutputDir = parseResult.GetValue(outputDirOption)!,
+        RootNamespace = parseResult.GetValue(rootNamespaceOption)!,
+        AssemblyName = parseResult.GetValue(assemblyNameOption),
+        Overwrite = parseResult.GetValue(overwriteOption),
+    };
 
-        Run(options);
-    },
-    sourceRootOption,
-    outputDirOption,
-    rootNamespaceOption,
-    assemblyNameOption,
-    overwriteOption);
+    Run(options);
+});
 
-return await rootCommand.InvokeAsync(args);
+return await rootCommand.Parse(args).InvokeAsync();
 
 static void Run(ExtractorOptions options)
 {

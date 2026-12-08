@@ -4,6 +4,7 @@ using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.Contracts.Security;
 using CascadeEsdm.Contracts.ValueObjects;
 using FluentAssertions;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace CascadeEsdm.ReadModel.UnitTests.UnitTests.Projecting.Configuration;
 
@@ -28,7 +29,7 @@ public class EventCapabilityEvaluatorTests
         {
             cfg.AddProfile(new GlobalViewProfile());
             cfg.AddProfile(rootProfile);
-        });
+        }, NullLoggerFactory.Instance);
         var evaluator = new EventCapabilityEvaluator<ItemView>(register);
         return (evaluator, mapperConfig.CreateMapper());
     }

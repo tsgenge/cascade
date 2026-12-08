@@ -2,6 +2,7 @@ using AutoMapper;
 using CascadeEsdm.ReadModel.Projecting;
 using CascadeEsdm.ReadModel.Projecting.Configuration;
 using FluentAssertions;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace CascadeEsdm.ReadModel.UnitTests.UnitTests.Projecting.Configuration;
 
@@ -13,7 +14,7 @@ public class ValidationTests
         var config = new NoPartitionConfiguration();
         var register = new ViewEventRegister<ItemView>();
         var rootProfile = new RootViewProfile<ItemView>(register, [config]);
-        _ = new MapperConfiguration(cfg => cfg.AddProfile(rootProfile));
+        _ = new MapperConfiguration(cfg => cfg.AddProfile(rootProfile), NullLoggerFactory.Instance);
 
         var act = () => config.Validate();
 
@@ -26,7 +27,7 @@ public class ValidationTests
         var config = new NoEventsConfiguration();
         var register = new ViewEventRegister<ItemView>();
         var rootProfile = new RootViewProfile<ItemView>(register, [config]);
-        _ = new MapperConfiguration(cfg => cfg.AddProfile(rootProfile));
+        _ = new MapperConfiguration(cfg => cfg.AddProfile(rootProfile), NullLoggerFactory.Instance);
 
         var act = () => config.Validate();
 
@@ -39,7 +40,7 @@ public class ValidationTests
         var config = new NoMutationConfiguration();
         var register = new ViewEventRegister<ItemView>();
         var rootProfile = new RootViewProfile<ItemView>(register, [config]);
-        _ = new MapperConfiguration(cfg => cfg.AddProfile(rootProfile));
+        _ = new MapperConfiguration(cfg => cfg.AddProfile(rootProfile), NullLoggerFactory.Instance);
 
         var act = () => config.Validate();
 
@@ -52,7 +53,7 @@ public class ValidationTests
         var config = new FullItemConfiguration();
         var register = new ViewEventRegister<ItemView>();
         var rootProfile = new RootViewProfile<ItemView>(register, [config]);
-        _ = new MapperConfiguration(cfg => cfg.AddProfile(rootProfile));
+        _ = new MapperConfiguration(cfg => cfg.AddProfile(rootProfile), NullLoggerFactory.Instance);
 
         var act = () => config.Validate();
 
