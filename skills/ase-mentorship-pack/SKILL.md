@@ -1,6 +1,6 @@
 ---
 name: ase-mentorship-pack
-description: Create, maintain, and propose updates to Mentorship Packs (Agentic Software Engineering, Ahmed E. Hassan), a team's reusable rulebook for AI teammates, and form the focused mission pack an agent loads for one Mission Brief. Source packs cover the system map, engineering intent, operating playbook, context engineering rules, governance and safety, and lifecycle, and are scoped cross-cutting, domain, folder, or change-class. Use when setting up project or team norms for agents, codifying how a domain, folder, or class of change is done, converting AGENTS.md, CLAUDE.md, or rules files into packs, drafting a Mission Brief that needs its mentorship selected, or after a human corrects agent work and a reusable principle should be proposed.
+description: Create, maintain, and propose updates to Mentorship Packs — reusable human-approved rulebooks that scope agent behavior across the system, a domain, a folder, or a change class, plus the focused mission pack derived from them for one Mission Brief. Use when setting up team norms for agents, codifying how an area is worked, converting AGENTS.md or rules files into packs, drafting a Mission Brief, or proposing a rule after a human corrects agent work.
 ---
 
 # Mentorship Pack
@@ -9,10 +9,12 @@ Two kinds of pack:
 
 | Kind | Template | Location | Authored by | Holds |
 |---|---|---|---|---|
-| Source pack | [template.md](template.md) | `docs/constitution/MP-<slug>.md` | Human (agent drafts and proposes) | Canonical rules |
-| Mission pack | [mission-template.md](mission-template.md) | `ase/missions/MB-NNNN/mentorship/MP-MB-NNNN.md` | Agent, derived from source packs | Verbatim excerpts with references, nothing original |
+| Source pack | [template.md](references/template.md) | `<mentorshipPackPath>/MP-<slug>.md` (default `docs/constitution/`) | Human (agent drafts and proposes) | Canonical rules |
+| Mission pack | [mission-template.md](references/mission-template.md) | `<missionsPath>/MB-NNNN/mentorship/MP-MB-NNNN.md` | Agent, derived from source packs | Verbatim excerpts with references, nothing original |
 
 Agents executing a mission load the mission pack, not the source packs. Source packs are where rules change.
+
+**Repo options.** On first invoke in a repo, read this skill's own `references/options.json`. If `mentorshipPackPath` or `missionsPath` is unset (`null`), invoke `ase-set-options` to prompt the human and write the values before proceeding; if `ase-set-options` is not installed locally, fetch `skills/ase-set-options/` from `https://github.com/tsgenge/ase` into this repo's `skills/` folder first. Use `mentorshipPackPath` wherever this skill says `docs/constitution` (default `docs/constitution`) and `missionsPath` wherever it says `ase/missions` (default `ase/missions`).
 
 ## Source pack scopes
 
@@ -63,7 +65,7 @@ Run this while drafting a Mission Brief, once its touch set (section 4 key files
 - [ ] 5. Link and approve with the brief
 ```
 
-1. **Select from frontmatter.** Read only the frontmatter of each pack in `docs/constitution/` with `status: active`. Include:
+1. **Select from frontmatter.** Read only the frontmatter of each pack in `<mentorshipPackPath>` (see "Repo paths") with `status: active`. Include:
    - the `cross-cutting` pack, always;
    - each `folder` pack whose `applies_to` globs match a path in the touch set;
    - each `domain` pack whose domain the brief names or whose area the touch set enters;

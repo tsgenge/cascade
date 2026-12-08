@@ -1,11 +1,15 @@
 ---
 name: ase-resolution-record
-description: Record a Resolution Record (Agentic Software Engineering, Ahmed E. Hassan), the durable, version-controlled decision that closes a Consultation Request Pack or a Merge-Readiness Pack review. It contains the decision outcome, rationale, constraints and follow-on rules, approvals, linked evidence, roll-back into Mentorship Packs, Workflow Runbooks, and Mission Briefs, and supersession. Use when a human answers a consult, accepts or rejects merge-ready work, makes a decision that should outlive the chat, or supersedes an earlier decision.
+description: Record a Resolution Record — the durable version-controlled decision that closes a Consultation Request Pack or a merge review, capturing outcome, rationale, approvals, linked evidence, and roll-back. Use when a human answers a consult, accepts or rejects merge-ready work, makes a decision that should outlive the chat, or supersedes an earlier decision.
 ---
 
 # Resolution Record
 
-Template: [template.md](template.md). Save to `ase/missions/MB-NNNN/resolutions/RR-NNNN-<slug>.md`, under the mission it belongs to. Allocate `NNNN` repo-wide: search `ase/missions/**/resolutions/` for the highest existing `RR-` number and add one. Do not restart numbering inside a mission folder.
+Template: [template.md](references/template.md). Save to `<missionsPath>/MB-NNNN/resolutions/RR-NNNN-<slug>.md`, under the mission it belongs to. Allocate `NNNN` repo-wide: search `<missionsPath>/**/resolutions/` for the highest existing `RR-` number and add one. Do not restart numbering inside a mission folder.
+
+**Repo options.** This skill runs only inside a mission, so it never prompts for options itself. Read `missionsPath` from this skill's `references/options.json` (written by `ase-set-options` when the mission was set up) and use it wherever this skill says `ase/missions`; default `ase/missions` when unset.
+
+**Repo paths.** Resolve `<mentorshipPackPath>` from this repo's `ase-mentorship-pack` skill `references/options.json` and `<workflowRunbookPath>` from `ase-workflow-runbook`'s; use the defaults (`docs/constitution/`, `docs/runbooks/`) when unset.
 
 ## Authorship (risk-tiered)
 
@@ -23,7 +27,7 @@ The default policy below applies unless the Mentorship Pack's governance section
 2. **Link** the triggering CRP and/or MRP. Do not copy content those packs already hold.
 3. **Rationale:** say why the option was chosen and what was rejected, and why.
 4. **Constraints and follow-on rules:** state them as `MUST` / `SHOULD` statements that future work can check.
-5. **Roll-back:** for each target (Mentorship Pack, Workflow Runbook, Mission Brief template / active brief), either propose the concrete edit or write `none`. Mentorship roll-back targets a source pack in `docs/constitution/`, cited by rule (`MP-<slug>@<v>#R-n`) or as a new rule; never a mission pack. Workflow Runbook roll-back targets the repo runbook in `docs/runbooks/` for reusable gates, checks, and triggers; mission runbooks (`WR-MB-NNNN`) are per-mission records and are only edited to reflect decisions inside that mission. Apply edits only after approval, link the resulting versions, and refresh any active mission pack that lists the changed source.
+5. **Roll-back:** for each target (Mentorship Pack, Workflow Runbook, Mission Brief template / active brief), either propose the concrete edit or write `none`. Mentorship roll-back targets a source pack in `<mentorshipPackPath>` (default `docs/constitution/`), cited by rule (`MP-<slug>@<v>#R-n`) or as a new rule; never a mission pack. Workflow Runbook roll-back targets the repo runbook in `<workflowRunbookPath>` (default `docs/runbooks/`) for reusable gates, checks, and triggers; mission runbooks (`WR-MB-NNNN`) are per-mission records and are only edited to reflect decisions inside that mission. Apply edits only after approval, link the resulting versions, and refresh any active mission pack that lists the changed source.
 6. **Supersession:** if this replaces an earlier record, set `supersedes` here, and on the old record set `superseded_by` and `status: superseded`.
 7. **Set `status: active`** once approval matches the tier.
 8. **Close the loop:**
