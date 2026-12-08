@@ -1,7 +1,7 @@
 ---
 id: CRP-0004
 title: Cosmos DB SDK needs Newtonsoft.Json at runtime — new explicit dependency required
-status: open
+status: resolved
 owner: Devin (agent/session)
 target_role: Tim Genge
 risk_tier: medium
@@ -9,7 +9,7 @@ urgency: blocking
 trigger: WR-cascade-dotnet T-3 — new external NuGet dependency becomes necessary
 mission: MB-0003@1
 continuity_pack: ase/missions/MB-0003/continuity/CP-MB-0003.md
-resolution: none
+resolution: RR-0004
 created: 2026-12-08
 ---
 

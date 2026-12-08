@@ -1,7 +1,7 @@
 ---
 id: MB-0003
 title: NuGet package upgrade — all dependencies to latest stable
-version: 1
+version: 2
 status: approved
 owner: Tim Genge
 approver: Tim Genge
@@ -13,7 +13,7 @@ mentorship_packs:
 runbook: WR-cascade-dotnet@2
 mission_runbook: none
 continuity_pack: ase/missions/MB-0003/continuity/CP-MB-0003.md
-resolutions: []
+resolutions: [RR-0002, RR-0003, RR-0004]
 created: 2026-12-08
 ---
 
@@ -24,8 +24,8 @@ created: 2026-12-08
 - **Objective:** Review every external NuGet `PackageReference` in the repo and upgrade each to the latest stable (non-prerelease) release, skipping packages whose current line carries restrictive or commercial licensing. Eliminate all vulnerability warnings and all package-related build warnings resolvable by the upgrades. Verify the result with the full build and test suite, delivered as a single PR/commit set.
 - **User value:** dependencies are current and supported, reducing compatibility and vulnerability debt across all shipped packages and test projects.
 - **Non-goals:**
-  - No production code changes — if an upgrade requires code changes, raise a Consultation Request Pack and wait for a decision (human direction at drafting).
-  - No new external NuGet dependencies (T-3 applies if one becomes necessary).
+  - No production code changes — if an upgrade requires code changes, raise a Consultation Request Pack and wait for a decision (human direction at drafting). *Amended by RR-0002 (Program.cs port for System.CommandLine 2.0.16) and RR-0003 (MapperConfiguration call-site port for AutoMapper 16.3.0).*
+  - No new external NuGet dependencies (T-3 applies if one becomes necessary). *Amended by RR-0004: Newtonsoft.Json 13.0.4 approved for CascadeEsdm.Storage.CosmosDb only.*
   - No FluentAssertions upgrade — it is now commercially licensed; it stays at `6.12.0` (human direction at drafting).
   - No upgrade of internal `CascadeEsdm.*` package references — they are versioned via `$(CascadeVersion)`; the two hardcoded `1.0.116` references in `tests/CascadeEsdm.OtherTestDomain*/` are investigated but not bumped without a decision.
   - No target-framework changes (`netstandard2.1;net10.0` stays), no SDK pinning changes, no CI workflow changes, no package publishing or version bumps of shipped packages.
@@ -151,3 +151,6 @@ Clarifications land as deltas linked to a Resolution Record. This file is the ro
 |---|---|---|---|
 | 1 | 2026-12-08 | Initial (incl. AC-8/AC-9 vulnerability + NU* warning elimination, baseline measured) | — |
 | 1 | 2026-12-08 | Status `draft` → `approved` on human instruction "Please approve the MB and commit" | — |
+| 2 | 2026-12-08 | CRP-0002 resolved: System.CommandLine → 2.0.16 with Program.cs port (Option B; 3.0.1 deferred) | RR-0002 |
+| 2 | 2026-12-08 | CRP-0003 resolved: AutoMapper → 16.3.0 under dual license (Option B; 17.0.0 deferred — no net8.0 asset); non-goal annotations added | RR-0003 |
+| 2 | 2026-12-08 | CRP-0004 resolved: Newtonsoft.Json 13.0.4 added to Storage.CosmosDb (Option A, confirmed required by Cosmos 3.64.0) | RR-0004 |

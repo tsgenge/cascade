@@ -1,7 +1,7 @@
 ---
 id: CRP-0002
 title: System.CommandLine — stay on beta or upgrade to stable (code change required)
-status: open
+status: resolved
 owner: Devin (agent/session)
 target_role: Tim Genge
 risk_tier: medium
@@ -9,7 +9,7 @@ urgency: blocking
 trigger: MB-0003 envelope: any upgrade requiring production or test code changes → CRP
 mission: MB-0003@1
 continuity_pack: ase/missions/MB-0003/continuity/CP-MB-0003.md
-resolution: none
+resolution: RR-0002
 created: 2026-12-08
 ---
 
