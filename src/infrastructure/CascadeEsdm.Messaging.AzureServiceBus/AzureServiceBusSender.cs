@@ -13,7 +13,8 @@ internal class AzureServiceBusSender : IMessageSender
         _client = client ?? throw new ArgumentNullException(nameof(client));
     }
 
-    public async Task SendAsync(string queueOrTopic, Message message, CancellationToken cancellationToken)
+    public async Task SendAsync(string queueOrTopic, Message message, MessageOptions? options = null,
+        CancellationToken cancellationToken = default)
     {
         if (message == null)
             throw new ArgumentNullException(nameof(message));
@@ -24,7 +25,7 @@ internal class AzureServiceBusSender : IMessageSender
 
         try
         {
-            var serviceBusMessage = CreateServiceBusMessage(message);
+            var serviceBusMessage = CreateServiceBusMessage(message, options);
             await sender.SendMessageAsync(serviceBusMessage, cancellationToken);
         }
         catch (ServiceBusException ex) when (ex.Reason == ServiceBusFailureReason.MessagingEntityNotFound)
@@ -33,7 +34,8 @@ internal class AzureServiceBusSender : IMessageSender
         }
     }
 
-    public async Task SendBatchAsync(string queueOrTopic, IEnumerable<Message> messages, CancellationToken cancellationToken)
+    public async Task SendBatchAsync(string queueOrTopic, IEnumerable<Message> messages,
+        Func<Message, MessageOptions?>? optionsResolver = null, CancellationToken cancellationToken = default)
     {
         if (messages == null)
             throw new ArgumentNullException(nameof(messages));
@@ -48,7 +50,9 @@ internal class AzureServiceBusSender : IMessageSender
 
         try
         {
-            var serviceBusMessages = messageList.Select(CreateServiceBusMessage).ToList();
+            var serviceBusMessages = messageList
+                .Select(m => CreateServiceBusMessage(m, optionsResolver?.Invoke(m)))
+                .ToList();
             
             var currentIndex = 0;
             while (currentIndex < serviceBusMessages.Count)
@@ -80,9 +84,12 @@ internal class AzureServiceBusSender : IMessageSender
         }
     }
 
-    private static ServiceBusMessage CreateServiceBusMessage(Message message)
+    private static ServiceBusMessage CreateServiceBusMessage(Message message, MessageOptions? options)
     {
         var serviceBusMessage = new ServiceBusMessage(message.Body);
+
+        if (options?.SessionId is { } sessionId)
+            serviceBusMessage.SessionId = sessionId.Value;
 
         foreach (var property in message.ApplicationProperties)
         {

@@ -7,7 +7,7 @@ public record Message
 
     public Message(string body, IReadOnlyDictionary<string, object> applicationProperties)
     {
-        Body = body;
-        ApplicationProperties = applicationProperties;
+        Body = body ?? throw new ArgumentNullException(nameof(body));
+        ApplicationProperties = applicationProperties ?? throw new ArgumentNullException(nameof(applicationProperties));
     }
 }
