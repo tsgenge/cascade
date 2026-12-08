@@ -16,12 +16,10 @@
   
   <ItemGroup Condition="'$(UseProjectReferences)' == 'true'">
     <ProjectReference Include="..\..\shared\CascadeEsdm.SharedKernel.Abstractions\CascadeEsdm.SharedKernel.Abstractions.csproj" />
-    <ProjectReference Include="..\..\contracts\CascadeEsdm.Contracts\CascadeEsdm.Contracts.csproj" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(UseProjectReferences)' != 'true'">
     <PackageReference Include="CascadeEsdm.SharedKernel.Abstractions" Version="$(CascadeVersion)" />
-    <PackageReference Include="CascadeEsdm.Contracts" Version="$(CascadeVersion)" />
   </ItemGroup>
 
   <ItemGroup>
