@@ -5,10 +5,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\..\src\read\CascadeEsdm.ReadModel\CascadeEsdm.ReadModel.csproj" />
   </ItemGroup>
 

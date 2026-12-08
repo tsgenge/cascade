@@ -5,6 +5,8 @@ using CascadeEsdm.ReadModel.Projecting.Configuration;
 using CascadeEsdm.ReadModel.Projecting.Decorators;
 using CascadeEsdm.SharedKernel.Composition;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace CascadeEsdm.ReadModel.Composition;
 
@@ -53,7 +55,7 @@ public static class ReadModelBuilderExtensions
                 var profile = ActivatorUtilities.CreateInstance(sp, viewProfileType);
                 cfg.AddProfile((Profile)profile);
             }
-        }));
+        }, sp.GetService<ILoggerFactory>() ?? NullLoggerFactory.Instance));
 
         services.AddScoped(sp =>
         {

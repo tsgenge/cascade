@@ -12,9 +12,10 @@
         <None Include="docs\icon.jpg" Pack="true" PackagePath="\"/>
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="Microsoft.Azure.Cosmos" Version="3.57.0"/>
-        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.3"/>
-        <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.3"/>
+        <PackageReference Include="Microsoft.Azure.Cosmos" Version="3.64.0"/>
+        <PackageReference Include="Newtonsoft.Json" Version="13.0.4"/>
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16"/>
+        <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.16"/>
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="..\..\shared\CascadeEsdm.SharedKernel\CascadeEsdm.SharedKernel.csproj"/>

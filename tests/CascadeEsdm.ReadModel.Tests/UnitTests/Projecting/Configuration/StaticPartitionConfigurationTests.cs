@@ -4,6 +4,7 @@ using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.Contracts.Security;
 using CascadeEsdm.Contracts.ValueObjects;
 using FluentAssertions;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace CascadeEsdm.ReadModel.UnitTests.UnitTests.Projecting.Configuration;
 
@@ -30,7 +31,7 @@ public class StaticPartitionConfigurationTests
         {
             cfg.AddProfile(new GlobalViewProfile());
             cfg.AddProfile(rootProfile);
-        });
+        }, NullLoggerFactory.Instance);
         configuration.Validate();
         return mapperConfig.CreateMapper();
     }

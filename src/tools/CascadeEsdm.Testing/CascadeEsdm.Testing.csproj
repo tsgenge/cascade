@@ -13,6 +13,6 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="System.Threading.Channels" Version="4.5.0"/>
+        <PackageReference Include="System.Threading.Channels" Version="11.0.1"/>
     </ItemGroup>
 </Project>
