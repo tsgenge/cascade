@@ -21,7 +21,7 @@ created: 2026-12-08
 
 ## 1. Goal and intent [core]
 
-- **Objective:** Review every external NuGet `PackageReference` in the repo and upgrade each to the latest stable (non-prerelease) release, skipping packages whose current line carries restrictive or commercial licensing. Verify the result with the full build and test suite, delivered as a single PR/commit set.
+- **Objective:** Review every external NuGet `PackageReference` in the repo and upgrade each to the latest stable (non-prerelease) release, skipping packages whose current line carries restrictive or commercial licensing. Eliminate all vulnerability warnings and all package-related build warnings resolvable by the upgrades. Verify the result with the full build and test suite, delivered as a single PR/commit set.
 - **User value:** dependencies are current and supported, reducing compatibility and vulnerability debt across all shipped packages and test projects.
 - **Non-goals:**
   - No production code changes — if an upgrade requires code changes, raise a Consultation Request Pack and wait for a decision (human direction at drafting).
@@ -37,6 +37,7 @@ created: 2026-12-08
   - `netstandard2.1` compatibility preserved in shipped code (MP-cascade-core@2#R-3); an upgrade that breaks the `netstandard2.1` target is a stop-and-consult, not a silent retarget.
   - `UseProjectReferences`/`$(CascadeVersion)` dual-reference pattern holds for every touched csproj (MP-cascade-core@2#R-7).
   - Functional/integration tests use testcontainers and require Docker; they must run, not be skipped, for C-2.
+  - Upgrades must not introduce new build warnings of any kind; total warning count must strictly decrease.
 
 ## 2. Conceptual plan [core]
 
@@ -65,6 +66,8 @@ created: 2026-12-08
   - AC-5: `dotnet test --configuration Release --no-build` passes, including testcontainer-backed functional tests (Docker available).
   - AC-6: `./build-local.ps1 -SkipTests` and `./build-local.ps1` both pass, including the `UseProjectReferences=false` pack path.
   - AC-7: An old→new version mapping with license notes for every bumped package is recorded as evidence in the Continuity/Merge-Readiness Packs.
+  - AC-8: Zero vulnerability warnings: `dotnet list package --vulnerable --include-transitive` reports no vulnerable packages and the build emits no NU190x warnings. Baseline: AutoMapper 13.0.1 (3 high-severity advisories, direct in `CascadeEsdm.ReadModel` + transitive in `CascadeEsdm.ReadModel.Tests`) and SSH.NET 2025.1.0 (2 high-severity advisories, transitive in `CascadeEsdm.WriteModel.Tests`).
+  - AC-9: All package-related (NU*) build warnings are resolved or individually recorded with justification — target is 100% elimination, not a percentage. Baseline: 44 NU* occurrences (38 NU1903 + 6 NU1504 duplicate `xunit.runner.visualstudio` in `CascadeEsdm.ReadModel.Tests.csproj`, removable by deleting the duplicate reference). Any NU* warning that survives must be explained in the Merge-Readiness Pack.
 - **Preconditions:** baseline `dotnet build` and `dotnet test` green on the current checkout; Docker running for functional tests.
 - **Postconditions:** all dependencies current per policy; build and full test suite green; single commit set/PR; evidence trail complete.
 - **Budgets:** none specified.
@@ -85,6 +88,7 @@ created: 2026-12-08
   - `Microsoft.Extensions.*` 10.x packages may not support `netstandard2.1`; projects multi-targeting `netstandard2.1;net10.0` could break on upgrade — verify per-project TFM before bumping.
   - `System.Text.Json` 8.0.5 is pinned only for `netstandard2.1`; newer STJ majors may lack netstandard2.1 assets — keep latest compatible if so and record.
   - `UseProjectReferences=false` path swaps internal `ProjectReference`s for `PackageReference`s with `$(CascadeVersion)`; C-3 must pass after edits.
+  - Baseline build emits 47 warnings: 44 NU* (package-related) + ~50 CS* occurrences across TFMs (nullable CS86xx, obsolete CS0618 incl. first-party `ICommandExecutor<>` obsoletions, CS0219). CS* warnings are first-party and out of scope unless an upgrade adds new ones.
 - **Mentorship Packs in scope:** `ase/missions/MB-0003/mentorship/MP-MB-0003.md` (sources: MP-cascade-core@2)
 - **Domains / change classes:** packaging, dependency-management; dependency-upgrade
 - **Mentorship rules relied on:** MP-cascade-core@2#R-1, R-3, R-6, R-7, R-8, R-9 (invariants); R-2, R-4 not binding (no domain contracts or serialization components touched); R-5 preference not load-bearing
@@ -112,6 +116,8 @@ created: 2026-12-08
 | AC-5 | `dotnet test --configuration Release --no-build` (C-2) | Test counts/results; Docker confirmed for functional tests |
 | AC-6 | `./build-local.ps1 -SkipTests` (C-3) and `./build-local.ps1` (C-4) | Command + outcome; pack-order verification |
 | AC-7 | Version mapping table | Old→new→license table in Merge-Readiness Pack |
+| AC-8 | `dotnet list package --vulnerable --include-transitive`; build log grep for `NU190` | Clean output / zero matches; baseline table in Continuity Pack |
+| AC-9 | Build log grep for `warning NU` after clean restore | Zero NU* warnings, or per-warning justification recorded; warning-count delta vs baseline (47) |
 
 - **Required checks / test tiers:** WR-cascade-dotnet C-1, C-2, C-3 at S-3 (csproj/packaging files change); C-4 at S-4 per medium risk tier. R-8 docs check at S-4: verify `docs/` and `README.md`/`NUGET_PUBLISHING.md` contain no stale version references.
 
@@ -122,6 +128,8 @@ created: 2026-12-08
   - Grouping/order of version bumps and commit boundaries within the single PR/commit set.
   - Recording skip rationale for license/prerelease-only/no-newer-stable cases.
   - Whether the hardcoded `1.0.116` internal references are stale pins (align to `$(CascadeVersion)` per R-7) or deliberate — decided at S-1 and recorded; changing them is allowed only if clearly stale.
+  - Removing the duplicate `xunit.runner.visualstudio` `PackageReference` in `CascadeEsdm.ReadModel.Tests.csproj` (fixes NU1504; csproj edit, no code change).
+  - Pinning a transitive vulnerable package (e.g. SSH.NET) to a fixed version via an explicit `PackageReference` if no parent upgrade resolves it — treat as T-3 consult first since it adds a reference.
   - Internal refactors of props/csproj structure that preserve semantics (e.g. conditional groups) without adding packages.
 - **Must escalate** (decision → target role):
   - Any production or test code change required by an upgrade → Tim Genge via CRP (mission-specific trigger, human direction at drafting)
@@ -141,4 +149,4 @@ Clarifications land as deltas linked to a Resolution Record. This file is the ro
 
 | Version | Date | Change | Resolution Record |
 |---|---|---|---|
-| 1 | 2026-12-08 | Initial | — |
+| 1 | 2026-12-08 | Initial (incl. AC-8/AC-9 vulnerability + NU* warning elimination, baseline measured) | — |
