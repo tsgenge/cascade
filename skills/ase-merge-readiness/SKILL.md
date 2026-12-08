@@ -7,6 +7,44 @@ description: Assemble or review a Merge-Readiness Pack (Agentic Software Enginee
 
 Template: [template.md](template.md). Save to `ase/missions/MB-NNNN/merge-readiness/MRP-NNNN-<slug>.md`, under the mission it belongs to, and link it from the PR description. Put the pack's Summary in the PR body. Allocate `NNNN` repo-wide: search `ase/missions/**/merge-readiness/` for the highest existing `MRP-` number and add one. Do not restart numbering inside a mission folder.
 
+## Raising the PR (agent)
+
+Once the pack exists, raise the pull request without waiting to be asked — use whatever is available, in this order:
+
+1. **GitHub CLI:** `gh pr create --base <target> --head <branch>` (body per "PR body" below).
+2. **GitHub MCP server** if configured.
+3. **Neither available:** push the branch, then give the human the compare URL (`https://github.com/<owner>/<repo>/compare/<base>...<head>?expand=1`) and the ready-to-paste body. Record `pr: pending` in the pack frontmatter until the link exists.
+
+After the PR exists, set `pr:` in the pack frontmatter to its URL and commit.
+
+## PR body
+
+GitHub renders relative paths as plain text — always link files as absolute URLs pinned to the head branch so reviewers can open them in GitHub:
+
+- File: `https://github.com/<owner>/<repo>/blob/<head-branch>/<path>`
+- Directory: `https://github.com/<owner>/<repo>/tree/<head-branch>/<path>`
+
+Structure (keep it scannable; the MRP holds the detail):
+
+```markdown
+## Merge-Readiness: MRP-NNNN — <readiness level>
+
+<the pack's Summary section, verbatim — at most 5 lines>
+
+**Mission Brief:** [MB-NNNN@v](<blob url>) · **Runbook:** WR-<slug>@v · **Mentorship:** [MP-MB-NNNN@v](<blob url>)
+
+### Governance artifacts
+- [MRP-NNNN](<blob url>) · [RR-NNNN](<blob url>) · [CRP-NNNN](<blob url>) · [CP-MB-NNNN](<blob url>) — link only what exists
+
+### What changed
+- <one line per meaningful change, key files/dirs linked>
+
+### Verification
+- <each required check: command + result, one line each>
+```
+
+Do not paste pack sections other than Summary — link to the pack instead. If `changes required` review feedback produces code changes, update the PR body only if the Summary or verification results changed; the CRP/RR trail carries the detail.
+
 ## Assemble (agent)
 
 ```
@@ -16,6 +54,7 @@ Template: [template.md](template.md). Save to `ase/missions/MB-NNNN/merge-readin
 - [ ] 4. Plan ledger
 - [ ] 5. Remaining sections
 - [ ] 6. Readiness level and summary
+- [ ] 7. Raise the PR; record URL in pack frontmatter
 ```
 
 1. **Load governing artifacts:** the Mission Brief at its current version, the repo Workflow Runbook (`runbook:`) and the mission runbook (`mission_runbook:`) if one exists, together with their required outputs, the mission mentorship pack with its source pack versions, and all Resolution Records for the mission. Verify every post-brief decision has a linked RR — scan the diff for changes not covered by an AC or RR.
@@ -24,6 +63,7 @@ Template: [template.md](template.md). Save to `ase/missions/MB-NNNN/merge-readin
 4. **Fill the plan ledger.** Compare conceptual plan checkpoints with what was executed. Give every divergence a rationale, plus a Resolution Record if the runbook requires approval for it.
 5. **Fill the remaining sections.** Always fill `[core]`. Fill `[extend]` where the runbook requires it or risk tier is high.
 6. **Set the readiness level** using the runbook definitions (repo runbook as modified by the mission runbook). Any `fail` or unapproved divergence means not merge-ready; say so in the Summary.
+7. **Raise the PR** and record its URL in the pack frontmatter (see "Raising the PR" and "PR body").
 
 Summary rules: five lines at most, covering readiness level, AC status counts, open risks, and decisions needed from the reviewer.
 
