@@ -2,10 +2,10 @@
 id: MB-0003
 title: NuGet package upgrade — all dependencies to latest stable
 version: 1
-status: draft            # draft | approved | active | paused | done | superseded
+status: approved
 owner: Tim Genge
-approver: <approving human>
-approved: <YYYY-MM-DD>
+approver: Tim Genge
+approved: 2026-12-08
 risk_tier: medium       # medium: package/dependency graph change across all csproj/props; C-3 required
 mentorship: ase/missions/MB-0003/mentorship/MP-MB-0003.md
 mentorship_packs:
@@ -150,3 +150,4 @@ Clarifications land as deltas linked to a Resolution Record. This file is the ro
 | Version | Date | Change | Resolution Record |
 |---|---|---|---|
 | 1 | 2026-12-08 | Initial (incl. AC-8/AC-9 vulnerability + NU* warning elimination, baseline measured) | — |
+| 1 | 2026-12-08 | Status `draft` → `approved` on human instruction "Please approve the MB and commit" | — |
