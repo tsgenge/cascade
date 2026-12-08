@@ -1,7 +1,7 @@
 ---
 id: MB-0001
 title: Extract event/command contracts to CascadeEsdm.Contracts
-version: 1
+version: 2
 status: active
 owner: Tim Genge
 approver: Tim Genge
@@ -13,7 +13,8 @@ mentorship_packs:
 runbook: WR-cascade-dotnet@1
 mission_runbook: none
 continuity_pack: ase/missions/MB-0001/continuity/CP-MB-0001.md
-resolutions: []
+resolutions:
+  - RR-0001
 created: 2026-12-07
 ---
 
@@ -33,6 +34,7 @@ created: 2026-12-07
   - `CascadeEsdm.Contracts` must have zero project references (BCL + `System.Text.Json` only), preserving the `netstandard2.1;net10.0` targets.
   - `UseProjectReferences`/`$(CascadeVersion)` dual-reference pattern (MP-cascade-core@1#R-7) must hold for every touched csproj.
   - Serialized/persisted formats must not silently change; any discovered breakage escalates via WR-cascade-dotnet T-1.
+  - `CascadeEsdm.Contracts` is declared explicitly only by `CascadeEsdm.SharedKernel.Abstractions`; downstream packages consume it transitively and MUST NOT add explicit Contracts references without cause (RR-0001).
 
 ## 2. Conceptual plan [core]
 
@@ -140,3 +142,4 @@ Clarifications land as deltas linked to a Resolution Record. This file is the ro
 | Version | Date | Change | Resolution Record |
 |---|---|---|---|
 | 1 | 2026-12-07 | Initial | — |
+| 2 | 2026-12-08 | Added dependency-declaration constraint (Contracts explicit only at SharedKernel.Abstractions; transitive flow accepted downstream) | RR-0001 (via CRP-0001) |
