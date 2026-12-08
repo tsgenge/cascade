@@ -1,7 +1,7 @@
 ---
 id: MB-0001
 title: Extract event/command contracts to CascadeEsdm.Contracts
-version: 2
+version: 3
 status: active
 owner: Tim Genge
 approver: Tim Genge
@@ -9,8 +9,8 @@ approved: 2026-12-07
 risk_tier: high          # high: public package API + namespace changes, persisted-format audit required
 mentorship: ase/missions/MB-0001/mentorship/MP-MB-0001.md
 mentorship_packs:
-  - MP-cascade-core@1
-runbook: WR-cascade-dotnet@1
+  - MP-cascade-core@2
+runbook: WR-cascade-dotnet@2
 mission_runbook: none
 continuity_pack: ase/missions/MB-0001/continuity/CP-MB-0001.md
 resolutions:
@@ -32,7 +32,7 @@ created: 2026-12-07
   - `ISecurityDescriptor` and view/security-descriptor machinery stay in SharedKernel.Abstractions.
 - **Non-negotiable constraints:**
   - `CascadeEsdm.Contracts` must have zero project references (BCL + `System.Text.Json` only), preserving the `netstandard2.1;net10.0` targets.
-  - `UseProjectReferences`/`$(CascadeVersion)` dual-reference pattern (MP-cascade-core@1#R-7) must hold for every touched csproj.
+  - `UseProjectReferences`/`$(CascadeVersion)` dual-reference pattern (MP-cascade-core@2#R-7) must hold for every touched csproj.
   - Serialized/persisted formats must not silently change; any discovered breakage escalates via WR-cascade-dotnet T-1.
   - `CascadeEsdm.Contracts` is declared explicitly only by `CascadeEsdm.SharedKernel.Abstractions`; downstream packages consume it transitively and MUST NOT add explicit Contracts references without cause (RR-0001).
 
@@ -85,10 +85,10 @@ created: 2026-12-07
   - `EventSource.Value` embeds `AssemblyName/TypeName`; namespace moves change emitted strings — audit impact on stored events (T-1).
   - `SerialisationTypeNameResolver`/`SchemaTypeNameMapper` resolve namespace-qualified type names — namespace renames affect lookup of previously serialized payloads.
   - `build-local.ps1` and `publish-packages.yml` have hardcoded dependency-ordered project lists that must include Contracts first; `QUICK_START.md` has pack examples to update.
-- **Mentorship Packs in scope:** `ase/missions/MB-0001/mentorship/MP-MB-0001.md` (sources: MP-cascade-core@1)
+- **Mentorship Packs in scope:** `ase/missions/MB-0001/mentorship/MP-MB-0001.md` (sources: MP-cascade-core@2)
 - **Domains / change classes:** packaging, serialization, envelopes; assembly-extraction, namespace-rename, public-api-change
-- **Mentorship rules relied on:** MP-cascade-core@1#R-1, R-2, R-3, R-4, R-6, R-7, R-8 (invariants); R-5 (preference, for new tests)
-- **Workflow Runbook entry point:** WR-cascade-dotnet@1
+- **Mentorship rules relied on:** MP-cascade-core@2#R-1, R-2, R-3, R-4, R-6, R-7, R-8, R-9 (invariants); R-5 (preference, for new tests)
+- **Workflow Runbook entry point:** WR-cascade-dotnet@2
 - **Examples to follow:** existing csproj dual-reference pattern (e.g. `CascadeEsdm.WriteModel.Abstractions.csproj`); existing test project layout under `tests/`.
 - **Data model notes:** `EventEnvelope`/`CommandEnvelope` are `record`s with `[JsonConstructor]`s; `Subject`/`EventSource`/`ClientChannel` are `IValueObject<string>` records parsed from formatted strings — their `Value` formats are persisted/wire formats and must not change.
 - **Resuming from:** n/a
@@ -143,3 +143,4 @@ Clarifications land as deltas linked to a Resolution Record. This file is the ro
 |---|---|---|---|
 | 1 | 2026-12-07 | Initial | — |
 | 2 | 2026-12-08 | Added dependency-declaration constraint (Contracts explicit only at SharedKernel.Abstractions; transitive flow accepted downstream) | RR-0001 (via CRP-0001) |
+| 3 | 2026-12-08 | Governance refresh: MP-cascade-core@2 / WR-cascade-dotnet@2 refs; R-9 added to relied-on rules (RR-0001 roll-back applied) | RR-0001 |

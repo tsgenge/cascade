@@ -5,7 +5,7 @@ scope: cross-cutting
 applies_to: all
 summary: How the Cascade ESDM .NET solution is structured, built, tested, and packaged; global invariants for any change.
 parent: none
-version: 1
+version: 2
 status: active
 owner: Tim Genge
 ---
@@ -18,7 +18,8 @@ Rules are tagged `[invariant]` (must hold) or `[preference]` (guides trade-offs)
 
 - **System overview:** Cascade ESDM is an event-sourcing/CQRS framework shipped as a set of NuGet packages. Solution `Cascade.Esdm.slnx`.
 - **Architecture map / key modules and boundaries:**
-  - `src/shared/` — `CascadeEsdm.SharedKernel.Abstractions` (interfaces, value objects, envelopes) and `CascadeEsdm.SharedKernel` (implementation: composition, serialisation, security)
+  - `src/contracts/` — `CascadeEsdm.Contracts` (dependency-free event/command contracts: envelopes, value objects, security context, serialisation)
+  - `src/shared/` — `CascadeEsdm.SharedKernel.Abstractions` (core interfaces: aggregates, storage/messaging/querying contracts) and `CascadeEsdm.SharedKernel` (implementation: composition, serialisation helpers, security)
   - `src/write/` — `CascadeEsdm.WriteModel.Abstractions` (commands, command handling contracts) and `CascadeEsdm.WriteModel`
   - `src/read/` — `CascadeEsdm.ReadModel.Abstractions` and `CascadeEsdm.ReadModel` (projections)
   - `src/infrastructure/` — CosmosDb, Azure Service Bus messaging, storage, logging, SignalR, distributed locks
@@ -46,6 +47,7 @@ Rules are tagged `[invariant]` (must hold) or `[preference]` (guides trade-offs)
 | R-6 | New projects must be added to `Cascade.Esdm.slnx`, `Directory.Build.props`-driven conventions, and `build-local.ps1` pack list in dependency order | [invariant] | WR-cascade-dotnet C-3 |
 | R-7 | `UseProjectReferences` toggle must keep working: csproj files reference siblings via `ProjectReference` when true and `PackageReference` with `$(CascadeVersion)` when false | [invariant] | WR-cascade-dotnet C-3 |
 | R-8 | Changes to shipped public API, package/dependency graph, namespaces, or behavior described in `docs/` must update the relevant docs and `README.md` in the same change | [invariant] | WR-cascade-dotnet S-4 merge-readiness review |
+| R-9 | `CascadeEsdm.Contracts` is referenced explicitly only by `CascadeEsdm.SharedKernel.Abstractions`; downstream packages consume it transitively and MUST NOT add explicit Contracts references without a documented reason | [invariant] | WR-cascade-dotnet C-3 |
 
 ## 3. Operating playbook [core]
 
@@ -55,7 +57,7 @@ Rules are tagged `[invariant]` (must hold) or `[preference]` (guides trade-offs)
 - **Debugging practices:** standard `dotnet` CLI; test output via `--logger trx`.
 - **CI and release flow:** PRs run `pr-validation.yml` (build + test + coverage); merges to master/develop run `ci-cd.yml`; `publish-packages.yml` publishes.
 - **Conventions:** file-scoped namespaces, `Nullable`/`ImplicitUsings` enabled, primary constructors avoided in favor of explicit ones on records with `[JsonConstructor]` where needed.
-- **Patterns and examples:** envelope/value-object patterns in `src/shared/CascadeEsdm.SharedKernel.Abstractions`; docs in `/docs/`.
+- **Patterns and examples:** envelope/value-object patterns in `src/contracts/CascadeEsdm.Contracts`; docs in `/docs/`.
 
 ## 4. Context engineering rules [extend]
 
@@ -94,3 +96,4 @@ Rules are tagged `[invariant]` (must hold) or `[preference]` (guides trade-offs)
 | Version | Date | Change | Source (RR / review link) | Approved by |
 |---|---|---|---|---|
 | 1 | 2026-12-07 | Initial | MB-0001 drafting | Tim Genge |
+| 2 | 2026-12-08 | Added `src/contracts/` to map; new R-9 (Contracts referenced only by SharedKernel.Abstractions, transitive flow downstream); updated stale patterns pointer | RR-0001 | Tim Genge |

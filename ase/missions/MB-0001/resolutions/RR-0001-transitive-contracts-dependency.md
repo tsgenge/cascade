@@ -1,12 +1,13 @@
 ---
 id: RR-0001
 title: Transitive CascadeEsdm.Contracts flow accepted; declared only at SharedKernel.Abstractions
-status: draft            # awaiting Tim Genge sign-off (high tier)
+status: active
 risk_tier: high
 triggered_by:
   - CRP-0001
-mission: MB-0001@1
+mission: MB-0001@3
 decided_by: Tim Genge
+approved_by: Tim Genge
 decided: 2026-12-08
 supersedes: none
 superseded_by: none
@@ -38,7 +39,7 @@ superseded_by: none
 
 | Name | Role / authority | Risk tier | Timestamp |
 |---|---|---|---|
-| Tim Genge | Mission owner / approver | high | 2026-12-08 |
+| Tim Genge | Mission owner / approver | high | 2026-12-08 (decision + sign-off) |
 
 ## 5. Linked artifacts and evidence [core]
 
@@ -50,13 +51,13 @@ superseded_by: none
 
 | Target | Change | Status |
 |---|---|---|
-| Mentorship Pack (source) | Proposed new rule for `MP-cascade-core`: "Downstream packages consume `CascadeEsdm.Contracts` transitively via `CascadeEsdm.SharedKernel.Abstractions`; explicit Contracts references are not required and SHOULD NOT be added without cause." | proposed |
-| Workflow Runbook (repo, `docs/runbooks/`) | Proposed C-check note in `WR-cascade-dotnet`: pack-order verification should assert Contracts is depended on only by SharedKernel.Abstractions. | proposed |
+| Mentorship Pack (source) | New rule R-9 added to `MP-cascade-core` (now @2): "Contracts referenced explicitly only by SharedKernel.Abstractions; downstream consume transitively, MUST NOT add explicit references without documented reason." | applied (MP-cascade-core@2) |
+| Workflow Runbook (repo, `docs/runbooks/`) | C-3 verification note added to WR-cascade-dotnet §8 (now @2): pack-order check asserts Contracts is depended on only by SharedKernel.Abstractions. | applied (WR-cascade-dotnet@2) |
 | Workflow Runbook (mission delta) | none | — |
-| Mission Brief (active / template) | MB-0001 bumped to v2: added constraint bullet and section 8 row referencing this record. | applied (MB-0001@2) |
+| Mission Brief (active / template) | MB-0001 bumped to v2 (constraint + section 8 row) then v3 (governance refresh to MP-cascade-core@2 / WR-cascade-dotnet@2, R-9 added to relied-on rules). | applied (MB-0001@3) |
 
 ## 7. Supersession and history [extend]
 
 - **Supersedes:** none
 - **Superseded by:** none
-- **Notes:** Authored retroactively — the decision was made by the human during post-S-3 review on 2026-12-08 before this pack existed; recorded per `ase-resolution-record` close-the-loop workflow. Status remains `draft` pending Tim Genge's review/sign-off per high-tier authorship rules.
+- **Notes:** Authored retroactively — the decision was made by the human during post-S-3 review on 2026-12-08 before this pack existed; recorded per `ase-resolution-record` close-the-loop workflow. Approved by Tim Genge 2026-12-08; roll-back edits applied same day (MP-cascade-core@2, WR-cascade-dotnet@2, MP-MB-0001@2, MB-0001@3).

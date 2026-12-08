@@ -1,7 +1,7 @@
 ---
 id: WR-cascade-dotnet
 title: Cascade .NET repo workflow
-version: 1
+version: 2
 status: active
 owner: Tim Genge
 applies_to: all changes in this repository
@@ -85,7 +85,7 @@ Routing metadata required on every Consultation Request Pack: `id`, `owner`, `ta
 | Integration-ready | C-4 passes on the merged result |
 | Right time to land | No open CRPs; dependents' builds verified |
 
-- **Sequencing / timing rules:** package-consuming projects must build against project references before packing; pack order in `build-local.ps1` reflects dependency order and must be updated when the graph changes.
+- **Sequencing / timing rules:** package-consuming projects must build against project references before packing; pack order in `build-local.ps1` reflects dependency order and must be updated when the graph changes. C-3 pack-order verification should also assert `CascadeEsdm.Contracts` is depended on explicitly only by `CascadeEsdm.SharedKernel.Abstractions` — downstream packages consume it transitively (RR-0001, MP-cascade-core@2#R-9).
 
 ## 9. Plan ledger and divergence rules [extend]
 
@@ -110,3 +110,4 @@ Routing metadata required on every Consultation Request Pack: `id`, `owner`, `ta
 | Version | Date | Change | Source | Approved by |
 |---|---|---|---|---|
 | 1 | 2026-12-07 | Initial | MB-0001 drafting | Tim Genge |
+| 2 | 2026-12-08 | C-3 verification extended: assert Contracts is referenced explicitly only by SharedKernel.Abstractions | RR-0001 | Tim Genge |
