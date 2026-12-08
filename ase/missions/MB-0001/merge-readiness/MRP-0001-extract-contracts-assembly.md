@@ -10,7 +10,7 @@ mentorship_packs:
 resolutions:
   - RR-0001
 readiness: merge-ready
-pr: pending
+pr: https://github.com/tsgenge/cascade/pull/35
 risk_tier: high
 created: 2026-12-08
 review_outcome: pending
