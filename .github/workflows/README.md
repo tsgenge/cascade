@@ -47,14 +47,15 @@ A reusable workflow (called via `workflow_call`) that handles packaging and publ
 
 Packages are built and published in dependency order:
 
-1. `CascadeEsdm.SharedKernel.Abstractions` (no dependencies)
-2. `CascadeEsdm.SharedKernel` (depends on SharedKernel.Abstractions)
-3. `CascadeEsdm.WriteModel.Abstractions` (depends on SharedKernel.Abstractions)
-4. `CascadeEsdm.WriteModel` (depends on SharedKernel + WriteModel.Abstractions)
-5. `CascadeEsdm.ReadModel.Abstractions` (no dependencies)
-6. `CascadeEsdm.ReadModel` (depends on ReadModel.Abstractions)
-7. `CascadeEsdm.EventExtractor` (dotnet tool, `net10.0` only)
-8. `CascadeEsdm.AIContext`
+1. `CascadeEsdm.Contracts` (no dependencies)
+2. `CascadeEsdm.SharedKernel.Abstractions` (depends on Contracts)
+3. `CascadeEsdm.SharedKernel` (depends on SharedKernel.Abstractions)
+4. `CascadeEsdm.WriteModel.Abstractions` (depends on Contracts + SharedKernel.Abstractions)
+5. `CascadeEsdm.WriteModel` (depends on SharedKernel + WriteModel.Abstractions)
+6. `CascadeEsdm.ReadModel.Abstractions` (depends on SharedKernel.Abstractions → Contracts)
+7. `CascadeEsdm.ReadModel` (depends on ReadModel.Abstractions)
+8. `CascadeEsdm.EventExtractor` (dotnet tool, `net10.0` only)
+9. `CascadeEsdm.AIContext`
 
 ## Setup Instructions
 
@@ -148,7 +149,7 @@ This publishes packages with version `1.2.3` and creates a GitHub release.
 To manually create packages locally (for testing):
 
 ```bash
-dotnet pack src/shared/CascadeEsdm.SharedKernel.Abstractions/CascadeEsdm.SharedKernel.Abstractions.csproj \
+dotnet pack src/contracts/CascadeEsdm.Contracts/CascadeEsdm.Contracts.csproj \
   --configuration Release \
   --output ./artifacts \
   /p:Version=1.0.0-local \

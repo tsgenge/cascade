@@ -1,4 +1,5 @@
 using CascadeEsdm.SharedKernel.Aggregates;
+using CascadeEsdm.Contracts.Security;
 using CascadeEsdm.SharedKernel.Security;
 using CascadeEsdm.TestDomain.People.Entities;
 

@@ -1,6 +1,6 @@
 using CascadeEsdm.ReadModel.Infrastructure;
 using CascadeEsdm.ReadModel.Views;
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using Microsoft.Extensions.Logging;
 
 namespace CascadeEsdm.ReadModel.Projecting.Decorators;

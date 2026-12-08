@@ -23,7 +23,7 @@ public class EventSyntaxExtractorTests : IDisposable
     public void Extract_RewritesNamespace_ToTargetNamespace()
     {
         var file = ScanSingle("""
-            using CascadeEsdm.SharedKernel.Events;
+            using CascadeEsdm.Contracts.Events;
             namespace Acme.Orders.WriteModel.Orders.Events;
             public record OrderPlaced(Guid Id) : IDomainEvent;
             """);
@@ -37,7 +37,7 @@ public class EventSyntaxExtractorTests : IDisposable
     public void Extract_RemovesApplierClasses()
     {
         var file = ScanSingle("""
-            using CascadeEsdm.SharedKernel.Events;
+            using CascadeEsdm.Contracts.Events;
             using CascadeEsdm.WriteModel.Hydration;
             namespace Acme.Orders.Events;
             public record OrderPlaced(Guid Id) : IDomainEvent;
@@ -57,7 +57,7 @@ public class EventSyntaxExtractorTests : IDisposable
     public void Extract_RetainsEventRecord()
     {
         var file = ScanSingle("""
-            using CascadeEsdm.SharedKernel.Events;
+            using CascadeEsdm.Contracts.Events;
             namespace Acme.Orders.Events;
             public record OrderPlaced(Guid Id, string Reference) : IDomainEvent;
             """);
@@ -73,7 +73,7 @@ public class EventSyntaxExtractorTests : IDisposable
     public void Extract_StripsWriteModelOnlyUsings()
     {
         var file = ScanSingle("""
-            using CascadeEsdm.SharedKernel.Events;
+            using CascadeEsdm.Contracts.Events;
             using CascadeEsdm.WriteModel.Hydration;
             using CascadeEsdm.WriteModel.CommandHandling;
             namespace Acme.Orders.Events;
@@ -84,14 +84,14 @@ public class EventSyntaxExtractorTests : IDisposable
 
         output.Should().NotContain("CascadeEsdm.WriteModel.Hydration");
         output.Should().NotContain("CascadeEsdm.WriteModel.CommandHandling");
-        output.Should().Contain("CascadeEsdm.SharedKernel.Events");
+        output.Should().Contain("CascadeEsdm.Contracts.Events");
     }
 
     [Fact]
     public void Extract_RetainsEnums_CoLocatedWithEvents()
     {
         var file = ScanSingle("""
-            using CascadeEsdm.SharedKernel.Events;
+            using CascadeEsdm.Contracts.Events;
             namespace Acme.Orders.Events;
             public enum OrderStatus { Placed, Fulfilled }
             public record OrderPlaced(OrderStatus Status) : IDomainEvent;
@@ -106,7 +106,7 @@ public class EventSyntaxExtractorTests : IDisposable
     public void Extract_AlwaysIncludesUsingSystem_WhenNotInSource()
     {
         var file = ScanSingle("""
-            using CascadeEsdm.SharedKernel.Events;
+            using CascadeEsdm.Contracts.Events;
             namespace Acme.Orders.Events;
             public record OrderPlaced(string Reference) : IDomainEvent;
             """);
@@ -121,7 +121,7 @@ public class EventSyntaxExtractorTests : IDisposable
     {
         var file = ScanSingle("""
             using System;
-            using CascadeEsdm.SharedKernel.Events;
+            using CascadeEsdm.Contracts.Events;
             namespace Acme.Orders.Events;
             public record OrderPlaced(Guid Id) : IDomainEvent;
             """);

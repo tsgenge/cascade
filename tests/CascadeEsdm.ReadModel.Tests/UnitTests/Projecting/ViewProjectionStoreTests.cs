@@ -3,11 +3,11 @@ using CascadeEsdm.ReadModel.Projecting;
 using CascadeEsdm.ReadModel.Projecting.Configuration;
 using CascadeEsdm.ReadModel.Querying;
 using CascadeEsdm.ReadModel.ValueObjects;
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.SharedKernel.Infrastructure.Storage;
 using CascadeEsdm.SharedKernel.Querying;
-using CascadeEsdm.SharedKernel.Security;
-using CascadeEsdm.SharedKernel.ValueObjects;
+using CascadeEsdm.Contracts.Security;
+using CascadeEsdm.Contracts.ValueObjects;
 using FluentAssertions;
 using NSubstitute;
 

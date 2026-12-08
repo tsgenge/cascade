@@ -1,7 +1,7 @@
 using CascadeEsdm.ReadModel.Projecting.Configuration;
 using CascadeEsdm.ReadModel.ValueObjects;
 using CascadeEsdm.ReadModel.Views;
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 
 namespace CascadeEsdm.ReadModel.Projecting;
 

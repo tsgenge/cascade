@@ -41,7 +41,7 @@ Rules are tagged `[invariant]` (must hold) or `[preference]` (guides trade-offs)
 | R-1 | Every shipped project is its own NuGet package (`PackageId` in csproj); abstraction packages carry no implementation dependencies | [invariant] | WR-cascade-dotnet C-3 |
 | R-2 | Domain contracts are `record` types or interfaces; value objects implement `IValueObject<T>` and are immutable records | [invariant] | WR-cascade-dotnet C-2 |
 | R-3 | `netstandard2.1` compatibility must be preserved in Abstract assemblies and Contract: no APIs unavailable there without a guard or polyfill | [invariant] | WR-cascade-dotnet C-1 |
-| R-4 | Serialization uses `System.Text.Json` with the converters in `CascadeEsdm.SharedKernel.Infrastructure.Serialisation`; type-name encoding rules are shared, not per-consumer | [invariant] | WR-cascade-dotnet T-1 |
+| R-4 | Serialization uses `System.Text.Json` with the converters in `CascadeEsdm.Contracts.Serialisation`; type-name encoding rules are shared, not per-consumer | [invariant] | WR-cascade-dotnet T-1 |
 | R-5 | Tests use xUnit + FluentAssertions; mocking via NSubstitute or Moq as neighboring tests do | [preference] | none |
 | R-6 | New projects must be added to `Cascade.Esdm.slnx`, `Directory.Build.props`-driven conventions, and `build-local.ps1` pack list in dependency order | [invariant] | WR-cascade-dotnet C-3 |
 | R-7 | `UseProjectReferences` toggle must keep working: csproj files reference siblings via `ProjectReference` when true and `PackageReference` with `$(CascadeVersion)` when false | [invariant] | WR-cascade-dotnet C-3 |

@@ -1,4 +1,4 @@
-using CascadeEsdm.SharedKernel.Infrastructure.Serialisation;
+using CascadeEsdm.Contracts.Serialisation;
 
 namespace CascadeEsdm.EventExtractor.Generation;
 

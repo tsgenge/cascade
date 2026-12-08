@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <ItemGroup>
+        <Using Include="Xunit"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\contracts\CascadeEsdm.Contracts\CascadeEsdm.Contracts.csproj"/>
+        <ProjectReference Include="..\..\src\write\CascadeEsdm.WriteModel.Abstractions\CascadeEsdm.WriteModel.Abstractions.csproj"/>
+        <ProjectReference Include="..\CascadeEsdm.TestDomain\CascadeEsdm.TestDomain.csproj"/>
+        <ProjectReference Include="..\CascadeEsdm.OtherTestDomain\CascadeEsdm.OtherTestDomain.csproj" />
+    </ItemGroup>
+
+</Project>

@@ -1,7 +1,9 @@
+using CascadeEsdm.Contracts.Commands;
 using AutoFixture;
 using AutoFixture.Xunit2;
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.SharedKernel.Exceptions;
+using CascadeEsdm.Contracts.Security;
 using CascadeEsdm.SharedKernel.Security;
 using CascadeEsdm.WriteModel.CommandHandling;
 using CascadeEsdm.WriteModel.Exceptions;

@@ -2,9 +2,9 @@ using CascadeEsdm.ReadModel.Projecting;
 using CascadeEsdm.ReadModel.Projecting.Configuration;
 using CascadeEsdm.ReadModel.ValueObjects;
 using CascadeEsdm.ReadModel.Views;
-using CascadeEsdm.SharedKernel.Events;
-using CascadeEsdm.SharedKernel.Security;
-using CascadeEsdm.SharedKernel.ValueObjects;
+using CascadeEsdm.Contracts.Events;
+using CascadeEsdm.Contracts.Security;
+using CascadeEsdm.Contracts.ValueObjects;
 using FluentAssertions;
 using NSubstitute;
 

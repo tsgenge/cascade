@@ -16,9 +16,10 @@ Engineers **do not** wire up command handlers manually, manage event streams dir
 
 | Package | Purpose |
 |---|---|
-| `CascadeEsdm.SharedKernel.Abstractions` | Core interfaces: `IDomainEvent`, `IAggregateRoot`, `IEventApplier`, `IValueObject<T>`, `Subject`, `EventEnvelope` |
+| `CascadeEsdm.Contracts` | Dependency-free contracts: `ICommand`, `ICommandEnvelope`, `CommandEnvelope`, `IDomainEvent`, `EventEnvelope`, `IValueObject<T>`, `Subject`, `EventSource`, `ClientChannel`, `Tenant`, `AuthenticatedContext`, `UserIdentity`, `Claim` |
+| `CascadeEsdm.SharedKernel.Abstractions` | Core interfaces: `IAggregateRoot`, `IEventApplier`, storage/messaging/querying contracts |
 | `CascadeEsdm.SharedKernel` | Base implementations for aggregates and shared kernel types |
-| `CascadeEsdm.WriteModel.Abstractions` | Write-side interfaces: `ICommand`, `ICommandExecutor`, `ICommandEnvelope` |
+| `CascadeEsdm.WriteModel.Abstractions` | Write-side interfaces: `ICommandExecutor`, `IEventApplier`, command handling contracts |
 | `CascadeEsdm.WriteModel` | Command dispatch, aggregate hydration, event stream writing, concurrency, MSBuild integration |
 | `CascadeEsdm.ReadModel.Abstractions` | Read-side interfaces for projections and queries |
 | `CascadeEsdm.ReadModel` | Read model infrastructure |
@@ -339,8 +340,8 @@ Apply `[CommandLock]` to a command to acquire a distributed lock before executio
 Inject `ICommandHandler<TCommand>` via DI and call `HandleAsync`, passing a `CommandEnvelope<TCommand>`:
 
 ```csharp
-using CascadeEsdm.SharedKernel.ValueObjects;
-using CascadeEsdm.WriteModel;
+using CascadeEsdm.Contracts.ValueObjects;
+using CascadeEsdm.Contracts.Commands;
 using CascadeEsdm.WriteModel.CommandHandling;
 
 [ApiController]
@@ -447,7 +448,7 @@ public record OrderPlaced(Guid OrderId, string Reference) : IDomainEvent;
 
 #### Definition
 
-Event envelopes wrap domain events with metadata required for storage, routing, and projection. The `EventEnvelope` is a record in `CascadeEsdm.SharedKernel.Events` that contains the event plus all contextual information about when, why, and by whom the event was created.
+Event envelopes wrap domain events with metadata required for storage, routing, and projection. The `EventEnvelope` is a record in `CascadeEsdm.Contracts.Events` that contains the event plus all contextual information about when, why, and by whom the event was created.
 
 #### Properties
 
@@ -510,7 +511,7 @@ The extension method automatically:
 - Event appliers should be **optimistic** in approach — since they are replaying historical events, they do not need to verify or validate using if statements.
 
 ```csharp
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.WriteModel.Hydration;
 
 public record PersonFirstNameChanged(Guid PersonId, string FirstName) : IDomainEvent;
@@ -596,7 +597,7 @@ A single event can activate zero or many policies. All supporting policies execu
 ### Implementation
 
 ```csharp
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.WriteModel.Policies;
 
 internal class SendWelcomeEmailPolicy : IPolicy
@@ -863,9 +864,9 @@ public record PostalCode(string Value) : IValueObject<string>
 `UserIdentity` is an `IValueObject<Guid>` that represents the authenticated user. It carries the user's identifier plus a read-only `IReadOnlyCollection<Claim>` for authorisation decisions later in the pipeline.
 
 ```csharp
-using CascadeEsdm.SharedKernel.Security;
-using CascadeEsdm.SharedKernel.ValueObjects;
-using Claim = CascadeEsdm.SharedKernel.Security.Claim;
+using CascadeEsdm.Contracts.Security;
+using CascadeEsdm.Contracts.ValueObjects;
+using Claim = CascadeEsdm.Contracts.Security.Claim;
 using System.Security.Claims;
 
 var identity = new UserIdentity(
@@ -938,7 +939,7 @@ At pre-build time the tool:
 2. **Strips** write-model-only concerns from each file — `IEventApplier` classes, and `using` directives for write-model namespaces
 3. **Rewrites** namespaces from your write-model root (e.g. `Acme.Orders.WriteModel`) to a schema root (e.g. `Acme.Orders.Schema`)
 4. **Resolves** any external enum dependencies referenced by event records but defined in non-event files, and copies them into an `Enums/` subfolder
-5. **Generates** a standalone `.csproj` referencing only `CascadeEsdm.SharedKernel.Abstractions` (on first run; never overwritten thereafter)
+5. **Generates** a standalone `.csproj` referencing `CascadeEsdm.Contracts` and `CascadeEsdm.SharedKernel.Abstractions` (on first run; never overwritten thereafter)
 6. **Reports** what was found and written to stdout
 
 The result is a compilable events-only project your consumers can reference without pulling in any write-model code.
@@ -1138,6 +1139,7 @@ On first run a `.csproj` is created with a single dependency:
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="CascadeEsdm.Contracts" Version="*" />
     <PackageReference Include="CascadeEsdm.SharedKernel.Abstractions" Version="*" />
   </ItemGroup>
 

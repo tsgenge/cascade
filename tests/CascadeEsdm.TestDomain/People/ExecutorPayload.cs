@@ -1,4 +1,4 @@
-using CascadeEsdm.WriteModel;
+using CascadeEsdm.Contracts.Commands;
 
 namespace CascadeEsdm.TestDomain.People;
 

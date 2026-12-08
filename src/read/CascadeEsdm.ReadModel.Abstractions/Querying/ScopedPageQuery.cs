@@ -1,5 +1,5 @@
 using CascadeEsdm.SharedKernel.Querying;
-using CascadeEsdm.SharedKernel.Security;
+using CascadeEsdm.Contracts.Security;
 
 namespace CascadeEsdm.ReadModel.Querying;
 

@@ -1,6 +1,7 @@
+using CascadeEsdm.Contracts.Commands;
 using CascadeEsdm.SharedKernel.Infrastructure.Storage;
-using CascadeEsdm.SharedKernel.Security;
-using CascadeEsdm.SharedKernel.ValueObjects;
+using CascadeEsdm.Contracts.Security;
+using CascadeEsdm.Contracts.ValueObjects;
 using CascadeEsdm.WriteModel.CommandHandling;
 using CascadeEsdm.WriteModel.Exceptions;
 using CascadeEsdm.TestDomain.People;

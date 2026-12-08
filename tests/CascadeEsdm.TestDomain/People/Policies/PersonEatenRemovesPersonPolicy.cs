@@ -1,8 +1,8 @@
 using CascadeEsdm.OtherTestDomain.Schema.Domain.Monsters.Events;
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.TestDomain.People.Commands;
 using CascadeEsdm.TestDomain.People.ValueObjects;
-using CascadeEsdm.WriteModel;
+using CascadeEsdm.Contracts.Commands;
 using CascadeEsdm.WriteModel.CommandHandling;
 using CascadeEsdm.WriteModel.Policies;
 

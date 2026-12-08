@@ -38,6 +38,7 @@ public static class EventsProjectGenerator
           </PropertyGroup>
 
           <ItemGroup>
+            <PackageReference Include="CascadeEsdm.Contracts" Version="*" />
             <PackageReference Include="CascadeEsdm.SharedKernel.Abstractions" Version="*" />
           </ItemGroup>
 

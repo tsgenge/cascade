@@ -1,6 +1,6 @@
 ﻿using CascadeEsdm.ReadModel.ValueObjects;
 using CascadeEsdm.ReadModel.Views;
-using CascadeEsdm.SharedKernel.Security;
+using CascadeEsdm.Contracts.Security;
 using System.Text.RegularExpressions;
 
 namespace CascadeEsdm.ReadModel;

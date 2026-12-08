@@ -12,6 +12,14 @@
         <None Include="docs\icon.jpg" Pack="true" PackagePath="\"/>
     </ItemGroup>
 
+    <ItemGroup Condition="'$(UseProjectReferences)' == 'true'">
+        <ProjectReference Include="..\..\contracts\CascadeEsdm.Contracts\CascadeEsdm.Contracts.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(UseProjectReferences)' != 'true'">
+        <PackageReference Include="CascadeEsdm.Contracts" Version="$(CascadeVersion)"/>
+    </ItemGroup>
+
     <ItemGroup>
         <InternalsVisibleTo Include="CascadeEsdm.WriteModel.Tests"/>
         <InternalsVisibleTo Include="CascadeEsdm.TestDomain"/>

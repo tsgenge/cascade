@@ -1,9 +1,9 @@
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.SharedKernel.Infrastructure.Logging;
 using CascadeEsdm.SharedKernel.Infrastructure.Messaging;
-using CascadeEsdm.SharedKernel.Infrastructure.Serialisation;
-using CascadeEsdm.SharedKernel.Security;
-using CascadeEsdm.SharedKernel.ValueObjects;
+using CascadeEsdm.Contracts.Serialisation;
+using CascadeEsdm.Contracts.Security;
+using CascadeEsdm.Contracts.ValueObjects;
 using CascadeEsdm.TestDomain.People.Events;
 using CascadeEsdm.WriteModel.Policies;
 using CascadeEsdm.WriteModel.Tests.UnitTests.CommandHandling;

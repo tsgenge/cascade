@@ -1,7 +1,7 @@
 using CascadeEsdm.ReadModel.ValueObjects;
 using CascadeEsdm.ReadModel.Views;
 using CascadeEsdm.SharedKernel.Infrastructure.Storage;
-using CascadeEsdm.SharedKernel.ValueObjects;
+using CascadeEsdm.Contracts.ValueObjects;
 
 namespace CascadeEsdm.ReadModel.Projecting;
 

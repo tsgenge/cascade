@@ -1,5 +1,5 @@
 using CascadeEsdm.ReadModel.Views;
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.SharedKernel.Infrastructure.Logging;
 using CascadeEsdm.SharedKernel.Infrastructure.Serialisation;
 using Microsoft.Extensions.Logging;

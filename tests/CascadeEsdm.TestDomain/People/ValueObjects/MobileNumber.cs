@@ -1,5 +1,5 @@
-using CascadeEsdm.SharedKernel.Extensions;
-using CascadeEsdm.SharedKernel.ValueObjects;
+using CascadeEsdm.Contracts.Extensions;
+using CascadeEsdm.Contracts.ValueObjects;
 
 namespace CascadeEsdm.TestDomain.People.ValueObjects;
 

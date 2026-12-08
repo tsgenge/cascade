@@ -23,7 +23,7 @@ public class ProjectScannerTests : IDisposable
     public void FindEventFiles_ReturnsFile_ContainingIDomainEventRecord()
     {
         Write("Events/OrderPlaced.cs", """
-            using CascadeEsdm.SharedKernel.Events;
+            using CascadeEsdm.Contracts.Events;
             namespace Acme.Orders.Events;
             public record OrderPlaced(Guid Id) : IDomainEvent;
             """);
@@ -49,7 +49,7 @@ public class ProjectScannerTests : IDisposable
     public void FindEventFiles_CapturesApplierClasses_InSameFile()
     {
         Write("Events/OrderPlaced.cs", """
-            using CascadeEsdm.SharedKernel.Events;
+            using CascadeEsdm.Contracts.Events;
             using CascadeEsdm.WriteModel.Hydration;
             namespace Acme.Orders.Events;
             public record OrderPlaced(Guid Id) : IDomainEvent;
@@ -69,7 +69,7 @@ public class ProjectScannerTests : IDisposable
     public void FindEventFiles_CapturesEnums_InSameFile()
     {
         Write("Events/OrderPlaced.cs", """
-            using CascadeEsdm.SharedKernel.Events;
+            using CascadeEsdm.Contracts.Events;
             namespace Acme.Orders.Events;
             public enum OrderStatus { Placed, Fulfilled }
             public record OrderPlaced(OrderStatus Status) : IDomainEvent;
@@ -85,7 +85,7 @@ public class ProjectScannerTests : IDisposable
     public void FindEventFiles_ScansSubdirectoriesRecursively()
     {
         Write("Aggregate/Events/OrderPlaced.cs", """
-            using CascadeEsdm.SharedKernel.Events;
+            using CascadeEsdm.Contracts.Events;
             namespace Acme.Orders.Aggregate.Events;
             public record OrderPlaced(Guid Id) : IDomainEvent;
             """);

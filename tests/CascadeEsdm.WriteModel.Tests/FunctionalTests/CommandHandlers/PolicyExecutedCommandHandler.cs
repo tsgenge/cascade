@@ -1,5 +1,5 @@
-using CascadeEsdm.SharedKernel.Events;
-using CascadeEsdm.WriteModel;
+using CascadeEsdm.Contracts.Events;
+using CascadeEsdm.Contracts.Commands;
 using CascadeEsdm.WriteModel.CommandHandling;
 
 namespace CascadeEsdm.WriteModel.Tests.FunctionalTests.CommandHandlers;

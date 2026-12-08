@@ -1,4 +1,4 @@
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.TestDomain.People.Entities;
 using CascadeEsdm.TestDomain.People.ValueObjects;
 using CascadeEsdm.WriteModel.Hydration;

@@ -1,5 +1,6 @@
+using CascadeEsdm.Contracts.Commands;
 using CascadeEsdm.SharedKernel.Aggregates;
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 
 namespace CascadeEsdm.WriteModel.Hydration;
 

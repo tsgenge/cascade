@@ -19,7 +19,7 @@ A single event can activate zero or many policies. All supporting policies execu
 Implement `IPolicy` from `CascadeEsdm.WriteModel.Policies`:
 
 ```csharp
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.WriteModel.Policies;
 
 internal class SendWelcomeEmailPolicy : IPolicy

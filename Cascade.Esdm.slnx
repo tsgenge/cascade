@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/0. Contracts/">
+    <Project Path="src/contracts/CascadeEsdm.Contracts/CascadeEsdm.Contracts.csproj" />
+  </Folder>
   <Folder Name="/1. Shared/">
     <Project Path="src/shared/CascadeEsdm.SharedKernel.Abstractions/CascadeEsdm.SharedKernel.Abstractions.csproj" />
     <Project Path="src/shared/CascadeEsdm.SharedKernel/CascadeEsdm.SharedKernel.csproj" />
@@ -26,6 +29,7 @@
     <Project Path="src/tools/CascadeEsdm.Testing/CascadeEsdm.Testing.csproj" />
   </Folder>
   <Folder Name="/Tests/">
+    <Project Path="tests/CascadeEsdm.Contracts.UnitTests/CascadeEsdm.Contracts.UnitTests.csproj" />
     <Project Path="tests/CascadeEsdm.SharedKernel.UnitTests/CascadeEsdm.SharedKernel.UnitTests.csproj" />
     <Project Path="tests/CascadeEsdm.TestDomain/CascadeEsdm.TestDomain.csproj" />
     <Project Path="tests/CascadeEsdm.EventExtractor.Tests/CascadeEsdm.EventExtractor.Tests.csproj" />

@@ -1,5 +1,6 @@
-using CascadeEsdm.SharedKernel.Events;
-using CascadeEsdm.SharedKernel.ValueObjects;
+using CascadeEsdm.Contracts.Commands;
+using CascadeEsdm.Contracts.Events;
+using CascadeEsdm.Contracts.ValueObjects;
 using CascadeEsdm.WriteModel.Abstractions.Domain.ValueObjects;
 
 namespace CascadeEsdm.WriteModel.CommandHandling;

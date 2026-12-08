@@ -1,5 +1,5 @@
 using CascadeEsdm.SharedKernel.Aggregates;
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.SharedKernel.Exceptions;
 using CascadeEsdm.WriteModel.Exceptions;
 using System.Reflection;

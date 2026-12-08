@@ -1,3 +1,4 @@
+using CascadeEsdm.Contracts.Commands;
 using CascadeEsdm.SharedKernel.Aggregates;
 using CascadeEsdm.WriteModel.CommandHandling;
 using CascadeEsdm.WriteModel.Exceptions;

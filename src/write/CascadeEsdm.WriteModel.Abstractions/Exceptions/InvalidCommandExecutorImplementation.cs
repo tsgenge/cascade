@@ -1,3 +1,4 @@
+using CascadeEsdm.Contracts.Commands;
 using CascadeEsdm.SharedKernel.Exceptions;
 
 namespace CascadeEsdm.WriteModel.Exceptions;

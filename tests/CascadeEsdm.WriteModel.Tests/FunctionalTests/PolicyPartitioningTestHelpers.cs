@@ -1,10 +1,11 @@
+using CascadeEsdm.Contracts.Commands;
 using Azure.Messaging.ServiceBus;
 using CascadeEsdm.Messaging.AzureServiceBus;
 using CascadeEsdm.OtherTestDomain.Schema.Domain.Monsters.Events;
-using CascadeEsdm.SharedKernel.Events;
-using CascadeEsdm.SharedKernel.Infrastructure.Serialisation;
-using CascadeEsdm.SharedKernel.Security;
-using CascadeEsdm.SharedKernel.ValueObjects;
+using CascadeEsdm.Contracts.Events;
+using CascadeEsdm.Contracts.Serialisation;
+using CascadeEsdm.Contracts.Security;
+using CascadeEsdm.Contracts.ValueObjects;
 using CascadeEsdm.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using System.Text.Json;

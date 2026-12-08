@@ -30,9 +30,10 @@ Cascade removes those decisions. Engineers implement commands, emit events, add 
 
 | Package | Description |
 |---|---|
-| `CascadeEsdm.SharedKernel.Abstractions` | Core interfaces — `IDomainEvent`, `IAggregateRoot`, value object contracts |
+| `CascadeEsdm.Contracts` | Dependency-free contracts — command/event envelopes, value objects, security context, serialisation |
+| `CascadeEsdm.SharedKernel.Abstractions` | Core interfaces — `IAggregateRoot`, storage/messaging/querying contracts |
 | `CascadeEsdm.SharedKernel` | Base implementations for aggregates, value objects, and shared kernel types |
-| `CascadeEsdm.WriteModel.Abstractions` | Write-side interfaces — `ICommand`, `ICommandExecutor`, `ICommandEnvelope`, `IEventApplier` |
+| `CascadeEsdm.WriteModel.Abstractions` | Write-side interfaces — `ICommandExecutor`, `IEventApplier`, command handling contracts |
 | `CascadeEsdm.WriteModel` | Command dispatch, aggregate hydration, event stream writing, concurrency, MSBuild integration |
 | `CascadeEsdm.ReadModel.Abstractions` | Read-side interfaces for projections and queries - `IViewProjector`, `IView` |
 | `CascadeEsdm.ReadModel` | Read model implementations |
@@ -104,6 +105,7 @@ Packages are available on [NuGet](https://www.nuget.org/packages?q=cascadeesdm).
 ## Further Reading
 
 - [cascade-esdm.org](https://cascade-esdm.org) — the thinking behind the framework
+- [docs/Contracts.md](docs/Contracts.md) — the dependency-free contracts package
 - [docs/BoundedContexts.md](docs/BoundedContexts.md) — bounded context conventions and what they are
 - [docs/Aggregates.md](docs/Aggregates.md) — aggregate conventions and folder structure
 - [docs/WriteModel.md](docs/WriteModel.md) — creating and configuring aggregates

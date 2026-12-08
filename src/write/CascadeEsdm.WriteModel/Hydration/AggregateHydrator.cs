@@ -1,5 +1,5 @@
 using CascadeEsdm.SharedKernel.Aggregates;
-using CascadeEsdm.SharedKernel.Security;
+using CascadeEsdm.Contracts.Security;
 using CascadeEsdm.WriteModel.EventStream;
 
 namespace CascadeEsdm.WriteModel.Hydration;

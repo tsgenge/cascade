@@ -1,5 +1,5 @@
-using CascadeEsdm.SharedKernel.Security;
-using CascadeEsdm.SharedKernel.ValueObjects;
+using CascadeEsdm.Contracts.Security;
+using CascadeEsdm.Contracts.ValueObjects;
 
 namespace CascadeEsdm.ReadModel.Projecting;
 

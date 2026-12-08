@@ -1,5 +1,5 @@
 using CascadeEsdm.ReadModel.Views;
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 
 namespace CascadeEsdm.ReadModel.UnitTests.UnitTests.Projecting.Configuration;
 
