@@ -9,7 +9,7 @@ mentorship_packs:
   - MP-cascade-core@2
 resolutions: [RR-0002, RR-0003, RR-0004]
 readiness: code-complete
-pr: pending
+pr: https://github.com/tsgenge/cascade/pull/39
 risk_tier: medium
 created: 2026-12-08
 review_outcome: pending
