@@ -46,6 +46,7 @@ Create `WR-MB-NNNN` only when the mission needs gates, checks, triggers, or stag
 - Readiness levels are defined in testable terms.
 - Where the harness or CI supports it, wire deterministic gates into hooks or CI rather than relying on the agent reading the runbook. Record where each gate is wired under Commands and triggers.
 - Packs produced because a trigger fired cite the trigger ID.
+- **Ad-hoc change capture:** Any change made after brief approval that alters scope, approach, constraints, or public surface — including review-comment-driven changes — requires a Resolution Record linked in the brief's section 8 before merge-readiness. SHOULD be enforced deterministically where the harness supports it (e.g. a CI check that `resolutions:` is non-empty when the diff touches files outside the brief's declared touch set).
 - A mission runbook never overrides a parent gate silently: each override names the parent entry and the reason.
 - When a mission runbook gate proves reusable, propose promoting it into the repo runbook through a Resolution Record's roll-back section at merge-readiness. Do not edit the repo runbook during the mission.
 

@@ -15,12 +15,13 @@ Template: [template.md](template.md). Use one file per mission, at `ase/missions
 - End of day / end of working session
 - Raising a Consultation Request Pack (set `pending_consult`)
 - A Resolution Record arrives (clear `pending_consult`, record the decision)
+- An ad-hoc decision is made during review or execution outside the envelope — but only record it in **Decisions and constraints** once its Resolution Record is approved (`status: active`); until then note it under Current snapshot as `pending RR-NNNN`
 
 ## Update workflow
 
 1. Set `updated`, `reset_reason`, `owner` (owner of the next action), and `mission_version`.
 2. Rewrite **Current snapshot** to show what is true now. Replace stale content; do not append a log.
-3. Add new decisions. Link each to its Resolution Record, or mark it `within envelope` if the agent was allowed to make it.
+3. Add new decisions. Link each to its Resolution Record, or mark it `within envelope` if the agent was allowed to make it. Never record an out-of-envelope decision as settled in **Decisions and constraints** without a linked, approved Resolution Record — CP entries are not a substitute for CRP/RR.
 4. List the smallest concrete next actions.
 5. Add every abandoned approach to **Dead ends**. Never remove dead ends.
 6. Point to evidence (test runs, benchmarks, branches, logs). Do not paste it.

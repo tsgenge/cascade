@@ -38,6 +38,10 @@ Do not raise one for decisions inside the envelope. Make those decisions and not
 
 The human's answer must name this pack and the option or outcome. A question, a new constraint, or an unclear choice is not a decision: ask, or set `status: answered`, add the reply under **Follow-up**, and revise the pack. Use `ase-resolution-record` only after the decision is explicit. Then set this pack to `status: resolved` and `resolution: RR-NNNN`.
 
+## Retrospective packs
+
+When a decision boundary is discovered *after* the decision was already made (post-implementation review, PR comments, verbal direction), you may still raise a pack: set `status: resolved`, `resolution: RR-NNNN` at creation, note "raised retrospectively" under **Follow-up**, and set `created` to the date the boundary was identified. The pack exists to make the decision auditable and routable — do not skip it because the decision already happened.
+
 ## Example (abridged)
 
 - **Mission:** add sort by relevance. **Trigger:** `WR-backend T-1` (schema change).

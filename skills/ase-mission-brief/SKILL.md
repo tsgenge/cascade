@@ -43,7 +43,7 @@ Template: [template.md](template.md). Save to `ase/missions/MB-NNNN/MB-NNNN-<slu
 - **Decision-bearing change** (for example, from a Consultation Request Pack): record a Resolution Record first. Then edit the brief, bump `version`, add a row to section 8, and append the RR ID to `resolutions`.
 - **Non-decision edit** (typo, pointer fix): bump `version` and add a row to section 8.
 - **Touch set change:** refresh the mission pack as well (`ase-mentorship-pack`, "Keep a mission pack current") and update `mentorship_packs`.
-- Never change an approved brief silently during execution.
+- Never change an approved brief silently during execution or review. Post-brief changes require a Resolution Record link in section 8; a version bump alone is not sufficient.
 
 ## Executing against a brief (agent)
 
@@ -51,5 +51,6 @@ Template: [template.md](template.md). Save to `ase/missions/MB-NNNN/MB-NNNN-<slu
 2. Pass the runbook entry gate (repo runbook, then mission runbook if present).
 3. Stay inside the autonomy envelope. Make allowed decisions yourself and note them in the Continuity Pack.
 4. When you hit a must-escalate decision, a consult trigger, or a slow-mode trigger that requires a consult, use `ase-consultation-request`.
+4b. **Ad-hoc decisions during execution or review.** Any decision made outside the autonomy envelope — including verbal decisions and PR/review comments that change code, approach, or constraints — MUST be captured before merge: raise a Consultation Request Pack (retrospective packs are allowed; see `ase-consultation-request`), get the human's explicit decision, record a Resolution Record, and bump the brief per "Changing an approved brief". A review comment that changes code IS a decision boundary even if the human does not frame it as a question.
 5. At reset points, use `ase-continuity-pack`.
 6. At delivery, use `ase-merge-readiness`.
