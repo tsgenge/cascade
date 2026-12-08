@@ -1,7 +1,7 @@
 ---
 id: WR-cascade-dotnet
 title: Cascade .NET repo workflow
-version: 2
+version: 3
 status: active
 owner: Tim Genge
 applies_to: all changes in this repository
@@ -21,7 +21,7 @@ risk_tiers:
 - [ ] Mission mentorship pack loaded, and its `sources` versions match the current source packs (refresh if not)
 - [ ] Resolution Records listed on the brief loaded
 - [ ] Continuity Pack read (if resuming)
-- [ ] Environment ready: `dotnet --version` (repo targets `netstandard2.1;net10.0` per `Directory.Build.props`)
+- [ ] Environment ready: `dotnet --version` (repo targets `netstandard2.1;net10.0` per `Directory.Build.props`; `CascadeEsdm.ReadModel` is `net10.0`-only)
 - [ ] Baseline checks green: `dotnet build` and `dotnet test` on a clean checkout
 
 ## 2. Stages and gates [core]
@@ -111,3 +111,4 @@ Routing metadata required on every Consultation Request Pack: `id`, `owner`, `ta
 |---|---|---|---|---|
 | 1 | 2026-12-07 | Initial | MB-0001 drafting | Tim Genge |
 | 2 | 2026-12-08 | C-3 verification extended: assert Contracts is referenced explicitly only by SharedKernel.Abstractions | RR-0001 | Tim Genge |
+| 3 | 2026-12-08 | Entry-gate TFM note: `CascadeEsdm.ReadModel` is `net10.0`-only (net8.0 target dropped) | MB-0004 | Tim Genge |
