@@ -2,10 +2,10 @@
 id: MB-0002
 title: Service Bus sender — retrospective coverage and docs
 version: 1
-status: draft
+status: approved
 owner: Tim Genge
 approver: Tim Genge
-approved:
+approved: 2026-12-08
 risk_tier: medium       # medium: public API addition to SharedKernel.Abstractions + new test coverage
 mentorship: ase/missions/MB-0002/mentorship/MP-MB-0002.md
 mentorship_packs:
