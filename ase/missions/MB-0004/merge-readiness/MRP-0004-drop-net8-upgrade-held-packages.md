@@ -7,12 +7,13 @@ mission_runbook: none
 mentorship: MP-MB-0004@2
 mentorship_packs:
   - MP-cascade-core@3
-resolutions: []
+resolutions:
+  - RR-0005
 readiness: merge-ready
 pr: https://github.com/tsgenge/cascade/pull/41
 risk_tier: high
 created: 2026-12-08
-review_outcome: pending
+review_outcome: accepted (RR-0005)
 ---
 
 # MRP-0004: Drop net8.0 target from ReadModel and upgrade held-back packages — merge readiness
