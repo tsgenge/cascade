@@ -2,10 +2,10 @@
 id: MB-0004
 title: Drop net8.0 target from ReadModel and upgrade held-back packages
 version: 1
-status: draft            # draft | approved | active | paused | done | superseded
+status: approved
 owner: Tim Genge
-approver: <approving human>
-approved: <YYYY-MM-DD>
+approver: Tim Genge
+approved: 2026-12-08
 risk_tier: high          # high: breaking change to shipped package compatibility surface (net8.0 asset removed); C-4 required
 mentorship: ase/missions/MB-0004/mentorship/MP-MB-0004.md
 mentorship_packs:
@@ -149,3 +149,4 @@ Clarifications land as deltas linked to a Resolution Record. This file is the ro
 | Version | Date | Change | Resolution Record |
 |---|---|---|---|
 | 1 | 2026-12-08 | Initial | — |
+| 1 | 2026-12-08 | Status `draft` → `approved` on human instruction "I approve MB-0004" | — |
