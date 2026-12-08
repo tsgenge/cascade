@@ -1,3 +1,5 @@
+using CascadeEsdm.Contracts.Commands;
+
 namespace CascadeEsdm.WriteModel.CommandHandling;
 
 public interface ICommandHandler<in TCommand> : ICommandHandler<TCommand, ICommandResponse>

@@ -1,6 +1,7 @@
+using CascadeEsdm.Contracts.Commands;
 using CascadeEsdm.SharedKernel.Aggregates;
-using CascadeEsdm.SharedKernel.Events;
-using CascadeEsdm.SharedKernel.Security;
+using CascadeEsdm.Contracts.Events;
+using CascadeEsdm.Contracts.Security;
 using CascadeEsdm.WriteModel.Exceptions;
 #pragma warning disable CS0618 // Type or member is obsolete
 

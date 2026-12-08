@@ -42,10 +42,10 @@ public record PlaceOrder(OrderId OrderId, string Reference) : ICommand
 
 ```csharp
 // General imports needed for Executor definition.
-using CascadeEsdm.SharedKernel.Events;
-using CascadeEsdm.SharedKernel.Security;
-using CascadeEsdm.SharedKernel.ValueObjects;
-using CascadeEsdm.WriteModel;
+using CascadeEsdm.Contracts.Events;
+using CascadeEsdm.Contracts.Security;
+using CascadeEsdm.Contracts.ValueObjects;
+using CascadeEsdm.Contracts.Commands;
 using CascadeEsdm.WriteModel.CommandHandling;
 using CascadeEsdm.WriteModel.Exceptions;
 
@@ -158,8 +158,8 @@ write.UsingExecutors(executors => executors
 To execute a command, inject `ICommandHandler<TCommand>` via DI and call `HandleAsync`, passing a `CommandEnvelope<TCommand>`:
 
 ```csharp
-using CascadeEsdm.SharedKernel.ValueObjects;
-using CascadeEsdm.WriteModel;
+using CascadeEsdm.Contracts.ValueObjects;
+using CascadeEsdm.Contracts.Commands;
 using CascadeEsdm.WriteModel.CommandHandling;
 
 [ApiController]

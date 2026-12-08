@@ -1,3 +1,4 @@
+using CascadeEsdm.Contracts.Commands;
 using CascadeEsdm.SharedKernel.Infrastructure.Logging;
 using Microsoft.Extensions.Logging;
 

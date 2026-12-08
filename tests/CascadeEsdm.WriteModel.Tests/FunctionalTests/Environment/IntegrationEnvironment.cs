@@ -1,6 +1,6 @@
 using AutoFixture;
 using AutoFixture.AutoNSubstitute;
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.SharedKernel.Infrastructure.Storage;
 using CascadeEsdm.SharedKernel.Querying;
 using CascadeEsdm.WriteModel.EventStream;

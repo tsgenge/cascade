@@ -1,8 +1,8 @@
 using AutoMapper;
 using CascadeEsdm.ReadModel.Projecting.Configuration;
-using CascadeEsdm.SharedKernel.Events;
-using CascadeEsdm.SharedKernel.Security;
-using CascadeEsdm.SharedKernel.ValueObjects;
+using CascadeEsdm.Contracts.Events;
+using CascadeEsdm.Contracts.Security;
+using CascadeEsdm.Contracts.ValueObjects;
 using FluentAssertions;
 
 namespace CascadeEsdm.ReadModel.UnitTests.UnitTests.Projecting.Configuration;

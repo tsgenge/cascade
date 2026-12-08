@@ -100,6 +100,7 @@ if (-not $SkipPack) {
     
     # Define projects in dependency order (matching GitHub workflow)
     $projects = @(
+        "src/contracts/CascadeEsdm.Contracts/CascadeEsdm.Contracts.csproj",
         "src/shared/CascadeEsdm.SharedKernel.Abstractions/CascadeEsdm.SharedKernel.Abstractions.csproj",
         "src/shared/CascadeEsdm.SharedKernel/CascadeEsdm.SharedKernel.csproj",
         "src/write/CascadeEsdm.WriteModel.Abstractions/CascadeEsdm.WriteModel.Abstractions.csproj",

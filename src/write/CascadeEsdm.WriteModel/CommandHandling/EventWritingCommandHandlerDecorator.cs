@@ -1,3 +1,4 @@
+using CascadeEsdm.Contracts.Commands;
 using CascadeEsdm.WriteModel.EventStream;
 using CascadeEsdm.WriteModel.Exceptions;
 

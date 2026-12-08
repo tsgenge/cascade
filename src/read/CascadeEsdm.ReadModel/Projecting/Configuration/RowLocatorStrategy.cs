@@ -1,5 +1,5 @@
 using AutoMapper;
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.ReadModel.Views;
 using CascadeEsdm.ReadModel.Querying;
 

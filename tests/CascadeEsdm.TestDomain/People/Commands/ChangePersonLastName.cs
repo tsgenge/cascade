@@ -1,9 +1,10 @@
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
+using CascadeEsdm.Contracts.Security;
 using CascadeEsdm.SharedKernel.Security;
-using CascadeEsdm.SharedKernel.ValueObjects;
+using CascadeEsdm.Contracts.ValueObjects;
 using CascadeEsdm.TestDomain.People.Events;
 using CascadeEsdm.TestDomain.People.ValueObjects;
-using CascadeEsdm.WriteModel;
+using CascadeEsdm.Contracts.Commands;
 using CascadeEsdm.WriteModel.CommandHandling;
 using CascadeEsdm.WriteModel.Exceptions;
 

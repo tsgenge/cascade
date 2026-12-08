@@ -37,8 +37,8 @@ public class UsingsFilterTests
     [InlineData("System")]
     [InlineData("System.Collections.Generic")]
     [InlineData("CascadeEsdm.SharedKernel")]
-    [InlineData("CascadeEsdm.SharedKernel.Events")]
-    [InlineData("CascadeEsdm.SharedKernel.ValueObjects")]
+    [InlineData("CascadeEsdm.Contracts.Events")]
+    [InlineData("CascadeEsdm.Contracts.ValueObjects")]
     public void Filter_RetainsAllowedNamespaces(string ns)
     {
         Filter(ns).Should().ContainSingle().Which.Should().Be(ns);
@@ -48,12 +48,12 @@ public class UsingsFilterTests
     public void Filter_KeepsOnlyAllowedEntries_FromMixedList()
     {
         var result = Filter(
-            "CascadeEsdm.SharedKernel.Events",
+            "CascadeEsdm.Contracts.Events",
             "CascadeEsdm.WriteModel.Hydration",
             "System",
             "CascadeEsdm.WriteModel.CommandHandling",
             "Acme.Domain.ValueObjects");
 
-        result.Should().BeEquivalentTo(["CascadeEsdm.SharedKernel.Events", "System"]);
+        result.Should().BeEquivalentTo(["CascadeEsdm.Contracts.Events", "System"]);
     }
 }

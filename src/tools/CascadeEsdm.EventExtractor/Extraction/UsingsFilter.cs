@@ -15,6 +15,7 @@ public static class UsingsFilter
     private static readonly string[] AllowedPrefixes =
     [
         "System",
+        "CascadeEsdm.Contracts",
         "CascadeEsdm.SharedKernel",
     ];
 

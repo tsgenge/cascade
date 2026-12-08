@@ -30,7 +30,7 @@ Or use the helper script (Windows, PowerShell):
 
 ```bash
 # Cross-platform: pack a single project
-dotnet pack src/shared/CascadeEsdm.SharedKernel.Abstractions/CascadeEsdm.SharedKernel.Abstractions.csproj \
+dotnet pack src/contracts/CascadeEsdm.Contracts/CascadeEsdm.Contracts.csproj \
   --configuration Release \
   --output ./artifacts \
   /p:Version=1.0.0-local \
@@ -80,7 +80,9 @@ git push origin v1.2.3
 ## Package Dependencies
 
 ```
-SharedKernel.Abstractions (base)
+Contracts (base)
+    ↓
+SharedKernel.Abstractions
     ↓
 SharedKernel
     ↓

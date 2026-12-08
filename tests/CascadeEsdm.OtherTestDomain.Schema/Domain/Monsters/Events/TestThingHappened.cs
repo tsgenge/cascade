@@ -1,4 +1,4 @@
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 
 namespace CascadeEsdm.OtherTestDomain.Schema.Domain.Monsters.Events;
 

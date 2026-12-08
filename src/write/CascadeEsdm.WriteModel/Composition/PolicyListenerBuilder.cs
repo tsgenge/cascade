@@ -1,7 +1,7 @@
 using CascadeEsdm.SharedKernel.Infrastructure.Logging;
 using System.Text.Json;
 using CascadeEsdm.SharedKernel.Infrastructure.Messaging;
-using CascadeEsdm.SharedKernel.Infrastructure.Serialisation;
+using CascadeEsdm.Contracts.Serialisation;
 using CascadeEsdm.WriteModel.Policies;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;

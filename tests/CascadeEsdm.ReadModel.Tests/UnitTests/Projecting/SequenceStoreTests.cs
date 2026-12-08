@@ -1,7 +1,7 @@
 using CascadeEsdm.ReadModel.Projecting;
 using CascadeEsdm.ReadModel.ValueObjects;
 using CascadeEsdm.SharedKernel.Infrastructure.Storage;
-using CascadeEsdm.SharedKernel.ValueObjects;
+using CascadeEsdm.Contracts.ValueObjects;
 using FluentAssertions;
 using NSubstitute;
 using static CascadeEsdm.ReadModel.Projecting.SequenceStore<CascadeEsdm.ReadModel.UnitTests.UnitTests.Projecting.TestView>;

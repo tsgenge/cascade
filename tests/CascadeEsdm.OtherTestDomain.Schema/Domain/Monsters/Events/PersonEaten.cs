@@ -1,5 +1,5 @@
 using System;
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 
 namespace CascadeEsdm.OtherTestDomain.Schema.Domain.Monsters.Events;
 public record PersonEaten(Guid PersonId, int PainLevel) : IDomainEvent;

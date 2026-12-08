@@ -1,5 +1,5 @@
 using CascadeEsdm.ReadModel.Views;
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using System.Collections.Concurrent;
 
 namespace CascadeEsdm.ReadModel.Projecting.Configuration;

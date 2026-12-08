@@ -1,8 +1,9 @@
+using CascadeEsdm.Contracts.Commands;
 using AutoFixture;
 using AutoFixture.Xunit2;
 using CascadeEsdm.SharedKernel.Infrastructure.Concurrency;
-using CascadeEsdm.SharedKernel.Security;
-using CascadeEsdm.SharedKernel.ValueObjects;
+using CascadeEsdm.Contracts.Security;
+using CascadeEsdm.Contracts.ValueObjects;
 using CascadeEsdm.WriteModel.CommandHandling;
 using FluentAssertions;
 using NSubstitute;

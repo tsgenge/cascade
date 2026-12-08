@@ -1,4 +1,4 @@
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.WriteModel.Exceptions;
 using CascadeEsdm.WriteModel.Policies;
 using CascadeEsdm.WriteModel.Tests.UnitTests;

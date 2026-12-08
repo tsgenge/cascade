@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <RootNamespace>CascadeEsdm.Contracts</RootNamespace>
+        <PackageId>CascadeEsdm.Contracts</PackageId>
+        <Description>Contracts (envelopes, value objects, security context and serialisation) for the Cascade Event Sourcing framework</Description>
+        <PackageIcon>icon.jpg</PackageIcon>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="docs\README.md" Pack="true" PackagePath="\"/>
+        <None Include="docs\icon.jpg" Pack="true" PackagePath="\"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="CascadeEsdm.Contracts.UnitTests"/>
+        <InternalsVisibleTo Include="CascadeEsdm.EventExtractor"/>
+        <InternalsVisibleTo Include="DynamicProxyGenAssembly2"/>
+    </ItemGroup>
+</Project>

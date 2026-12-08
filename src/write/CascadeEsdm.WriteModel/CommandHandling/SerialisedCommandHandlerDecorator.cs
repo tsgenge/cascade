@@ -1,3 +1,4 @@
+using CascadeEsdm.Contracts.Commands;
 using CascadeEsdm.SharedKernel.Infrastructure.Concurrency;
 using System.Collections.Concurrent;
 using System.Reflection;

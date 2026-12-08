@@ -29,7 +29,7 @@ public record OrderPlaced(Guid OrderId, string Reference) : IDomainEvent;
 
 ### Definition
 
-Event envelopes wrap domain events with metadata required for storage, routing, and projection. The `EventEnvelope` is a record in `CascadeEsdm.SharedKernel.Events` that contains the event plus all contextual information about when, why, and by whom the event was created.
+Event envelopes wrap domain events with metadata required for storage, routing, and projection. The `EventEnvelope` is a record in `CascadeEsdm.Contracts.Events` that contains the event plus all contextual information about when, why, and by whom the event was created.
 
 ### Properties
 
@@ -101,7 +101,7 @@ The extension method automatically:
 - Event appliers should be **optimistic** in approach — since they are replaying historical events, they do not need to verify or validate using if statements.
 
 ```csharp
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.WriteModel.Hydration;
 
 public record PersonFirstNameChanged(Guid PersonId, string FirstName) : IDomainEvent;

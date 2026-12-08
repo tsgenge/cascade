@@ -1,3 +1,4 @@
+using CascadeEsdm.Contracts.Commands;
 using CascadeEsdm.Testing;
 using CascadeEsdm.WriteModel.CommandHandling;
 

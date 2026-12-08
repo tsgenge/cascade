@@ -1,4 +1,4 @@
-﻿using CascadeEsdm.SharedKernel.Infrastructure.Serialisation;
+﻿using CascadeEsdm.Contracts.Serialisation;
 using Microsoft.Azure.Cosmos;
 using System.Text;
 using System.Text.Json;

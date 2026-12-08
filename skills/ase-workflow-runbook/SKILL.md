@@ -1,0 +1,59 @@
+---
+name: ase-workflow-runbook
+description: Author or extend a Workflow Runbook (Agentic Software Engineering, Ahmed E. Hassan), the execution SOP for agent work. It covers the entry gate, stages and gates, deterministic checks, exploration policy, ownership, escalation triggers, required outputs, layered readiness, plan ledger rules, commands and triggers, and traceability. Use when defining how agent work must be executed in a repo, adding gates or consult triggers, wiring packs into CI, hooks, or commands, or when a Mission Brief needs runbook behavior the repo-wide runbook does not cover. Repo-wide runbooks are canonical; mission runbooks are optional deviation files generated per mission.
+---
+
+# Workflow Runbook
+
+Two kinds of runbook:
+
+| Kind | Template | Location | Authored by | Holds |
+|---|---|---|---|---|
+| Repo runbook | [template.md](template.md) | `docs/runbooks/WR-<slug>.md` | Human (agent drafts and proposes) | Canonical stages, gates, checks, triggers |
+| Mission runbook | [template.md](template.md) | `ase/missions/MB-NNNN/WR-MB-NNNN.md` | Agent, deviations only | Overrides, additions, and mission-specific gates; never restates the parent |
+
+A mission needs a mission runbook only when it deviates from every applicable repo runbook. Otherwise the Mission Brief's `runbook:` field points at the repo runbook directly and no `WR-MB-NNNN` is created.
+
+## Roles
+
+- Humans author and approve repo runbooks.
+- Agents may propose changes. Proposals follow the Mentorship Pack update format, targeting a runbook section.
+- Agents draft mission runbooks; a mission runbook is approved together with its Mission Brief.
+
+## Create a repo runbook
+
+1. **Inventory existing automation:** CI workflows, build/test/lint scripts, package scripts, git hooks, harness hooks and commands, branch protection, required reviewers.
+2. **Draft** the `[core]` sections from that inventory. Every deterministic check must be a runnable command.
+3. **Classify** each gate as `deterministic`, `human`, or `agentic`.
+4. **Assign IDs.** Give stages IDs `S-n`, checks `C-n`, and escalation triggers `T-n`. Mission Briefs and packs cite these IDs.
+5. **Pull in essential invariants.** Every Mentorship Pack `[invariant]` marked `none: propose WR gate` gets a gate, or an explicit "not enforced" decision.
+6. **Human review.** Do not set `status: active` until the human names this runbook and tells you to activate it. If the message could be a comment, a content edit, or an approval, ask which. Then set `status: active`.
+
+## Create a mission runbook
+
+Create `WR-MB-NNNN` only when the mission needs gates, checks, triggers, or stage changes the applicable repo runbook(s) do not provide. It is a delta file:
+
+1. **Set `parent:`** to the repo runbook `ID@version` it deviates from, and `mission:` to the MB ID.
+2. **List deviations only.** For each change, cite the parent entry it overrides or extends (`WR-<slug>@<v>#S-n`, `#C-n`, `#T-n`). Never copy parent content into the mission runbook.
+3. **Number new entries fresh** within the mission runbook (`S-1`, `C-1`, `T-1`, ...). Citations include the WR slug (`WR-MB-NNNN T-1`), so they cannot collide with parent IDs.
+4. **Fill only the sections that deviate.** Omit sections with no mission-specific content.
+5. **Approve with the brief.** Show the deviations in the brief approval summary.
+
+## Rules
+
+- Every escalation trigger has a condition, target role, risk tier, and urgency.
+- Every stage lists its required outputs (which packs, and which fields must be filled).
+- Readiness levels are defined in testable terms.
+- Where the harness or CI supports it, wire deterministic gates into hooks or CI rather than relying on the agent reading the runbook. Record where each gate is wired under Commands and triggers.
+- Packs produced because a trigger fired cite the trigger ID.
+- **Ad-hoc change capture:** Any change made after brief approval that alters scope, approach, constraints, or public surface — including review-comment-driven changes — requires a Resolution Record linked in the brief's section 8 before merge-readiness. SHOULD be enforced deterministically where the harness supports it (e.g. a CI check that `resolutions:` is non-empty when the diff touches files outside the brief's declared touch set).
+- A mission runbook never overrides a parent gate silently: each override names the parent entry and the reason.
+- When a mission runbook gate proves reusable, propose promoting it into the repo runbook through a Resolution Record's roll-back section at merge-readiness. Do not edit the repo runbook during the mission.
+
+## Applying a runbook (agent)
+
+1. Pass the entry gate before any change. If it fails, stop and report. When a mission runbook exists, its entry gate applies on top of the parent's.
+2. Work stage by stage. A gate either passes with evidence or stops work. Where a mission runbook overrides a parent stage, check, or trigger, the mission version governs for this mission only.
+3. Follow the exploration policy before committing to an approach.
+4. When a `T-n` condition is met, use `ase-consultation-request` and cite the full trigger ID (`WR-<slug> T-n` or `WR-MB-NNNN T-n`).
+5. Produce the required outputs for each stage.

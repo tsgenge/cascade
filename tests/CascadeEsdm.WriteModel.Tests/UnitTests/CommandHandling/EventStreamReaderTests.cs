@@ -1,8 +1,8 @@
 using CascadeEsdm.SharedKernel.Aggregates;
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.SharedKernel.Infrastructure.Storage;
 using CascadeEsdm.SharedKernel.Querying;
-using CascadeEsdm.SharedKernel.ValueObjects;
+using CascadeEsdm.Contracts.ValueObjects;
 using CascadeEsdm.WriteModel.EventStream;
 using CascadeEsdm.WriteModel.Hydration;
 using FluentAssertions;

@@ -1,4 +1,5 @@
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Commands;
+using CascadeEsdm.Contracts.Events;
 
 namespace CascadeEsdm.WriteModel.Policies;
 

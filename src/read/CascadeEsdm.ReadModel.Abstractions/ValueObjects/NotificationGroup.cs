@@ -1,4 +1,4 @@
-using CascadeEsdm.SharedKernel.ValueObjects;
+using CascadeEsdm.Contracts.ValueObjects;
 
 namespace CascadeEsdm.ReadModel.ValueObjects;
 

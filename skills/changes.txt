@@ -1,0 +1,1 @@
+Links within the a single MB structure should use relative file linking. For example. CR-001 referenced in the resolution pack should use a relative link for easy navigation.

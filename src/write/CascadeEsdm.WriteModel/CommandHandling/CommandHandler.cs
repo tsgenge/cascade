@@ -1,7 +1,8 @@
+using CascadeEsdm.Contracts.Commands;
 using CascadeEsdm.SharedKernel.Aggregates;
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.SharedKernel.Exceptions;
-using CascadeEsdm.SharedKernel.ValueObjects;
+using CascadeEsdm.Contracts.ValueObjects;
 using CascadeEsdm.WriteModel.Exceptions;
 using CascadeEsdm.WriteModel.Hydration;
 using CascadeEsdm.WriteModel.Security;

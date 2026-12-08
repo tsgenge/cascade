@@ -27,7 +27,7 @@ public class EnumDependencyScannerTests : IDisposable
             """);
 
         Write("Events/OrderPlaced.cs", """
-            using CascadeEsdm.SharedKernel.Events;
+            using CascadeEsdm.Contracts.Events;
             namespace Acme.Orders.Events;
             public record OrderPlaced(OrderStatus Status) : IDomainEvent;
             """);
@@ -43,7 +43,7 @@ public class EnumDependencyScannerTests : IDisposable
     public void FindExternalEnums_DoesNotReturn_EnumAlreadyInEventFile()
     {
         Write("Events/OrderPlaced.cs", """
-            using CascadeEsdm.SharedKernel.Events;
+            using CascadeEsdm.Contracts.Events;
             namespace Acme.Orders.Events;
             public enum OrderStatus { Placed, Fulfilled }
             public record OrderPlaced(OrderStatus Status) : IDomainEvent;
@@ -59,7 +59,7 @@ public class EnumDependencyScannerTests : IDisposable
     public void FindExternalEnums_ReturnsEmpty_WhenNoEnumsReferenced()
     {
         Write("Events/OrderPlaced.cs", """
-            using CascadeEsdm.SharedKernel.Events;
+            using CascadeEsdm.Contracts.Events;
             namespace Acme.Orders.Events;
             public record OrderPlaced(Guid Id, string Name) : IDomainEvent;
             """);
@@ -79,7 +79,7 @@ public class EnumDependencyScannerTests : IDisposable
             """);
 
         Write("Events/OrderPlaced.cs", """
-            using CascadeEsdm.SharedKernel.Events;
+            using CascadeEsdm.Contracts.Events;
             namespace Acme.Orders.Events;
             public record OrderPlaced(OrderStatus Status) : IDomainEvent;
             """);

@@ -1,7 +1,8 @@
+using CascadeEsdm.Contracts.Commands;
 using AutoFixture;
 using AutoFixture.Xunit2;
 using CascadeEsdm.SharedKernel.Aggregates;
-using CascadeEsdm.SharedKernel.ValueObjects;
+using CascadeEsdm.Contracts.ValueObjects;
 using CascadeEsdm.WriteModel.CommandHandling;
 using CascadeEsdm.WriteModel.Exceptions;
 using FluentAssertions;

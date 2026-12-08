@@ -1,8 +1,8 @@
 using CascadeEsdm.SharedKernel.Composition;
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.SharedKernel.Infrastructure.Logging;
 using CascadeEsdm.SharedKernel.Infrastructure.Messaging;
-using CascadeEsdm.SharedKernel.Infrastructure.Serialisation;
+using CascadeEsdm.Contracts.Serialisation;
 using CascadeEsdm.TestDomain.People.Events;
 using CascadeEsdm.WriteModel.Composition;
 using CascadeEsdm.WriteModel.Policies;

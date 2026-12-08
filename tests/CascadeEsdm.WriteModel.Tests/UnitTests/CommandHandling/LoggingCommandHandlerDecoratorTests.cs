@@ -1,3 +1,4 @@
+using CascadeEsdm.Contracts.Commands;
 using AutoFixture;
 using AutoFixture.Xunit2;
 using CascadeEsdm.SharedKernel.Infrastructure.Logging;

@@ -20,7 +20,7 @@ At pre-build time the tool:
 2. **Strips** write-model-only concerns from each file — `IEventApplier` classes, and `using` directives for write-model namespaces
 3. **Rewrites** namespaces from your write-model root (e.g. `Acme.Orders.WriteModel`) to a schema root (e.g. `Acme.Orders.Schema`)
 4. **Resolves** any external enum dependencies referenced by event records but defined in non-event files, and copies them into an `Enums/` subfolder
-5. **Generates** a standalone `.csproj` referencing only `CascadeEsdm.SharedKernel.Abstractions` (on first run; never overwritten thereafter)
+5. **Generates** a standalone `.csproj` referencing `CascadeEsdm.Contracts` and `CascadeEsdm.SharedKernel.Abstractions` (on first run; never overwritten thereafter)
 6. **Reports** what was found and written to stdout
 
 The result is a compilable events-only project your consumers can reference without pulling in any write-model code.
@@ -235,6 +235,7 @@ On first run a `.csproj` is created with a single dependency:
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="CascadeEsdm.Contracts" Version="*" />
     <PackageReference Include="CascadeEsdm.SharedKernel.Abstractions" Version="*" />
   </ItemGroup>
 

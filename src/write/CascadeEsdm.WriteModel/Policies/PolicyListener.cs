@@ -1,4 +1,4 @@
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.SharedKernel.Infrastructure.Logging;
 using CascadeEsdm.SharedKernel.Infrastructure.Messaging;
 using Microsoft.Extensions.DependencyInjection;

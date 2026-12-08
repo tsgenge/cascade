@@ -1,4 +1,4 @@
-using CascadeEsdm.SharedKernel.Events;
+using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.ReadModel.Views;
 
 namespace CascadeEsdm.ReadModel.Projecting.Configuration;

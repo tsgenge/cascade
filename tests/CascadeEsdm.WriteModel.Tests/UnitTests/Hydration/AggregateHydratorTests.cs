@@ -1,7 +1,7 @@
 using AutoFixture;
 using AutoFixture.Xunit2;
-using CascadeEsdm.SharedKernel.Events;
-using CascadeEsdm.SharedKernel.Security;
+using CascadeEsdm.Contracts.Events;
+using CascadeEsdm.Contracts.Security;
 using CascadeEsdm.WriteModel.EventStream;
 using CascadeEsdm.WriteModel.Hydration;
 using FluentAssertions;
