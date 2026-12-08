@@ -1,8 +1,8 @@
 ---
 id: MB-0002
 title: Service Bus sender — retrospective coverage and docs
-version: 1
-status: approved
+version: 2
+status: active
 owner: Tim Genge
 approver: Tim Genge
 approved: 2026-12-08
@@ -144,3 +144,4 @@ Clarifications land as deltas linked to a Resolution Record. This file is the ro
 | Version | Date | Change | Resolution Record |
 |---|---|---|---|
 | 1 | 2026-12-08 | Initial (retrospective — sender code already on branch) | — |
+| 2 | 2026-12-08 | Status `approved` → `active` on human instruction "Start execution of MB-0002" | — |
