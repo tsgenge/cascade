@@ -1,11 +1,11 @@
 ---
 id: MB-0005
 title: Event Stream listener — Cosmos change feed to Service Bus topic
-version: 2
-status: draft
+version: 3
+status: approved
 owner: Tim Genge
-approver:
-approved:
+approver: Tim Genge
+approved: 2026-12-09
 risk_tier: medium       # medium: public API additions across shipped packages (WriteModel, Storage.CosmosDb); no persisted/wire-format change to existing surfaces
 mentorship: ase/missions/MB-0005/mentorship/MP-MB-0005.md
 mentorship_packs:
@@ -156,3 +156,4 @@ Clarifications land as deltas linked to a Resolution Record. This file is the ro
 |---|---|---|---|
 | 1 | 2026-12-09 | Initial | — |
 | 2 | 2026-12-09 | Serialisation rules verified and pinned (Cosmos `$type` = write-model AQN; bus `$type` = EventExtractor schema name); designated existing test pair `OtherTestDomain`↔`OtherTestDomain.Schema` `PersonEaten`; consult trigger if new events/serialisation changes would be needed | Human direction during drafting |
+| 3 | 2026-12-09 | Status `draft` → `approved` on human instruction "Please approve the MB" | — |
