@@ -9,10 +9,10 @@ mentorship_packs:
   - MP-cascade-core@3
 resolutions: []
 readiness: code-complete
-pr: pending
+pr: https://github.com/tsgenge/cascade/pull/42
 risk_tier: medium
 created: 2026-12-09
-review_outcome: pending
+review_outcome: RR-0009
 ---
 
 # MRP-0005: Event Stream publisher — Cosmos change feed to Service Bus topic
