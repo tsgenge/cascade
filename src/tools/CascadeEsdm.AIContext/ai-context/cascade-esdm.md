@@ -792,6 +792,47 @@ services.AddSingleton<IMessageReceiver, RabbitMqReceiver>();
 
 ---
 
+## Event Stream Listener
+
+### Purpose
+
+The event stream listener publishes the persisted event stream to a message bus. It runs as an `IHostedService` that watches the `IEventStreamContainer`-designated Cosmos DB container via the **change feed** and sends each `EventDocument`'s `EventEnvelope` to a designated Azure Service Bus topic. Delivery is at-least-once — a failed batch is redelivered because the change-feed continuation is not checkpointed.
+
+### Abstractions
+
+| Type | Purpose |
+|---|---|
+| `IEventStreamFeed<TDocument>` | Feed abstraction (`SharedKernel.Infrastructure.Storage`): `StartAsync(handler)`, `StopAsync` — pushes `IReadOnlyList<TDocument>` batches |
+| `CosmosEventStreamFeed<TDocument>` | Cosmos DB change-feed implementation, registered open-generic by `UsingCosmosDbStorage` |
+| `EventStreamListener` | WriteModel `IHostedService` — serialises envelopes and sends via `IMessageSender` |
+
+### Composition
+
+Requires `UsingCosmosDbStorage` (provides the feed) and `UsingAzureServiceBusSender` (provides `IMessageSender`) on the infrastructure builder, then:
+
+```csharp
+.WithWriteModel(write => write
+    // ... executors, appliers ...
+    .AddEventStreamListener(configure: listener => listener
+        .WithTopic("domain-events")))
+```
+
+`AddEventStreamListener` can only be called once. An optional `name` argument selects a keyed `IMessageSender`.
+
+### Options
+
+- `WithTopic(string)` / `WithTopic(Func<EventEnvelope, string>)` — fixed or per-envelope topic (**required**)
+- `WithSessionIdProvider(Func<EventEnvelope, string?>)` — session id per envelope; default `envelope.Subject.Value`; return null/empty for no session
+- `WithSerialisationSettings(JsonSerializerOptions)` — bus payload settings; default `DefaultSerialisationSettings.ForMessageBus()` (schema `$type` names)
+
+### Serialisation and Delivery
+
+- Cosmos `$type` = write-model AQN; bus `$type` = schema name (`ForMessageBus`) — do not change either.
+- Messages are sent in received order via `SendBatchAsync`, grouped by resolved topic.
+- Cosmos specifics: the feed reuses the registered `CosmosClient`; a `leases` container (`/id`) is auto-created in the same database for change-feed checkpoints.
+
+---
+
 ## Entities
 
 Entities represent state of the aggregate at the hydration point, a means to organise hydrated events into structured and focused models that make sense for the domain.

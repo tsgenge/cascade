@@ -185,6 +185,27 @@ A named listener requires both a keyed `IMessageReceiver` and a keyed policy par
 
 See [PolicyListener.md](PolicyListener.md) for full details on the policy listener, messaging abstractions, multiple listeners, and the Azure Service Bus infrastructure package.
 
+#### Register Event Stream Listener
+
+To publish the persisted event stream to a message bus topic, call `AddEventStreamListener` after `UsingCosmosDbStorage` and `UsingAzureServiceBusSender`. It watches the `IEventStreamContainer`-designated Cosmos container via the change feed and sends each `EventEnvelope` to the configured topic:
+
+```csharp
+write.AddEventStreamListener(configure: listener => listener
+    .WithTopic("domain-events"))
+```
+
+The topic can be a fixed name or resolved per envelope, and the session id defaults to `Subject.Value`:
+
+```csharp
+write.AddEventStreamListener(configure: listener => listener
+    .WithTopic(envelope => envelope.Source.Aggregate)
+    .WithSessionIdProvider(envelope => envelope.Subject.Value))
+```
+
+`AddEventStreamListener` can only be called once and validates that the event stream feed (`UsingCosmosDbStorage`) and an `IMessageSender` (`UsingAzureServiceBusSender`) are registered.
+
+See [EventStreamListener.md](EventStreamListener.md) for full details on the event stream listener, the feed abstraction, delivery semantics, and Cosmos change-feed behaviour.
+
 | Method | Description |
 |---|---|
 | `AddPolicy<TPolicy>()` | Registers a single policy |
@@ -322,7 +343,8 @@ ServiceCollectionExtensions.AddCascadeEsdm()
               │           ├── UsingAppliers() → EventApplierBuilder
               │           ├── UsingPolicies() → PolicyBuilder
               │           ├── AddPolicyListener() → PolicyListenerBuilder
-              │           └── UsingPolicyListener() → PolicyListenerBuilder (alias)
+              │           ├── UsingPolicyListener() → PolicyListenerBuilder (alias)
+              │           └── AddEventStreamListener() → EventStreamListenerBuilder
               └── ModelBuilder.WithReadModel()
                     └── ReadModelBuilder
                           └── WithViews() → ViewBuilder
