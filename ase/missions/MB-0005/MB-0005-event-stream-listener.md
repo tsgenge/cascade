@@ -1,7 +1,7 @@
 ---
 id: MB-0005
 title: Event Stream listener — Cosmos change feed to Service Bus topic
-version: 1
+version: 2
 status: draft
 owner: Tim Genge
 approver:
@@ -34,7 +34,8 @@ created: 2026-12-09
   - Architecture decided by human at drafting: the hosted service and its abstractions live **inside `CascadeEsdm.WriteModel`** (alongside `PolicyListener`); the Cosmos change-feed implementation lives in **`CascadeEsdm.Storage.CosmosDb`**; the ASB send path reuses the existing **`IMessageSender`/`AzureServiceBusSender`** in `CascadeEsdm.Messaging.AzureServiceBus`. No new projects.
   - The reading `CosmosClient` must use the Cascade serialisation options (`CosmosJsonNetSerializer` / `DefaultSerialisationSettings`) so the polymorphic `EventEnvelope.Event` payload deserialises correctly — in practice this means reusing the `CosmosClient` already registered by `UsingCosmosDbStorage`, not constructing a second client.
   - Cosmos connection string, database name, and event-stream container identity come from the existing `UsingCosmosDbStorage` registration; Service Bus connection string comes from the existing `UsingAzureServiceBusSender` registration. If a genuinely separate configuration value is determined to be required (beyond fluent options on the new builders), escalate before implementing.
-  - Message body is the serialised `EventEnvelope` using `DefaultSerialisationSettings.ForMessageBus()` (schema type names) unless the consumer overrides serialisation settings — matching what `PolicyListener` consumes.
+  - Message body is the serialised `EventEnvelope` using `DefaultSerialisationSettings.ForMessageBus()` (EventExtractor schema type names) unless the consumer overrides serialisation settings — matching what `PolicyListener` consumes.
+  - Serialisation rules verified against code (human direction at drafting): Cosmos documents store the event payload `$type` as the **runtime (write-model/domain) assembly-qualified name** via `CosmosJsonNetSerializer`/`UsingTypeQualifiedName()`; the bus payload `$type` is the **schema name** produced by `SchemaTypeNameMapper.RewriteToSchemaTypeName` (the EventExtractor `.Schema` namespace/assembly convention). The listener MUST reuse these existing settings — no new events, no fudged serialisation. If the approved ACs cannot be satisfied with the existing test event pair (`CascadeEsdm.OtherTestDomain` ↔ `CascadeEsdm.OtherTestDomain.Schema`), raise a Consultation Request Pack instead of inventing events or serializers.
   - `netstandard2.1` compatibility preserved in shipped code (MP-cascade-core@3#R-3).
   - `UseProjectReferences`/`$(CascadeVersion)` dual-reference pattern holds for any touched csproj (MP-cascade-core@3#R-7).
   - Public API additions stay within the surface approved in this brief (T-2 boundary). Docs updates per R-8 are in scope (unlike MB-0002).
@@ -66,7 +67,7 @@ created: 2026-12-09
   - AC-4: For each change-feed batch, the listener deserialises `EventDocument`s (valid `EventEnvelope` payload), serialises the envelope for the bus (default `DefaultSerialisationSettings.ForMessageBus()`), resolves topic per envelope (fixed name or factory) and session id (`Subject.Value` default, overridable per envelope), and sends in received order via `IMessageSender`.
   - AC-5: Resilience — transient Cosmos/ASB faults are retried; a failed send/batch does not advance the change-feed continuation, so documents are redelivered; the hosted service survives faults and keeps processing subsequent batches.
   - AC-6: On start the listener logs a custom `ILogger` event (dedicated `EventId`, not a plain string message) recording that the event feed reader has started; each processed batch emits a verbose log with counts of events read and enqueued.
-  - AC-7: Integration test (functional tests, `SharedContainerFixture`): an independent `CosmosClient` configured with the Cascade serialisation options writes an `EventDocument` directly to the event-stream container (not via `EventStreamWriter`); the listener publishes it; a raw `Azure.Messaging.ServiceBus` receiver asserts the message lands on the dedicated topic, the body deserialises to a valid `EventEnvelope`, and `SessionId` equals `Subject.Value`.
+  - AC-7: Integration test (functional tests, `SharedContainerFixture`): an independent `CosmosClient` configured with the Cascade serialisation options (`CosmosJsonNetSerializer`/`UsingTypeQualifiedName`) writes an `EventDocument` directly to the event-stream container (not via `EventStreamWriter`) containing an `EventEnvelope` whose `Event` is `PersonEaten` — write-model `CascadeEsdm.OtherTestDomain...PersonEaten` preferred (proves the write-model→schema rewrite end-to-end; requires the `OtherTestDomain` ProjectReference noted in §4), schema `CascadeEsdm.OtherTestDomain.Schema...PersonEaten` acceptable fallback; the listener publishes it; a raw `Azure.Messaging.ServiceBus` receiver asserts the message lands on the dedicated topic, `SessionId` equals `Subject.Value`, and the body carries the schema `$type` for `PersonEaten` (assert via raw JSON `$type` or deserialisation with `ForMessageBus` settings — the schema assembly is loaded via `TestDomain`).
   - AC-8: Unit tests cover bootstrap validation (missing feed/sender → guidance errors; duplicate registration), topic-name factory and session-id provider resolution, transient-error handling/retry, and send ordering.
   - AC-9: `dotnet build` and `dotnet test` green; `netstandard2.1` compatibility preserved; no new external NuGet dependencies; docs updated for the new public API per MP-cascade-core@3#R-8.
 - **Preconditions:** branch `mb-0005-event-stream-listener` checked out from `develop`; Docker available for testcontainers; baseline `dotnet build`/`dotnet test` green.
@@ -86,7 +87,8 @@ created: 2026-12-09
 - **Known gotchas:**
   - `IEventStreamContainer` is registered as `AddTransient(typeof(IEventStreamContainer), containerType)` — resolve an instance to read `Name`; `CosmosDbContainer<T>` obtains the raw `Container` via `CosmosClient` + `CosmosOptions.DatabaseName` + `new TContainer().Name`.
   - `EventDocument` partition key comes from `IAggregatePartitionLocator.GetPartition(subject)`; documents for the same `Subject` share a partition, so change-feed order per partition preserves per-session ordering — relevant because `Subject.Value` is the session id.
-  - The deserialised `EventEnvelope.Event` will be the **write-model** event type (storage uses `UsingTypeQualifiedName`); the published message body uses `ForMessageBus` schema names — consumers hold schema assemblies. This decoupling is intentional (see `docs/EventExtractor.md`, `DefaultSerialisationSettings.ForMessageBus` remarks).
+  - The event payload `$type` differs by hop, verified in code: **Cosmos document** → write-model/domain AQN (`UsingTypeQualifiedName`, default `CosmosJsonNetSerializer`); **ASB message body** → schema AQN (`ForMessageBus` → `SchemaTypeNameMapper`). The deserialised `EventEnvelope.Event` on the Cosmos side is therefore the write-model type (resolvable because the host loads the domain assemblies); consumers of the bus see schema types. This decoupling is intentional (see `docs/EventExtractor.md`, `DefaultSerialisationSettings.ForMessageBus` remarks, `SerialisationTypeNameResolver` error text "Make sure Schema packages are up to date!").
+  - Existing test event pair (use these — do NOT create new events): write-model `CascadeEsdm.OtherTestDomain.Domain.Monsters.Events.PersonEaten` ↔ schema `CascadeEsdm.OtherTestDomain.Schema.Domain.Monsters.Events.PersonEaten` (and `TestThingHappened` likewise). `CascadeEsdm.Contracts.UnitTests/Serialisation/SerialisationTypeEncodingTests.cs` proves the `ForMessageBus` rewrite for this pair. `CascadeEsdm.WriteModel.Tests` currently references `CascadeEsdm.TestDomain` (which references `OtherTestDomain.Schema`) but NOT `CascadeEsdm.OtherTestDomain` itself — using the write-model side in a functional test requires adding a `ProjectReference` to `CascadeEsdm.OtherTestDomain` in `CascadeEsdm.WriteModel.Tests.csproj` (touch set already covers it; triggers C-3); using the schema type directly requires no csproj change.
   - `service-bus-config.json` entities are shared across the whole functional-test collection; new entities must be dedicated to these tests.
   - `PolicyListenerBuilder.Build()` throws `InvalidOperationException` naming the missing prior call — mirror that guidance style for the new builder.
   - Cosmos change feed processor needs a lease container; verify SDK auto-creation behaviour and emulator support during implementation (CosmosDb testcontainer is the official emulator image).
@@ -131,11 +133,14 @@ created: 2026-12-09
   - Internal refactors, helper types, and test organization within the touch set.
   - Dedicated ASB topic/subscription names in `service-bus-config.json` and whether `RequiresSession` is needed for assertions.
   - Whether `Messaging.AzureServiceBus` needs any change at all (expected: none).
+  - Which side of the `PersonEaten` pair the integration test uses (write-model preferred per AC-7) and the associated test-csproj `ProjectReference`.
+  - Exact serialisation-settings override surface on the builder (default must remain `ForMessageBus` for the bus payload and the registered `CosmosClient` serializer for reads).
 - **Must escalate** (decision → target role):
   - Any required configuration value not suppliable via existing fluent Cosmos/ASB configuration → Tim Genge
   - Public API change beyond the surface approved in §3 → Tim Genge (T-2)
   - New external NuGet dependency → Tim Genge (T-3)
   - Scope/touch-set/AC changes, new package-graph edge not justified in the Continuity Pack, or test isolation requiring shared-fixture semantic changes → Tim Genge (T-4)
+  - AC-7 cannot be satisfied without creating new event types or altering serialisation behaviour → Tim Genge (Consultation Request Pack; human direction at drafting)
   - Persisted/wire-format change to existing surfaces → Tim Genge (T-1)
   - Security-relevant change → Tim Genge (T-5)
 - **Forbidden actions:** publishing packages, version bumps, force-push/history rewrite, committing secrets, modifying `EventDocument`/`EventEnvelope`/writer/reader/storage formats, reviving `CascadeEsdm.Infrastructure.Tests`, adding `IConfiguration` binding, running more than one listener instance.
@@ -150,3 +155,4 @@ Clarifications land as deltas linked to a Resolution Record. This file is the ro
 | Version | Date | Change | Resolution Record |
 |---|---|---|---|
 | 1 | 2026-12-09 | Initial | — |
+| 2 | 2026-12-09 | Serialisation rules verified and pinned (Cosmos `$type` = write-model AQN; bus `$type` = EventExtractor schema name); designated existing test pair `OtherTestDomain`↔`OtherTestDomain.Schema` `PersonEaten`; consult trigger if new events/serialisation changes would be needed | Human direction during drafting |
