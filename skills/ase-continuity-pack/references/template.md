@@ -7,6 +7,7 @@ reset_reason: handoff     # handoff | compaction | agent-swap | end-of-day | con
 owner: <owner of the next action>
 pending_consult: none     # CRP ID or none
 resolutions: []           # RR IDs relied on
+pending_execution: []     # RR IDs decided but whose consequences are not yet applied
 ---
 
 # CP-MB-0000: Continuity for <mission title>
