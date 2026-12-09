@@ -7,7 +7,7 @@ using System.Text.Json;
 
 namespace CascadeEsdm.WriteModel.EventStream;
 
-internal class EventStreamListener : IHostedService
+internal class EventStreamPublisher : IHostedService
 {
     private static readonly EventId FeedStartedEventId = new(7000, "EventStreamFeedStarted");
 
@@ -21,11 +21,11 @@ internal class EventStreamListener : IHostedService
     private readonly JsonSerializerOptions _serializerOptions;
     private readonly Func<EventEnvelope, string> _topicResolver;
     private readonly Func<EventEnvelope, string?> _sessionIdProvider;
-    private readonly ILogger<EventStreamListener> _logger;
+    private readonly ILogger<EventStreamPublisher> _logger;
 
-    public EventStreamListener(IEventStreamFeed<EventDocument> feed, IMessageSender sender,
+    public EventStreamPublisher(IEventStreamFeed<EventDocument> feed, IMessageSender sender,
         JsonSerializerOptions serializerOptions, Func<EventEnvelope, string> topicResolver,
-        Func<EventEnvelope, string?> sessionIdProvider, ILogger<EventStreamListener> logger)
+        Func<EventEnvelope, string?> sessionIdProvider, ILogger<EventStreamPublisher> logger)
     {
         _feed = feed ?? throw new ArgumentNullException(nameof(feed));
         _sender = sender ?? throw new ArgumentNullException(nameof(sender));

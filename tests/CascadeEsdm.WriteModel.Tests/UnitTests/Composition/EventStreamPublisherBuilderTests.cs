@@ -9,7 +9,7 @@ using NSubstitute;
 
 namespace CascadeEsdm.WriteModel.Tests.UnitTests.Composition;
 
-public class EventStreamListenerBuilderTests
+public class EventStreamPublisherBuilderTests
 {
     private static ServiceCollection CreateServicesWithDependencies()
     {
@@ -21,94 +21,94 @@ public class EventStreamListenerBuilderTests
     }
 
     [Fact]
-    public void AddEventStreamListener_WhenFeedNotRegistered_ThrowsInvalidOperationException()
+    public void AddEventStreamPublisher_WhenFeedNotRegistered_ThrowsInvalidOperationException()
     {
         var services = new ServiceCollection();
         services.AddSingleton<IMessageSender>(Substitute.For<IMessageSender>());
         var builder = new WriteModelBuilder(services);
 
-        var act = () => builder.AddEventStreamListener(configure: l => l.WithTopic("topic"));
+        var act = () => builder.AddEventStreamPublisher(configure: p => p.WithTopic("topic"));
 
         act.Should().Throw<InvalidOperationException>().WithMessage("*IEventStreamFeed*");
     }
 
     [Fact]
-    public void AddEventStreamListener_WhenSenderNotRegistered_ThrowsInvalidOperationException()
+    public void AddEventStreamPublisher_WhenSenderNotRegistered_ThrowsInvalidOperationException()
     {
         var services = new ServiceCollection();
         services.AddSingletonGeneric(typeof(IEventStreamFeed<>), typeof(FakeEventStreamFeed<>));
         var builder = new WriteModelBuilder(services);
 
-        var act = () => builder.AddEventStreamListener(configure: l => l.WithTopic("topic"));
+        var act = () => builder.AddEventStreamPublisher(configure: p => p.WithTopic("topic"));
 
         act.Should().Throw<InvalidOperationException>().WithMessage("*IMessageSender*");
     }
 
     [Fact]
-    public void AddEventStreamListener_WhenTopicNotConfigured_ThrowsInvalidOperationException()
+    public void AddEventStreamPublisher_WhenTopicNotConfigured_ThrowsInvalidOperationException()
     {
         var services = CreateServicesWithDependencies();
         var builder = new WriteModelBuilder(services);
 
-        var act = () => builder.AddEventStreamListener();
+        var act = () => builder.AddEventStreamPublisher();
 
         act.Should().Throw<InvalidOperationException>().WithMessage("*WithTopic*");
     }
 
     [Fact]
-    public void AddEventStreamListener_WhenAllDependenciesPresent_RegistersHostedService()
+    public void AddEventStreamPublisher_WhenAllDependenciesPresent_RegistersHostedService()
     {
         var services = CreateServicesWithDependencies();
         var builder = new WriteModelBuilder(services);
 
-        builder.AddEventStreamListener(configure: l => l.WithTopic("topic"));
+        builder.AddEventStreamPublisher(configure: p => p.WithTopic("topic"));
 
         services.Should().Contain(s => s.ServiceType == typeof(IHostedService));
     }
 
     [Fact]
-    public void AddEventStreamListener_WhenCalledTwice_ThrowsInvalidOperationException()
+    public void AddEventStreamPublisher_WhenCalledTwice_ThrowsInvalidOperationException()
     {
         var services = CreateServicesWithDependencies();
         var builder = new WriteModelBuilder(services);
 
-        builder.AddEventStreamListener(configure: l => l.WithTopic("topic"));
-        var act = () => builder.AddEventStreamListener(configure: l => l.WithTopic("topic"));
+        builder.AddEventStreamPublisher(configure: p => p.WithTopic("topic"));
+        var act = () => builder.AddEventStreamPublisher(configure: p => p.WithTopic("topic"));
 
         act.Should().Throw<InvalidOperationException>().WithMessage("*already registered*");
         services.Count(s => s.ServiceType == typeof(IHostedService)).Should().Be(1);
     }
 
     [Fact]
-    public void AddEventStreamListener_WhenKeyedSenderMissing_ThrowsInvalidOperationException()
+    public void AddEventStreamPublisher_WhenKeyedSenderMissing_ThrowsInvalidOperationException()
     {
         var services = CreateServicesWithDependencies();
         var builder = new WriteModelBuilder(services);
 
-        var act = () => builder.AddEventStreamListener("missing",
-            configure: l => l.WithTopic("topic"));
+        var act = () => builder.AddEventStreamPublisher("missing",
+            configure: p => p.WithTopic("topic"));
 
         act.Should().Throw<InvalidOperationException>().WithMessage("*IMessageSender*'missing'*");
     }
 
     [Fact]
-    public void AddEventStreamListener_WhenKeyedSenderRegistered_RegistersHostedService()
+    public void AddEventStreamPublisher_WhenKeyedSenderRegistered_RegistersHostedService()
     {
         var services = CreateServicesWithDependencies();
         services.AddKeyedSingleton<IMessageSender>("orders", Substitute.For<IMessageSender>());
         var builder = new WriteModelBuilder(services);
 
-        builder.AddEventStreamListener("orders", configure: l => l.WithTopic("topic"));
+        builder.AddEventStreamPublisher("orders", configure: p => p.WithTopic("topic"));
 
         services.Should().Contain(s => s.ServiceType == typeof(IHostedService));
     }
 
     [Fact]
-    public void AddEventStreamListener_WhenResolved_ResolvesListenerFromServiceProvider()
+    public void AddEventStreamPublisher_WhenResolved_ResolvesPublisherFromServiceProvider()
     {
         var services = CreateServicesWithDependencies();
         var builder = new WriteModelBuilder(services);
-        builder.AddEventStreamListener(configure: l => l.WithTopic("topic"));
+        builder.AddEventStreamPublisher(configure: p => p.WithTopic("topic"));
 
         var provider = services.BuildServiceProvider();
         var hostedService = provider.GetServices<IHostedService>().Should().ContainSingle().Subject;

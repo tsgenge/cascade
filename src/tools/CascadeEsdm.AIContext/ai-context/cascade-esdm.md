@@ -792,11 +792,11 @@ services.AddSingleton<IMessageReceiver, RabbitMqReceiver>();
 
 ---
 
-## Event Stream Listener
+## Event Stream Publisher
 
 ### Purpose
 
-The event stream listener publishes the persisted event stream to a message bus — the write-side counterpart to the policy listener. It runs as an `IHostedService` that reads `EventDocument`s via an `IEventStreamFeed` supplied by the storage provider and sends each `EventEnvelope` to a designated bus topic via `IMessageSender`. Consumers may be policies, view projectors, or other subscribers. Delivery is at-least-once — a failed batch is redelivered because the feed does not checkpoint progress.
+The event stream publisher publishes the persisted event stream to a message bus — the write-side counterpart to the policy listener. It runs as an `IHostedService` that reads `EventDocument`s via an `IEventStreamFeed` supplied by the storage provider and sends each `EventEnvelope` to a designated bus topic via `IMessageSender`. Consumers may be policies, view projectors, or other subscribers. Delivery is at-least-once — a failed batch is redelivered because the feed does not checkpoint progress.
 
 ### Abstractions
 
@@ -804,7 +804,7 @@ The event stream listener publishes the persisted event stream to a message bus 
 |---|---|
 | `IEventStreamFeed<TDocument>` | Feed abstraction (`SharedKernel.Infrastructure.Storage`): `StartAsync(handler)`, `StopAsync` — pushes `IReadOnlyList<TDocument>` batches; implemented per storage provider |
 | `CosmosEventStreamFeed<TDocument>` | Cosmos DB change-feed implementation, registered open-generic by `UsingCosmosDbStorage` |
-| `EventStreamListener` | WriteModel `IHostedService` — serialises envelopes and sends via `IMessageSender` |
+| `EventStreamPublisher` | WriteModel `IHostedService` — serialises envelopes and sends via `IMessageSender` |
 
 ### Composition
 
@@ -813,11 +813,11 @@ Requires a storage provider that registers `IEventStreamFeed<>` (e.g. `UsingCosm
 ```csharp
 .WithWriteModel(write => write
     // ... executors, appliers ...
-    .AddEventStreamListener(configure: listener => listener
+    .AddEventStreamPublisher(configure: publisher => publisher
         .WithTopic("domain-events")))
 ```
 
-`AddEventStreamListener` can only be called once. An optional `name` argument selects a keyed `IMessageSender`.
+`AddEventStreamPublisher` can only be called once. An optional `name` argument selects a keyed `IMessageSender`.
 
 ### Options
 

@@ -106,14 +106,14 @@ public static class WriteModelBuilderExtensions
         return builder;
     }
 
-    public static WriteModelBuilder AddEventStreamListener(this WriteModelBuilder builder,
-        string? name = null, Action<EventStreamListenerBuilder>? configure = null)
+    public static WriteModelBuilder AddEventStreamPublisher(this WriteModelBuilder builder,
+        string? name = null, Action<EventStreamPublisherBuilder>? configure = null)
     {
         var services = builder.Services;
 
-        var listenerBuilder = new EventStreamListenerBuilder(services, name);
-        configure?.Invoke(listenerBuilder);
-        listenerBuilder.Build();
+        var publisherBuilder = new EventStreamPublisherBuilder(services, name);
+        configure?.Invoke(publisherBuilder);
+        publisherBuilder.Build();
 
         return builder;
     }

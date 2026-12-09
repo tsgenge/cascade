@@ -12,7 +12,7 @@ using System.Text.Json;
 
 namespace CascadeEsdm.WriteModel.Tests.UnitTests.EventStream;
 
-public class EventStreamListenerTests
+public class EventStreamPublisherTests
 {
     private readonly FakeEventStreamFeed _feed = new();
     private readonly IMessageSender _sender = Substitute.For<IMessageSender>();
@@ -22,7 +22,7 @@ public class EventStreamListenerTests
     private readonly List<(string Topic, List<Message> Messages, Func<Message, MessageOptions?> Resolver)>
         _sentBatches = new();
 
-    private EventStreamListener CreateSut(string topic = "test-topic",
+    private EventStreamPublisher CreateSut(string topic = "test-topic",
         Func<EventEnvelope, string?>? sessionIdProvider = null,
         Func<EventEnvelope, string>? topicResolver = null)
     {
@@ -37,11 +37,11 @@ public class EventStreamListenerTests
                     (Func<Message, MessageOptions?>)call[2]));
                 return Task.CompletedTask;
             });
-        return new EventStreamListener(_feed, _sender, _serializerOptions,
+        return new EventStreamPublisher(_feed, _sender, _serializerOptions,
             topicResolver ?? (_ => topic), sessionIdProvider ?? (envelope => envelope.Subject.Value), _logger);
     }
 
-    private async Task StartAndCaptureHandlerAsync(EventStreamListener? sut = null)
+    private async Task StartAndCaptureHandlerAsync(EventStreamPublisher? sut = null)
     {
         sut ??= CreateSut();
         await sut.StartAsync(CancellationToken.None);
@@ -193,7 +193,7 @@ public class EventStreamListenerTests
         }
     }
 
-    private sealed class CapturingLogger : ILogger<EventStreamListener>
+    private sealed class CapturingLogger : ILogger<EventStreamPublisher>
     {
         public List<(LogLevel LogLevel, EventId EventId)> Entries { get; } = new();
 

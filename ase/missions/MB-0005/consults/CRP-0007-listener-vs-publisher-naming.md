@@ -1,7 +1,7 @@
 ---
 id: CRP-0007
 title: Naming — "Listener" vs "Publisher" for the event stream bridge
-status: open
+status: resolved
 owner: Devin (agent/session)
 target_role: Tim Genge
 risk_tier: medium
@@ -9,7 +9,7 @@ urgency: blocking
 trigger: Human direction post-implementation — public API naming
 mission: MB-0005@3
 continuity_pack: ase/missions/MB-0005/continuity/CP-MB-0005.md
-resolution: none
+resolution: RR-0008
 created: 2026-12-09
 ---
 
@@ -75,4 +75,4 @@ Human direction: "I'm wondering if 'Listener' is the right term. 'Publisher'? It
 
 ## Follow-up
 
-<!-- Replies that were not decisions, and revisions made in response. -->
+- **Resolved 2026-12-09:** Tim Genge approved Option A — renamed to `AddEventStreamPublisher`/`EventStreamPublisherBuilder`/`EventStreamPublisher` across src, tests, and docs (`docs/EventStreamPublisher.md`). Resolution record: `ase/missions/MB-0005/resolutions/RR-0008-listener-renamed-publisher.md`.

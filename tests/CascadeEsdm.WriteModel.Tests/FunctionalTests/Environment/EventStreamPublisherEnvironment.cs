@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace CascadeEsdm.WriteModel.Tests.FunctionalTests.Environment;
 
-public class EventStreamListenerEnvironment : IntegrationEnvironment
+public class EventStreamPublisherEnvironment : IntegrationEnvironment
 {
     protected override void ConfigureServices(IServiceCollection services, string azuriteConnectionString,
         string cosmosConnectionString, string serviceBusConnectionString)
@@ -23,7 +23,7 @@ public class EventStreamListenerEnvironment : IntegrationEnvironment
                         .UsingAzureServiceBusSender(s => s.WithConnectionString(serviceBusConnectionString));
                 })
                 .WithWriteModel(b => b
-                    .AddEventStreamListener(configure: l => l.WithTopic("event-stream")));
+                    .AddEventStreamPublisher(configure: l => l.WithTopic("event-stream")));
         });
     }
 }

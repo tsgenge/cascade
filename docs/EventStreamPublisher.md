@@ -1,10 +1,10 @@
-# Event Stream Listener
+# Event Stream Publisher
 
 ## Overview
 
-The event stream listener bridges the persisted event stream to an external message bus. It runs as an `IHostedService` that reads `EventDocument`s from the event stream via an `IEventStreamFeed` and publishes each document's `EventEnvelope` to a designated message bus topic through `IMessageSender`.
+The event stream publisher bridges the persisted event stream to an external message bus. It runs as an `IHostedService` that reads `EventDocument`s from the event stream via an `IEventStreamFeed` and publishes each document's `EventEnvelope` to a designated message bus topic through `IMessageSender`.
 
-This is the write-side counterpart to the [policy listener](PolicyListener.md): where `AddPolicyListener` consumes bus messages into the policy dispatcher, `AddEventStreamListener` publishes persisted domain events out to the bus for downstream consumers — policies today, and more likely view projectors or other read-side subscribers in future.
+This is the write-side counterpart to the [policy listener](PolicyListener.md): where `AddPolicyListener` consumes bus messages into the policy dispatcher, `AddEventStreamPublisher` publishes persisted domain events out to the bus for downstream consumers — policies today, and more likely view projectors or other read-side subscribers in future.
 
 Delivery is **at-least-once**: if publishing a batch fails, the feed does not checkpoint progress and the documents are redelivered.
 
@@ -13,7 +13,7 @@ Delivery is **at-least-once**: if publishing a batch fails, the feed does not ch
 | Term | Description |
 |---|---|
 | **IEventStreamFeed\<TDocument\>** | Feed abstraction (`CascadeEsdm.SharedKernel.Infrastructure.Storage`) that pushes batches of `IDocument`s to a handler — `StartAsync`/`StopAsync`, mirroring `IMessageReceiver`. Storage providers supply the implementation |
-| **EventStreamListener** | The `IHostedService` in `CascadeEsdm.WriteModel` that serialises each envelope and sends it via `IMessageSender` |
+| **EventStreamPublisher** | The `IHostedService` in `CascadeEsdm.WriteModel` that serialises each envelope and sends it via `IMessageSender` |
 | **IMessageSender** | Transport-agnostic interface for sending messages to a bus topic (e.g. `AzureServiceBusSender`) |
 
 ## How It Works
@@ -22,7 +22,7 @@ Delivery is **at-least-once**: if publishing a batch fails, the feed does not ch
 Event stream (via IEventStreamFeed<TDocument>)
     │  IReadOnlyList<TDocument> batches
     ▼
-EventStreamListener.HandleBatchAsync
+EventStreamPublisher.HandleBatchAsync
     │  per document: serialise Envelope → Message
     │  resolve topic + session id per envelope
     │  group by topic (order preserved)
@@ -33,11 +33,11 @@ IMessageSender.SendBatchAsync(topic, messages, optionsResolver)
 Message bus topic (SessionId = Subject.Value by default)
 ```
 
-On startup the listener logs a dedicated `EventId` (`7000`) recording that the feed reader has started, and each processed batch emits a verbose log with the counts read and enqueued.
+On startup the publisher logs a dedicated `EventId` (`7000`) recording that the feed reader has started, and each processed batch emits a verbose log with the counts read and enqueued.
 
 ## Composition
 
-The feed is supplied by the storage provider — `UsingCosmosDbStorage` registers `IEventStreamFeed<>` automatically. The sender is supplied by the messaging provider — `UsingAzureServiceBusSender` registers `IMessageSender`. `AddEventStreamListener` on the `WriteModelBuilder` registers the hosted service and validates its dependencies:
+The feed is supplied by the storage provider — `UsingCosmosDbStorage` registers `IEventStreamFeed<>` automatically. The sender is supplied by the messaging provider — `UsingAzureServiceBusSender` registers `IMessageSender`. `AddEventStreamPublisher` on the `WriteModelBuilder` registers the hosted service and validates its dependencies:
 
 ```csharp
 services.AddCascadeEsdm(cascade => cascade
@@ -55,18 +55,18 @@ services.AddCascadeEsdm(cascade => cascade
             .AddCommandsFromAssembly<OrderAggregate>())
         .UsingAppliers(appliers => appliers
             .AddEventAppliersFromAssembly<OrderAggregate>())
-        .AddEventStreamListener(configure: listener => listener
+        .AddEventStreamPublisher(configure: publisher => publisher
             .WithTopic("domain-events"))));
 ```
 
 ### Validation
 
-`AddEventStreamListener` throws an `InvalidOperationException` at startup when:
+`AddEventStreamPublisher` throws an `InvalidOperationException` at startup when:
 
 - `IEventStreamFeed<>` is not registered — the storage provider must supply an event stream feed (e.g. `UsingCosmosDbStorage`)
-- `IMessageSender` is not registered — call the messaging provider's sender registration first (e.g. `UsingAzureServiceBusSender`, with the matching name for named listeners)
+- `IMessageSender` is not registered — call the messaging provider's sender registration first (e.g. `UsingAzureServiceBusSender`, with the matching name for named publishers)
 - No topic is configured — call `WithTopic`
-- `AddEventStreamListener` is called more than once — only one event stream listener can run per application
+- `AddEventStreamPublisher` is called more than once — only one event stream publisher can run per application
 
 ### Options
 
@@ -77,7 +77,7 @@ services.AddCascadeEsdm(cascade => cascade
 | `WithSessionIdProvider(Func<EventEnvelope, string?>)` | Resolve the session id per envelope; default is `envelope.Subject.Value`. Return `null`/empty for no session |
 | `WithSerialisationSettings(JsonSerializerOptions)` | Override the bus payload serialisation; default is `DefaultSerialisationSettings.ForMessageBus()` |
 
-The optional `name` argument selects a keyed `IMessageSender` (e.g. `AddEventStreamListener("orders", ...)`) for applications with multiple bus connections. The feed itself is always the single registered event stream.
+The optional `name` argument selects a keyed `IMessageSender` (e.g. `AddEventStreamPublisher("orders", ...)`) for applications with multiple bus connections. The feed itself is always the single registered event stream.
 
 ## Serialisation
 
@@ -89,11 +89,11 @@ Note that the `$type` encoding on the bus differs from the one used inside the s
 
 - **At-least-once.** A failed send propagates out of the batch handler, so the feed does not checkpoint progress and the documents are redelivered. Downstream consumers must tolerate duplicates.
 - **Ordering.** Documents are sent in the order received within each batch; the session id (`Subject.Value` by default) groups events for the same aggregate.
-- **Single instance.** Exactly one `IHostedService` is registered; duplicate `AddEventStreamListener` calls throw.
+- **Single instance.** Exactly one `IHostedService` is registered; duplicate `AddEventStreamPublisher` calls throw.
 
 ## Feed Implementations
 
-`IEventStreamFeed<TDocument>` is the extension point: any storage technology that can expose the event stream as a push-style batch feed can implement it. The storage provider registers its implementation; `AddEventStreamListener` is agnostic to which one is present.
+`IEventStreamFeed<TDocument>` is the extension point: any storage technology that can expose the event stream as a push-style batch feed can implement it. The storage provider registers its implementation; `AddEventStreamPublisher` is agnostic to which one is present.
 
 ### Cosmos DB (current implementation)
 

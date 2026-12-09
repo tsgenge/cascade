@@ -17,14 +17,14 @@ using SchemaPersonEaten = CascadeEsdm.OtherTestDomain.Schema.Domain.Monsters.Eve
 namespace CascadeEsdm.WriteModel.Tests.FunctionalTests;
 
 [Collection("Integration")]
-public class EventStreamListenerTests : IntegrationTestBase<EventStreamListenerEnvironment>
+public class EventStreamPublisherTests : IntegrationTestBase<EventStreamPublisherEnvironment>
 {
     private const string TopicName = "event-stream";
-    private const string SubscriptionName = "event-stream-listener";
+    private const string SubscriptionName = "event-stream-test";
 
     private readonly SharedContainerFixture _containers;
 
-    public EventStreamListenerTests(ITestOutputHelper output, EventStreamListenerEnvironment environment,
+    public EventStreamPublisherTests(ITestOutputHelper output, EventStreamPublisherEnvironment environment,
         SharedContainerFixture containers)
         : base(output, environment, containers)
     {
@@ -32,7 +32,7 @@ public class EventStreamListenerTests : IntegrationTestBase<EventStreamListenerE
     }
 
     [Fact]
-    public async Task EventStreamListener_Publishes_Cosmos_Document_To_ServiceBus_Topic()
+    public async Task EventStreamPublisher_Publishes_Cosmos_Document_To_ServiceBus_Topic()
     {
         var personId = Guid.NewGuid();
         var subject = new Subject(Guid.NewGuid(), "Monster");
@@ -44,7 +44,7 @@ public class EventStreamListenerTests : IntegrationTestBase<EventStreamListenerE
             new PersonEaten(personId, 500),
             0);
 
-        var partitionKey = $"listener-test-{Guid.NewGuid():N}";
+        var partitionKey = $"publisher-test-{Guid.NewGuid():N}";
         var document = new EventDocument(envelope.Id, partitionKey, envelope);
 
         var clientOptions = SharedContainerFixture.CreateEmulatorClientOptions();
@@ -56,7 +56,7 @@ public class EventStreamListenerTests : IntegrationTestBase<EventStreamListenerE
         await using var serviceBusClient = new ServiceBusClient(_containers.ServiceBusConnectionString);
         var received = await ReceiveForSubjectAsync(serviceBusClient, subject.Value, personId);
 
-        received.Should().NotBeNull("the event stream listener should publish the inserted document");
+        received.Should().NotBeNull("the event stream publisher should publish the inserted document");
         received!.SessionId.Should().Be(subject.Value);
 
         var published = JsonSerializer.Deserialize<EventEnvelope>(received.Body.ToString(),

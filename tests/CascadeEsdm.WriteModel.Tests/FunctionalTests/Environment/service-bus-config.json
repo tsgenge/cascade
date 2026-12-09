@@ -101,7 +101,7 @@
             },
             "Subscriptions": [
               {
-                "Name": "event-stream-listener",
+                "Name": "event-stream-test",
                 "Properties": {
                   "DeadLetteringOnMessageExpiration": true,
                   "DefaultMessageTimeToLive": "PT1H",

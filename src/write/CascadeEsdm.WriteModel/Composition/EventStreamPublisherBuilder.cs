@@ -10,7 +10,7 @@ using System.Text.Json;
 
 namespace CascadeEsdm.WriteModel.Composition;
 
-public class EventStreamListenerBuilder
+public class EventStreamPublisherBuilder
 {
     private readonly IServiceCollection _services;
     private readonly string? _name;
@@ -18,13 +18,13 @@ public class EventStreamListenerBuilder
     private Func<EventEnvelope, string?>? _sessionIdProvider;
     private JsonSerializerOptions? _serializerOptions;
 
-    internal EventStreamListenerBuilder(IServiceCollection services, string? name = null)
+    internal EventStreamPublisherBuilder(IServiceCollection services, string? name = null)
     {
         _services = services;
         _name = name;
     }
 
-    public EventStreamListenerBuilder WithTopic(string topicName)
+    public EventStreamPublisherBuilder WithTopic(string topicName)
     {
         if (string.IsNullOrWhiteSpace(topicName))
             throw new ArgumentException("Topic name cannot be null or whitespace.", nameof(topicName));
@@ -33,19 +33,19 @@ public class EventStreamListenerBuilder
         return this;
     }
 
-    public EventStreamListenerBuilder WithTopic(Func<EventEnvelope, string> topicFactory)
+    public EventStreamPublisherBuilder WithTopic(Func<EventEnvelope, string> topicFactory)
     {
         _topicResolver = topicFactory ?? throw new ArgumentNullException(nameof(topicFactory));
         return this;
     }
 
-    public EventStreamListenerBuilder WithSessionIdProvider(Func<EventEnvelope, string?> sessionIdProvider)
+    public EventStreamPublisherBuilder WithSessionIdProvider(Func<EventEnvelope, string?> sessionIdProvider)
     {
         _sessionIdProvider = sessionIdProvider;
         return this;
     }
 
-    public EventStreamListenerBuilder WithSerialisationSettings(JsonSerializerOptions options)
+    public EventStreamPublisherBuilder WithSerialisationSettings(JsonSerializerOptions options)
     {
         _serializerOptions = options ?? throw new ArgumentNullException(nameof(options));
         return this;
@@ -53,9 +53,9 @@ public class EventStreamListenerBuilder
 
     internal void Build()
     {
-        if (_services.Any(s => s.ServiceType == typeof(EventStreamListenerMarker)))
+        if (_services.Any(s => s.ServiceType == typeof(EventStreamPublisherMarker)))
             throw new InvalidOperationException(
-                "An event stream listener is already registered. AddEventStreamListener can only be called once.");
+                "An event stream publisher is already registered. AddEventStreamPublisher can only be called once.");
 
         var feedRegistered = _services.Any(s =>
             s.ServiceType.IsGenericType &&
@@ -63,7 +63,7 @@ public class EventStreamListenerBuilder
 
         if (!feedRegistered)
             throw new InvalidOperationException(
-                "IEventStreamFeed is not registered. Call UsingCosmosDbStorage before AddEventStreamListener.");
+                "IEventStreamFeed is not registered. Call UsingCosmosDbStorage before AddEventStreamPublisher.");
 
         var senderRegistered = _name == null
             ? _services.Any(s => s.ServiceType == typeof(IMessageSender) && !s.IsKeyedService)
@@ -73,7 +73,7 @@ public class EventStreamListenerBuilder
         if (!senderRegistered)
             throw new InvalidOperationException(
                 _name == null
-                    ? "IMessageSender is not registered. Call UsingAzureServiceBusSender before AddEventStreamListener."
+                    ? "IMessageSender is not registered. Call UsingAzureServiceBusSender before AddEventStreamPublisher."
                     : $"No IMessageSender registered with key '{_name}'. Call UsingAzureServiceBusSender with the matching name.");
 
         if (_topicResolver == null)
@@ -83,7 +83,7 @@ public class EventStreamListenerBuilder
         var sessionIdProvider = _sessionIdProvider ?? (envelope => envelope.Subject.Value);
         var options = _serializerOptions ?? DefaultSerialisationSettings.ForMessageBus();
 
-        _services.AddSingleton<EventStreamListenerMarker>();
+        _services.AddSingleton<EventStreamPublisherMarker>();
 
         _services.AddTransient<IHostedService>(sp =>
         {
@@ -91,12 +91,12 @@ public class EventStreamListenerBuilder
             var sender = _name == null
                 ? sp.GetRequiredService<IMessageSender>()
                 : sp.GetRequiredKeyedService<IMessageSender>(_name);
-            var logger = sp.GetRequiredService<ILogger<EventStreamListener>>();
-            return new EventStreamListener(feed, sender, options, topicResolver, sessionIdProvider, logger);
+            var logger = sp.GetRequiredService<ILogger<EventStreamPublisher>>();
+            return new EventStreamPublisher(feed, sender, options, topicResolver, sessionIdProvider, logger);
         });
     }
 }
 
-internal sealed class EventStreamListenerMarker
+internal sealed class EventStreamPublisherMarker
 {
 }
