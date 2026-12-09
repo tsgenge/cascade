@@ -2,6 +2,7 @@
 id: CP-MB-0000
 mission: MB-0000
 mission_version: 1
+status: open             # open | closed (closed on merge approval — final update, do not reopen)
 updated: <YYYY-MM-DDThh:mm>
 reset_reason: handoff     # handoff | compaction | agent-swap | end-of-day | consult-pending | other
 owner: <owner of the next action>
