@@ -2,11 +2,13 @@
 id: CP-MB-0000
 mission: MB-0000
 mission_version: 1
+status: open             # open | closed (closed on merge approval — final update, do not reopen)
 updated: <YYYY-MM-DDThh:mm>
 reset_reason: handoff     # handoff | compaction | agent-swap | end-of-day | consult-pending | other
 owner: <owner of the next action>
 pending_consult: none     # CRP ID or none
 resolutions: []           # RR IDs relied on
+pending_execution: []     # RR IDs decided but whose consequences are not yet applied
 ---
 
 # CP-MB-0000: Continuity for <mission title>

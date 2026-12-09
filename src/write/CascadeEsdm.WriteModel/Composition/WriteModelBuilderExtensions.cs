@@ -105,4 +105,16 @@ public static class WriteModelBuilderExtensions
 
         return builder;
     }
+
+    public static WriteModelBuilder AddEventStreamPublisher(this WriteModelBuilder builder,
+        string? name = null, Action<EventStreamPublisherBuilder>? configure = null)
+    {
+        var services = builder.Services;
+
+        var publisherBuilder = new EventStreamPublisherBuilder(services, name);
+        configure?.Invoke(publisherBuilder);
+        publisherBuilder.Build();
+
+        return builder;
+    }
 }

@@ -23,6 +23,7 @@
     <ItemGroup>
         <ProjectReference Include="..\..\src\tools\CascadeEsdm.Testing\CascadeEsdm.Testing.csproj"/>
         <ProjectReference Include="..\CascadeEsdm.TestDomain\CascadeEsdm.TestDomain.csproj"/>
+        <ProjectReference Include="..\CascadeEsdm.OtherTestDomain\CascadeEsdm.OtherTestDomain.csproj"/>
         <ProjectReference Include="..\..\src\write\CascadeEsdm.WriteModel\CascadeEsdm.WriteModel.csproj"/>
         <ProjectReference Include="..\..\src\infrastructure\CascadeEsdm.DistributedLocks\CascadeEsdm.DistributedLocks.csproj"/>
         <ProjectReference Include="..\..\src\infrastructure\CascadeEsdm.Storage.CosmosDb\CascadeEsdm.Storage.CosmosDb.csproj"/>

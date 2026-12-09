@@ -34,10 +34,13 @@ The default policy below applies unless the Mentorship Pack's governance section
    - CRP → `status: resolved`, `resolution: RR-NNNN`
    - MRP → `review_outcome` set to this RR
    - Mission Brief → if the decision changes it, bump `version`, add a section 8 row, add the RR to `resolutions`
-   - Continuity Pack → clear `pending_consult` and add the decision
+   - Continuity Pack → clear `pending_consult`, add the RR to `resolutions`, and set `pending_execution: [RR-NNNN]` unless the human explicitly directed immediate execution in the same message. Add `Execute RR-NNNN` as the first next action so a fresh agent can pick up the work.
+9. **Stop.** Closing the loop ends the resolution workflow. A resolution records a decision; it does not authorize executing its consequences. Do not change code, docs, config, or tests in the same turn unless the human's message explicitly directs implementation (e.g. "resolve and apply", "implement option A"). Otherwise report the closed-loop state (RR ID, CRP resolved, CP updated, `pending_execution` set) and await instruction.
 
 ## Never
 
 - Record a decision the human did not make.
 - Mark a record `active` without the approval its tier requires.
 - Leave the roll-back section blank. Write `none` explicitly.
+- Treat a resolution as authorization to implement the decided changes — execution is a separate step signalled via the Continuity Pack's `pending_execution`.
+- Leave a resolved RR's consequences unrecorded: if work remains, it must appear in the Continuity Pack (`pending_execution` + next actions) so a separate agent can find it.

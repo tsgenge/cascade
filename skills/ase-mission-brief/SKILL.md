@@ -65,3 +65,13 @@ Once set, apply the options throughout:
 4b. **Ad-hoc decisions during execution or review.** Any decision made outside the autonomy envelope — including verbal decisions and PR/review comments that change code, approach, or constraints — MUST be captured before merge: raise a Consultation Request Pack (retrospective packs are allowed; see `ase-consultation-request`), get the human's explicit decision, record a Resolution Record, and bump the brief per "Changing an approved brief". A review comment that changes code IS a decision boundary even if the human does not frame it as a question.
 5. At reset points, use `ase-continuity-pack`.
 6. At delivery, use `ase-merge-readiness`.
+
+## Closing a mission
+
+When the Merge-Readiness Pack is accepted and the work is merged:
+
+1. Set the brief's `status: done` (`draft | approved | active | paused | done | superseded`). Record the merge reference — PR URL or merge commit — in section 8 as a non-decision row; no version bump is needed for a status-only change.
+2. Close the Continuity Pack per `ase-continuity-pack` (`status: closed`, merge reference in the snapshot).
+3. Close the mission mentorship pack per `ase-mentorship-pack` (`status: closed` — it stays as the record of what governed the mission; do not refresh it).
+
+Never clear or delete the brief, CP, or packs on completion — they are the audit trail and later missions may cite them.

@@ -185,6 +185,27 @@ A named listener requires both a keyed `IMessageReceiver` and a keyed policy par
 
 See [PolicyListener.md](PolicyListener.md) for full details on the policy listener, messaging abstractions, multiple listeners, and the Azure Service Bus infrastructure package.
 
+#### Register Event Stream Publisher
+
+To publish the persisted event stream to a message bus topic, call `AddEventStreamPublisher` after registering a storage provider that supplies an `IEventStreamFeed` (e.g. `UsingCosmosDbStorage`) and a messaging provider that supplies an `IMessageSender` (e.g. `UsingAzureServiceBusSender`). It reads `EventDocument`s from the event stream and sends each `EventEnvelope` to the configured topic:
+
+```csharp
+write.AddEventStreamPublisher(configure: publisher => publisher
+    .WithTopic("domain-events"))
+```
+
+The topic can be a fixed name or resolved per envelope, and the session id defaults to `Subject.Value`:
+
+```csharp
+write.AddEventStreamPublisher(configure: publisher => publisher
+    .WithTopic(envelope => envelope.Source.Aggregate)
+    .WithSessionIdProvider(envelope => envelope.Subject.Value))
+```
+
+`AddEventStreamPublisher` can only be called once and validates that an event stream feed and an `IMessageSender` are registered.
+
+See [EventStreamPublisher.md](EventStreamPublisher.md) for full details on the event stream publisher, the feed abstraction, delivery semantics, and feed implementations.
+
 | Method | Description |
 |---|---|
 | `AddPolicy<TPolicy>()` | Registers a single policy |
@@ -322,7 +343,8 @@ ServiceCollectionExtensions.AddCascadeEsdm()
               │           ├── UsingAppliers() → EventApplierBuilder
               │           ├── UsingPolicies() → PolicyBuilder
               │           ├── AddPolicyListener() → PolicyListenerBuilder
-              │           └── UsingPolicyListener() → PolicyListenerBuilder (alias)
+              │           ├── UsingPolicyListener() → PolicyListenerBuilder (alias)
+              │           └── AddEventStreamPublisher() → EventStreamPublisherBuilder
               └── ModelBuilder.WithReadModel()
                     └── ReadModelBuilder
                           └── WithViews() → ViewBuilder
