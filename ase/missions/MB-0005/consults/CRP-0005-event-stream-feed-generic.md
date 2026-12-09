@@ -1,7 +1,7 @@
 ---
 id: CRP-0005
 title: IEventStreamFeed generic vs non-generic (always EventDocument)
-status: open
+status: resolved
 owner: Devin (agent/session)
 target_role: Tim Genge
 risk_tier: medium
@@ -9,7 +9,7 @@ urgency: blocking
 trigger: Human direction post-implementation — feed abstraction shape reconsideration
 mission: MB-0005@3
 continuity_pack: ase/missions/MB-0005/continuity/CP-MB-0005.md
-resolution: none
+resolution: RR-0006
 created: 2026-12-09
 ---
 
@@ -84,4 +84,4 @@ Human direction: "The IEventStreamFeed does not need to be a generic. It will al
 
 ## Follow-up
 
-<!-- Replies that were not decisions, and revisions made in response. -->
+- **Resolved 2026-12-09:** Tim Genge approved Option A ("Option A works, I see your reasoning now"). Resolution record: `ase/missions/MB-0005/resolutions/RR-0006-feed-generic-accepted.md`. `IEventStreamFeed<TDocument>` and `CosmosEventStreamFeed<TDocument>` remain as committed in `7d2e28d`; no code change required.
