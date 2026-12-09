@@ -187,7 +187,7 @@ See [PolicyListener.md](PolicyListener.md) for full details on the policy listen
 
 #### Register Event Stream Listener
 
-To publish the persisted event stream to a message bus topic, call `AddEventStreamListener` after `UsingCosmosDbStorage` and `UsingAzureServiceBusSender`. It watches the `IEventStreamContainer`-designated Cosmos container via the change feed and sends each `EventEnvelope` to the configured topic:
+To publish the persisted event stream to a message bus topic, call `AddEventStreamListener` after registering a storage provider that supplies an `IEventStreamFeed` (e.g. `UsingCosmosDbStorage`) and a messaging provider that supplies an `IMessageSender` (e.g. `UsingAzureServiceBusSender`). It reads `EventDocument`s from the event stream and sends each `EventEnvelope` to the configured topic:
 
 ```csharp
 write.AddEventStreamListener(configure: listener => listener
@@ -202,9 +202,9 @@ write.AddEventStreamListener(configure: listener => listener
     .WithSessionIdProvider(envelope => envelope.Subject.Value))
 ```
 
-`AddEventStreamListener` can only be called once and validates that the event stream feed (`UsingCosmosDbStorage`) and an `IMessageSender` (`UsingAzureServiceBusSender`) are registered.
+`AddEventStreamListener` can only be called once and validates that an event stream feed and an `IMessageSender` are registered.
 
-See [EventStreamListener.md](EventStreamListener.md) for full details on the event stream listener, the feed abstraction, delivery semantics, and Cosmos change-feed behaviour.
+See [EventStreamListener.md](EventStreamListener.md) for full details on the event stream listener, the feed abstraction, delivery semantics, and feed implementations.
 
 | Method | Description |
 |---|---|

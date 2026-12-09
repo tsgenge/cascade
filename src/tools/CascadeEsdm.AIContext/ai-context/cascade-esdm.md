@@ -796,19 +796,19 @@ services.AddSingleton<IMessageReceiver, RabbitMqReceiver>();
 
 ### Purpose
 
-The event stream listener publishes the persisted event stream to a message bus. It runs as an `IHostedService` that watches the `IEventStreamContainer`-designated Cosmos DB container via the **change feed** and sends each `EventDocument`'s `EventEnvelope` to a designated Azure Service Bus topic. Delivery is at-least-once — a failed batch is redelivered because the change-feed continuation is not checkpointed.
+The event stream listener publishes the persisted event stream to a message bus — the write-side counterpart to the policy listener. It runs as an `IHostedService` that reads `EventDocument`s via an `IEventStreamFeed` supplied by the storage provider and sends each `EventEnvelope` to a designated bus topic via `IMessageSender`. Consumers may be policies, view projectors, or other subscribers. Delivery is at-least-once — a failed batch is redelivered because the feed does not checkpoint progress.
 
 ### Abstractions
 
 | Type | Purpose |
 |---|---|
-| `IEventStreamFeed<TDocument>` | Feed abstraction (`SharedKernel.Infrastructure.Storage`): `StartAsync(handler)`, `StopAsync` — pushes `IReadOnlyList<TDocument>` batches |
+| `IEventStreamFeed<TDocument>` | Feed abstraction (`SharedKernel.Infrastructure.Storage`): `StartAsync(handler)`, `StopAsync` — pushes `IReadOnlyList<TDocument>` batches; implemented per storage provider |
 | `CosmosEventStreamFeed<TDocument>` | Cosmos DB change-feed implementation, registered open-generic by `UsingCosmosDbStorage` |
 | `EventStreamListener` | WriteModel `IHostedService` — serialises envelopes and sends via `IMessageSender` |
 
 ### Composition
 
-Requires `UsingCosmosDbStorage` (provides the feed) and `UsingAzureServiceBusSender` (provides `IMessageSender`) on the infrastructure builder, then:
+Requires a storage provider that registers `IEventStreamFeed<>` (e.g. `UsingCosmosDbStorage`) and a messaging provider that registers `IMessageSender` (e.g. `UsingAzureServiceBusSender`) on the infrastructure builder, then:
 
 ```csharp
 .WithWriteModel(write => write
@@ -827,9 +827,9 @@ Requires `UsingCosmosDbStorage` (provides the feed) and `UsingAzureServiceBusSen
 
 ### Serialisation and Delivery
 
-- Cosmos `$type` = write-model AQN; bus `$type` = schema name (`ForMessageBus`) — do not change either.
+- Bus `$type` = schema name (`ForMessageBus`) — matches `PolicyListener` and other bus consumers; do not change it.
 - Messages are sent in received order via `SendBatchAsync`, grouped by resolved topic.
-- Cosmos specifics: the feed reuses the registered `CosmosClient`; a `leases` container (`/id`) is auto-created in the same database for change-feed checkpoints.
+- The feed implementation is provider-specific: the Cosmos DB feed reuses the registered `CosmosClient` and auto-creates a `leases` container (`/id`) in the same database for change-feed checkpoints.
 
 ---
 

@@ -1,7 +1,7 @@
 ---
 id: CRP-0006
 title: Event stream listener docs must be storage-agnostic
-status: open
+status: resolved
 owner: Devin (agent/session)
 target_role: Tim Genge
 risk_tier: low
@@ -9,7 +9,7 @@ urgency: non-blocking
 trigger: Human direction post-implementation — documentation tone/scope
 mission: MB-0005@3
 continuity_pack: ase/missions/MB-0005/continuity/CP-MB-0005.md
-resolution: none
+resolution: RR-0007
 created: 2026-12-09
 ---
 
@@ -65,4 +65,4 @@ Human direction: "Documentation should be agnostic from Cosmos and not go into i
 
 ## Follow-up
 
-<!-- Replies that were not decisions, and revisions made in response. -->
+- **Resolved 2026-12-09:** Tim Genge approved Option A — docs rewritten storage-agnostic across `docs/EventStreamListener.md`, `docs/CompositionUsage.md`, `README.md`, and `ai-context/cascade-esdm.md`. Cosmos detail condensed to a "Feed Implementations → Cosmos DB" provider section. Resolution record: `ase/missions/MB-0005/resolutions/RR-0007-docs-storage-agnostic.md`.

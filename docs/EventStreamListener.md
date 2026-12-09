@@ -2,28 +2,24 @@
 
 ## Overview
 
-The event stream listener bridges the Cosmos DB event stream container to an external message bus. It runs as an `IHostedService` that watches the container written by `EventStreamWriter<>` (the `IEventStreamContainer`-designated container) via the Cosmos DB **change feed**, and publishes each `EventDocument`'s `EventEnvelope` to a designated Azure Service Bus topic.
+The event stream listener bridges the persisted event stream to an external message bus. It runs as an `IHostedService` that reads `EventDocument`s from the event stream via an `IEventStreamFeed` and publishes each document's `EventEnvelope` to a designated message bus topic through `IMessageSender`.
 
-This is the write-side counterpart to the [policy listener](PolicyListener.md): where `AddPolicyListener` consumes bus messages into the policy dispatcher, `AddEventStreamListener` publishes persisted domain events out to the bus for downstream consumers.
+This is the write-side counterpart to the [policy listener](PolicyListener.md): where `AddPolicyListener` consumes bus messages into the policy dispatcher, `AddEventStreamListener` publishes persisted domain events out to the bus for downstream consumers — policies today, and more likely view projectors or other read-side subscribers in future.
 
-Delivery is **at-least-once**: if publishing a batch fails, the change-feed continuation is not checkpointed and the documents are redelivered.
+Delivery is **at-least-once**: if publishing a batch fails, the feed does not checkpoint progress and the documents are redelivered.
 
 ## Concepts
 
 | Term | Description |
 |---|---|
-| **IEventStreamFeed\<TDocument\>** | Transport-agnostic feed abstraction (`CascadeEsdm.SharedKernel.Infrastructure.Storage`) that pushes batches of `IDocument`s to a handler — `StartAsync`/`StopAsync`, mirroring `IMessageReceiver` |
+| **IEventStreamFeed\<TDocument\>** | Feed abstraction (`CascadeEsdm.SharedKernel.Infrastructure.Storage`) that pushes batches of `IDocument`s to a handler — `StartAsync`/`StopAsync`, mirroring `IMessageReceiver`. Storage providers supply the implementation |
 | **EventStreamListener** | The `IHostedService` in `CascadeEsdm.WriteModel` that serialises each envelope and sends it via `IMessageSender` |
-| **CosmosEventStreamFeed\<TDocument\>** | The `CascadeEsdm.Storage.CosmosDb` implementation backed by the Cosmos DB change feed processor |
-| **Lease container** | A `leases` container (partition key `/id`) created automatically in the same Cosmos database to track change-feed progress |
+| **IMessageSender** | Transport-agnostic interface for sending messages to a bus topic (e.g. `AzureServiceBusSender`) |
 
 ## How It Works
 
 ```
-Cosmos DB change feed (IEventStreamContainer-designated container)
-    │
-    ▼
-CosmosEventStreamFeed<TDocument>  (ChangeFeedProcessor, "leases" container)
+Event stream (via IEventStreamFeed<TDocument>)
     │  IReadOnlyList<TDocument> batches
     ▼
 EventStreamListener.HandleBatchAsync
@@ -34,14 +30,14 @@ EventStreamListener.HandleBatchAsync
 IMessageSender.SendBatchAsync(topic, messages, optionsResolver)
     │
     ▼
-Azure Service Bus topic (SessionId = Subject.Value by default)
+Message bus topic (SessionId = Subject.Value by default)
 ```
 
 On startup the listener logs a dedicated `EventId` (`7000`) recording that the feed reader has started, and each processed batch emits a verbose log with the counts read and enqueued.
 
 ## Composition
 
-`UsingCosmosDbStorage` automatically registers `IEventStreamFeed<>` (open generic) implemented by `CosmosEventStreamFeed<>`. `AddEventStreamListener` on the `WriteModelBuilder` registers the hosted service and validates its dependencies:
+The feed is supplied by the storage provider — `UsingCosmosDbStorage` registers `IEventStreamFeed<>` automatically. The sender is supplied by the messaging provider — `UsingAzureServiceBusSender` registers `IMessageSender`. `AddEventStreamListener` on the `WriteModelBuilder` registers the hosted service and validates its dependencies:
 
 ```csharp
 services.AddCascadeEsdm(cascade => cascade
@@ -67,8 +63,8 @@ services.AddCascadeEsdm(cascade => cascade
 
 `AddEventStreamListener` throws an `InvalidOperationException` at startup when:
 
-- `IEventStreamFeed<>` is not registered — call `UsingCosmosDbStorage` first
-- `IMessageSender` is not registered — call `UsingAzureServiceBusSender` first (with the matching name for named listeners)
+- `IEventStreamFeed<>` is not registered — the storage provider must supply an event stream feed (e.g. `UsingCosmosDbStorage`)
+- `IMessageSender` is not registered — call the messaging provider's sender registration first (e.g. `UsingAzureServiceBusSender`, with the matching name for named listeners)
 - No topic is configured — call `WithTopic`
 - `AddEventStreamListener` is called more than once — only one event stream listener can run per application
 
@@ -81,23 +77,28 @@ services.AddCascadeEsdm(cascade => cascade
 | `WithSessionIdProvider(Func<EventEnvelope, string?>)` | Resolve the session id per envelope; default is `envelope.Subject.Value`. Return `null`/empty for no session |
 | `WithSerialisationSettings(JsonSerializerOptions)` | Override the bus payload serialisation; default is `DefaultSerialisationSettings.ForMessageBus()` |
 
-The optional `name` argument selects a keyed `IMessageSender` (e.g. `AddEventStreamListener("orders", ...)`) for applications with multiple Service Bus connections. The feed itself is always the single registered `IEventStreamContainer` stream.
+The optional `name` argument selects a keyed `IMessageSender` (e.g. `AddEventStreamListener("orders", ...)`) for applications with multiple bus connections. The feed itself is always the single registered event stream.
 
 ## Serialisation
 
-Two different `$type` encodings apply on the two hops, by design:
+The bus payload is serialised with `DefaultSerialisationSettings.ForMessageBus()` by default, so the event payload `$type` is the schema assembly name — matching what `PolicyListener` and other bus consumers expect. Use `WithSerialisationSettings` to override.
 
-- **Cosmos document** → the event payload `$type` is the write-model/domain assembly-qualified name (`UsingTypeQualifiedName`, via `CosmosJsonNetSerializer`).
-- **Service Bus message body** → the event payload `$type` is the schema assembly name produced by `ForMessageBus()` (`SchemaTypeNameMapper`), matching what `PolicyListener` and other bus consumers expect.
+Note that the `$type` encoding on the bus differs from the one used inside the storage provider's own document format (e.g. Cosmos documents carry the write-model assembly-qualified name). Each hop uses the encoding its consumers expect — do not change either.
 
 ## Delivery Semantics
 
-- **At-least-once.** A failed send propagates out of the batch handler, so the change-feed continuation is not checkpointed and the documents are redelivered. Downstream consumers must tolerate duplicates.
-- **Ordering.** Documents are sent in the order received within each change-feed batch; change-feed ordering is preserved per partition, and `Subject.Value` (the session id) groups events for the same aggregate.
+- **At-least-once.** A failed send propagates out of the batch handler, so the feed does not checkpoint progress and the documents are redelivered. Downstream consumers must tolerate duplicates.
+- **Ordering.** Documents are sent in the order received within each batch; the session id (`Subject.Value` by default) groups events for the same aggregate.
 - **Single instance.** Exactly one `IHostedService` is registered; duplicate `AddEventStreamListener` calls throw.
 
-## Cosmos DB Notes
+## Feed Implementations
 
-- The feed reuses the `CosmosClient` registered by `UsingCosmosDbStorage`, so the Cascade serialisation settings (`CosmosJsonNetSerializer`) apply to change-feed deserialization automatically.
-- The change-feed processor requires a lease container. The feed creates a conventional `leases` container (partition key `/id`) in the same database on start if it does not exist, and checkpoints progress there — surviving restarts without republishing.
+`IEventStreamFeed<TDocument>` is the extension point: any storage technology that can expose the event stream as a push-style batch feed can implement it. The storage provider registers its implementation; `AddEventStreamListener` is agnostic to which one is present.
+
+### Cosmos DB (current implementation)
+
+`UsingCosmosDbStorage` registers `CosmosEventStreamFeed<TDocument>` as the open-generic `IEventStreamFeed<>`. It reads the `IEventStreamContainer`-designated container via the Cosmos DB change feed:
+
+- The feed reuses the `CosmosClient` registered by `UsingCosmosDbStorage`, so the provider's serialisation settings apply to change-feed deserialization automatically.
+- The change-feed processor requires a lease container for checkpoints. The feed creates a conventional `leases` container (partition key `/id`) in the same database on start if it does not exist — surviving restarts without republishing.
 - No additional configuration values are required beyond the existing `UsingCosmosDbStorage` settings.

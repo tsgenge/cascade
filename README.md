@@ -116,7 +116,7 @@ Packages are available on [NuGet](https://www.nuget.org/packages?q=cascadeesdm).
 - [docs/ValueObjects.md](docs/ValueObjects.md) — value object conventions
 - [docs/Policies.md](docs/Policies.md) — reactive policies triggered by domain events
 - [docs/PolicyListener.md](docs/PolicyListener.md) — bridging a message bus to the policy dispatcher
-- [docs/EventStreamListener.md](docs/EventStreamListener.md) — publishing the Cosmos event stream to a Service Bus topic via the change feed
+- [docs/EventStreamListener.md](docs/EventStreamListener.md) — publishing the event stream to a message bus topic
 - [docs/CompositionUsage.md](docs/CompositionUsage.md) — composition and registration patterns
 - [docs/EventExtractor.md](docs/EventExtractor.md) — the event extractor in detail
 - [docs/Exceptions.md](docs/Exceptions.md) — exception handling conventions
