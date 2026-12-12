@@ -7,12 +7,12 @@ owner: <accountable human>
 approver: <approving human>
 approved: <YYYY-MM-DD>
 risk_tier: low           # low | medium | high (as defined in the Workflow Runbook)
-mentorship: ase/missions/MB-0000/mentorship/MP-MB-0000.md   # focused pack the agent loads
+mentorship: <missionsPath>/MB-0000/mentorship/MP-MB-0000.md   # focused pack the agent loads
 mentorship_packs:        # source packs it was derived from (its `sources`)
   - MP-<slug>@<version>
-runbook: WR-<slug>@<version>   # repo-wide runbook in docs/runbooks/
-mission_runbook: none          # ase/missions/MB-0000/WR-MB-0000.md, only when the mission deviates
-continuity_pack: ase/missions/MB-0000/continuity/CP-MB-0000.md   # or "inline" to use a Current State section
+runbook: WR-<slug>@<version>   # repo-wide runbook under <workflowRunbookPath>/
+mission_runbook: none          # <missionsPath>/MB-0000/WR-MB-0000.md, only when the mission deviates
+continuity_pack: <missionsPath>/MB-0000/continuity/CP-MB-0000.md   # or "inline" to use a Current State section
 resolutions: []          # RR IDs that changed this brief
 created: <YYYY-MM-DD>
 ---
@@ -49,11 +49,14 @@ created: <YYYY-MM-DD>
 
 <!-- Pointers, not pasted content. -->
 
-- **Key files / modules:**
+- **Touch set:** <!-- authoritative scope for pack selection and drift checks -->
+  - Files / modules: <paths or globs the mission may affect>
+  - Domains: <domain names>
+  - Change classes: <kinds of change>
+- **Key files / modules:** <!-- representative entry points inside the touch set -->
 - **Architectural boundaries:**
 - **Known gotchas:**
 - **Mentorship Packs in scope:** <!-- mission pack path; source packs it draws on -->
-- **Domains / change classes:** <!-- used with key files to select source packs -->
 - **Mentorship rules relied on:** <!-- references such as MP-<slug>@<v>#R-n, not copies -->
 - **Workflow Runbook entry point:** <!-- repo runbook ID@version; mission runbook path if any -->
 - **Examples to follow:**
@@ -86,9 +89,9 @@ created: <YYYY-MM-DD>
 - **Consult triggers:** <!-- runbook trigger IDs plus mission-specific triggers -->
 - **Acceptable risk thresholds:**
 
-## 8. Version management [extend]
+## 8. Version management [core]
 
-Clarifications land as deltas linked to a Resolution Record. This file is the rolled-up canonical brief.
+Record approved decisions with version and RR, editorial corrections with version and reason, and status events with actor and date at the current version. Include the delivery reference on acceptance.
 
 | Version | Date | Change | Resolution Record |
 |---|---|---|---|
@@ -96,4 +99,4 @@ Clarifications land as deltas linked to a Resolution Record. This file is the ro
 
 <!-- If continuity_pack is "inline", append:
 ## Current State
-Use the sections of the Continuity Pack template, aggressively compacted. -->
+Put CP metadata in a fenced YAML block here, then use CP sections as subheadings. Keep brief and CP status and resolutions separate. -->

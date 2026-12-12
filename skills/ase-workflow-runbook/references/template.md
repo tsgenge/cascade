@@ -1,5 +1,5 @@
 ---
-id: WR-<slug>
+id: WR-<slug>            # repo runbooks; mission runbooks use WR-MB-NNNN (id = filename stem)
 title: <workflow name>
 version: 1
 status: draft            # draft | active | deprecated
@@ -15,8 +15,8 @@ risk_tiers:              # definitions used by Mission Briefs and packs
 
 # WR-<slug>: <title>
 
-<!-- Repo runbooks live at docs/runbooks/WR-<slug>.md and are canonical.
-     Mission runbooks live at ase/missions/MB-NNNN/WR-MB-NNNN.md and are
+<!-- Repo runbooks live at <workflowRunbookPath>/WR-<slug>.md and are canonical.
+     Mission runbooks live at <missionsPath>/MB-NNNN/WR-MB-NNNN.md and are
      optional delta files: they list only deviations from `parent`, cite
      parent entries as WR-<slug>@<v>#S-n / #C-n / #T-n, and number their own
      new entries fresh. Omit sections with no mission-specific content. -->
@@ -31,10 +31,11 @@ risk_tiers:              # definitions used by Mission Briefs and packs
 
 ## 1. Entry gate [core]
 
-- [ ] Mission Brief approved (`status: approved|active`)
-- [ ] Mission mentorship pack loaded, and its `sources` versions match the current source packs (refresh if not)
-- [ ] Resolution Records listed on the brief loaded
-- [ ] Continuity Pack read (if resuming)
+- [ ] Mission Brief active (`status: active`)
+- [ ] Repo runbook active at the brief's version, mission delta active with matching parent if present
+- [ ] Active mission mentorship pack loaded and sources checked for version and status changes
+- [ ] Governing RRs active, affected path free of pending decisions
+- [ ] On resume, CP open and execution authority checked for each RR being applied
 - [ ] Environment ready: <command>
 - [ ] Baseline checks green: <command>
 
@@ -48,6 +49,8 @@ risk_tiers:              # definitions used by Mission Briefs and packs
 | S-4 Deliver | | | | Merge-Readiness Pack |
 
 ## 3. Deterministic checks [core]
+
+<!-- Define the applicable stages and conditions here. Reference these checks from stage gates. -->
 
 | ID | Check | Command | Required at stage |
 |---|---|---|---|
@@ -90,14 +93,16 @@ Routing metadata required on every Consultation Request Pack: `id`, `owner`, `ta
 | Merge-Readiness Pack | S-4 | [core] + <extend sections required here> |
 | Resolution Record | Each consult and merge decision | all [core] |
 
-## 8. Layered readiness and integration scheduling [extend]
+## 8. Layered readiness and integration scheduling [core]
 
-| Level | Definition (testable) |
-|---|---|
-| Code complete | |
-| Merge-ready | |
-| Integration-ready | |
-| Right time to land | |
+Before review and at acceptance, apply the delivery gates in `ase-merge-readiness`. Each level requires the previous level. Use `incomplete` below code-complete. Specify any permitted AC deferral and required reviewer judgment.
+
+| Level | `readiness` token | Definition (testable) |
+|---|---|---|
+| Code complete | `code-complete` | Implementation and required tests exist for the agreed scope. |
+| Merge-ready | `merge-ready` | Applicable checks pass, ACs pass or have permitted deferrals, divergences approved, queues empty. |
+| Integration-ready | `integration-ready` | |
+| Right time to land | `right-time-to-land` | |
 
 - **Sequencing / timing rules:**
 

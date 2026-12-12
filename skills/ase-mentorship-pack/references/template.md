@@ -71,7 +71,7 @@ Rules are tagged `[invariant]` (must hold) or `[preference]` (guides trade-offs)
 
 ## 6. Lifecycle and references [extend]
 
-- **Precedence:** <!-- org > cross-cutting > domain > folder > change-class, or as defined -->
+- **Precedence:** <!-- org < cross-cutting < domain < folder < change-class, or as defined -->
 - **Deprecations:**
 - **Retirement rules:**
 - **References:** <!-- APIs, runbooks, examples -->
