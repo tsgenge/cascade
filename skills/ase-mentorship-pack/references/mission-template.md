@@ -4,13 +4,14 @@ title: <mission title> — focused mentorship
 scope: mission
 mission: MB-0000
 version: 1               # bumped on every refresh or selection change
-status: draft            # draft | active | closed (approved with the Mission Brief; closed when it is done)
+status: draft            # draft | active | closed (approved with the Mission Brief; closed on completion or supersession)
 sources:                 # every source pack read during selection, at the version excerpted
   - MP-<slug>@<version>
 selection_basis:         # what the selection was matched against
-  touch_set: [<paths from Mission Brief §4>]
-  domains: [<domains>]
-  change_classes: [<change kinds>]
+  touch_set:
+    files_modules: [<paths or globs from Mission Brief §4 touch set>]
+    domains: [<domains>]
+    change_classes: [<change kinds>]
 generated: <YYYY-MM-DD>
 ---
 

@@ -1,4 +1,5 @@
 {
-  "mentorshipPackPath": "docs/constitution",
-  "missionsPath": "ase/missions"
+  "commitAfterAseAction": null,
+  "mentorshipPackPath": null,
+  "missionsPath": null
 }

@@ -2,13 +2,13 @@
 id: CP-MB-0000
 mission: MB-0000
 mission_version: 1
-status: open             # open | closed (closed on merge approval — final update, do not reopen)
+status: open             # open | closed (final acceptance or mission supersession)
 updated: <YYYY-MM-DDThh:mm>
 reset_reason: handoff     # handoff | compaction | agent-swap | end-of-day | consult-pending | other
 owner: <owner of the next action>
-pending_consult: none     # CRP ID or none
+pending_consults: []     # open and answered CRP IDs, including those awaiting RR approval
 resolutions: []           # RR IDs relied on
-pending_execution: []     # RR IDs decided but whose consequences are not yet applied
+pending_execution: []    # active RR IDs with unfinished or unverified mission work
 ---
 
 # CP-MB-0000: Continuity for <mission title>
@@ -23,7 +23,13 @@ pending_execution: []     # RR IDs decided but whose consequences are not yet ap
 
 | Decision / constraint | Basis |
 |---|---|
-| | RR-#### / within envelope / discovered |
+| | RR-MB-NNNN-NN / within envelope / discovered |
+
+## Execution authority [core]
+
+| RR | Instruction or awaiting authorization | Who, when, source | Scope and verified progress |
+|---|---|---|---|
+| | | | |
 
 ## Open questions and next steps [core]
 
@@ -47,4 +53,4 @@ pending_execution: []     # RR IDs decided but whose consequences are not yet ap
 - **Reset reason:**
 - **Owner of next action:**
 - **Risk notes:**
-- **Routing hints:** <!-- if a consult is pending: CRP ID, target role, urgency -->
+- **Routing hints:** <!-- if consults are pending: CRP IDs, target roles, urgency -->

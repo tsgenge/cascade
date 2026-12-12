@@ -1,10 +1,10 @@
 ---
-id: RR-0000
+id: RR-MB-0000-01
 title: <short decision title>
 status: draft            # draft | active | superseded
 risk_tier: medium        # low | medium | high
 triggered_by:            # CRP and/or MRP IDs
-  - CRP-0000
+  - CRP-MB-0000-01
 mission: MB-0000@<version>
 decided_by: <name, role>
 approved_by: <name, role> # required for medium/high
@@ -13,7 +13,7 @@ supersedes: none
 superseded_by: none
 ---
 
-# RR-0000: <title>
+# RR-MB-0000-01: <title>
 
 ## 1. Decision outcome [core]
 
@@ -41,7 +41,7 @@ superseded_by: none
 
 ## 5. Linked artifacts and evidence [core]
 
-- **Triggering pack(s):**
+- **Triggering pack(s):** <!-- For an MRP include the reviewed implementation commit. -->
 - **Evidence relied on:** <!-- pointers into the CRP/MRP evidence or manifest IDs -->
 - **Tool outputs:**
 
@@ -50,11 +50,13 @@ superseded_by: none
 | Target | Change | Status |
 |---|---|---|
 | Mentorship Pack (source) | none / <proposed edit to MP-<slug>#R-n or new rule> | proposed / applied (MP-<slug>@<v>) |
-| Workflow Runbook (repo, `docs/runbooks/`) | none / <proposed gate, check, or trigger> | proposed / applied (WR-<slug>@<v>) |
+| Workflow Runbook (repo, `<workflowRunbookPath>/`) | none / <proposed gate, check, or trigger> | proposed / applied (WR-<slug>@<v>) |
 | Workflow Runbook (mission delta) | none / <proposed edit to WR-MB-NNNN> | proposed / applied (WR-MB-NNNN@<v>) |
 | Mission Brief (active / template) | none / <proposed edit> | proposed / applied (MB-0000@<v>) |
 
 ## 7. Supersession and history [extend]
+
+<!-- For a replacement record the prior work, any remaining obligations and how CP queues were reconciled at activation. -->
 
 - **Supersedes:**
 - **Superseded by:**
