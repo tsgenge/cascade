@@ -55,28 +55,31 @@ internal sealed class ProjectionListener : IHostedService
     private async Task HandleMessageAsync(ProjectionListenerEndpoint endpoint, Message message,
         CancellationToken cancellationToken)
     {
+        ProjectionInvocationResult result;
+
         try {
             var envelope = JsonSerializer.Deserialize<EventEnvelope>(message.Body, _serializerOptions)
                            ?? throw new JsonException("Deserialised EventEnvelope was null.");
 
-            using var scope = _scopeFactory.CreateScope();
-            var result = await endpoint.ProjectAsync(scope.ServiceProvider, envelope);
-
-            if (ShouldComplete(result.Outcome)) {
-                await endpoint.Receiver.ApplyActionAsync(message, MessageAction.Complete, null, cancellationToken);
-                return;
-            }
-
-            var failure = new ProjectionListenerException(
-                $"Projection for view {endpoint.ViewType.Name} did not complete. Outcome: {result.Outcome}. {result.Message}");
-            await endpoint.Receiver.ApplyActionAsync(message, MessageAction.DeadLetter, failure, cancellationToken);
+            await using var scope = _scopeFactory.CreateAsyncScope();
+            result = await endpoint.ProjectAsync(scope.ServiceProvider, envelope);
         }
         catch (Exception ex) {
             var failure = ex as ProjectionListenerException ??
                           new ProjectionListenerException(
                               $"Error processing projection message for view {endpoint.ViewType.Name}.", ex);
             await endpoint.Receiver.ApplyActionAsync(message, MessageAction.DeadLetter, failure, cancellationToken);
+            return;
         }
+
+        if (ShouldComplete(result.Outcome)) {
+            await endpoint.Receiver.ApplyActionAsync(message, MessageAction.Complete, null, cancellationToken);
+            return;
+        }
+
+        var outcomeFailure = new ProjectionListenerException(
+            $"Projection for view {endpoint.ViewType.Name} did not complete. Outcome: {result.Outcome}. {result.Message}");
+        await endpoint.Receiver.ApplyActionAsync(message, MessageAction.DeadLetter, outcomeFailure, cancellationToken);
     }
 
     private static bool ShouldComplete(ProjectionOutcome outcome)

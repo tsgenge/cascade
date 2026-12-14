@@ -168,6 +168,36 @@ public class ProjectionListenerTests
     }
 
     [Fact]
+    public async Task HandleMessage_WhenProjectorDependencyIsAsyncOnlyDisposable_DisposesItAndCompletesOnce()
+    {
+        var dependencies = new List<AsyncOnlyDependency>();
+        var services = new ServiceCollection();
+        services.AddScoped(_ =>
+        {
+            var dependency = new AsyncOnlyDependency();
+            dependencies.Add(dependency);
+            return dependency;
+        });
+        services.AddScoped<IViewProjector<ProjectionViewA>, AsyncDependencyProjector>();
+        using var provider = services.BuildServiceProvider();
+        var receiver = Substitute.For<IMessageReceiver>();
+        var endpoint = new ProjectionListenerEndpoint<ProjectionViewA>(receiver, nameof(ProjectionViewA));
+        var listener = new ProjectionListener(provider.GetRequiredService<IServiceScopeFactory>(), [endpoint],
+            _serializerOptions);
+        var handler = await CaptureHandlerAsync(listener, receiver);
+        var message = CreateValidMessage();
+
+        await handler(message, CancellationToken.None);
+
+        dependencies.Should().ContainSingle();
+        dependencies[0].DisposeAsyncCalls.Should().Be(1);
+        await receiver.Received(1).ApplyActionAsync(message, MessageAction.Complete, null,
+            Arg.Any<CancellationToken>());
+        await receiver.DidNotReceive().ApplyActionAsync(message, MessageAction.DeadLetter,
+            Arg.Any<Exception>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task HandleMessage_WhenCustomSerialisationSettingsSupplied_UsesThem()
     {
         var serializerOptions = new JsonSerializerOptions(DefaultSerialisationSettings.UsingTypeQualifiedName());
@@ -440,6 +470,30 @@ public class ProjectionListenerTests
             ClientChannel.Empty,
             new ProjectionTestEvent(Guid.NewGuid()),
             1);
+    }
+
+    private sealed class AsyncOnlyDependency : IAsyncDisposable
+    {
+        public int DisposeAsyncCalls { get; private set; }
+
+        public async ValueTask DisposeAsync()
+        {
+            await Task.Yield();
+            DisposeAsyncCalls++;
+        }
+    }
+
+    private sealed class AsyncDependencyProjector : IViewProjector<ProjectionViewA>
+    {
+        public AsyncDependencyProjector(AsyncOnlyDependency dependency)
+        {
+            _ = dependency;
+        }
+
+        public Task<ProjectionResult<ProjectionViewA>> ProjectAsync(EventEnvelope @event)
+        {
+            return Task.FromResult(new ProjectionResult<ProjectionViewA>(ProjectionOutcome.Success));
+        }
     }
 
     private sealed class ScopedTrackingProjector : IViewProjector<ProjectionViewA>
