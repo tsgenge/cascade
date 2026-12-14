@@ -2,10 +2,10 @@
 id: MB-0006
 title: Projection listener — Service Bus topic to view projectors
 version: 1
-status: draft
+status: active
 owner: Tim Genge
 approver: Tim Genge
-approved:
+approved: 2026-12-14
 risk_tier: medium
 mentorship: ase/missions/MB-0006/mentorship/MP-MB-0006.md
 mentorship_packs:
@@ -153,3 +153,5 @@ created: 2026-12-14
 | Version | Date | Change | Resolution Record |
 |---|---|---|---|
 | 1 | 2026-12-14 | Initial | — |
+| 1 | 2026-12-14 | Status `draft` → `approved` on explicit approval "Approve MB-0006 and execute it now" | — |
+| 1 | 2026-12-14 | Status `approved` → `active`; execution started under the same instruction | — |
