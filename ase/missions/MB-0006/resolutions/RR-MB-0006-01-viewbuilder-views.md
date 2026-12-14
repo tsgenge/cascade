@@ -1,13 +1,13 @@
 ---
 id: RR-MB-0006-01
 title: Authorize minimal ViewBuilder initialization fix
-status: draft
+status: active
 risk_tier: medium
 triggered_by:
   - CRP-MB-0006-01
 mission: MB-0006@1
 decided_by: Tim Genge, Repo owner
-approved_by: pending Tim Genge, Repo owner
+approved_by: Tim Genge, Repo owner
 decided: 2026-12-14
 supersedes: none
 superseded_by: none
@@ -42,7 +42,7 @@ superseded_by: none
 | Name | Role / authority | Risk tier | Timestamp |
 |---|---|---|---|
 | Tim Genge | Repo owner; decision selected in session | medium | 2026-12-14T14:45 |
-| pending Tim Genge | Repo owner review of this record before activation | medium | pending |
+| Tim Genge | Repo owner; approved this record for activation and execution in session | medium | 2026-12-14T14:52 |
 
 ## 5. Linked artifacts and evidence [core]
 
@@ -54,13 +54,13 @@ superseded_by: none
 
 | Target | Change | Status |
 |---|---|---|
-| Mentorship Pack (source) | none — one-off mission exception, not a reusable rule | proposed |
-| Workflow Runbook (repo, `docs/runbooks/`) | none — no reusable gate or trigger change | proposed |
-| Workflow Runbook (mission delta) | none — mission_runbook remains `none` | proposed |
-| Mission Brief (active / template) | none — this active RR is the durable narrow exception to the existing-production boundary for MB-0006 only | proposed |
+| Mentorship Pack (source) | none — one-off mission exception, not a reusable rule | applied (no change) |
+| Workflow Runbook (repo, `docs/runbooks/`) | none — no reusable gate or trigger change | applied (no change) |
+| Workflow Runbook (mission delta) | none — mission_runbook remains `none` | applied (no change) |
+| Mission Brief (active / template) | none — this active RR is the durable narrow exception to the existing-production boundary for MB-0006 only | applied (no change) |
 
 ## 7. Supersession and history [extend]
 
 - **Supersedes:** none
 - **Superseded by:** none
-- **Notes:** draft created from the decision-maker’s explicit CRP option selection; activation awaits decision-maker review of this record.
+- **Notes:** draft created from the decision-maker’s explicit CRP option selection. Tim Genge approved activation and execution with the exact selection: “Approve RR-MB-0006-01: activate it and implement the minimal ViewBuilder fix”.
