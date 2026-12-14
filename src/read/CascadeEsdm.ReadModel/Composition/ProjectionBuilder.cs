@@ -6,25 +6,25 @@ using System.Reflection;
 
 namespace CascadeEsdm.ReadModel.Composition;
 
-public class ViewBuilder
+public class ProjectionBuilder
 {
     private readonly IServiceCollection _services;
 
-    public ViewBuilder(IServiceCollection services)
+    public ProjectionBuilder(IServiceCollection services)
     {
-        _services = services;
+        _services = services ?? throw new ArgumentNullException(nameof(services));
     }
 
-    internal List<Type> Views { get; private set; } = [];
+    internal List<Type> Views { get; } = [];
 
-    public void AddView<TView, TContainer>()
+    public ProjectionBuilder AddView<TView, TContainer>()
         where TView : IView
         where TContainer : IDocumentContainerDefinition
     {
-        AddView(typeof(TView), typeof(TContainer));
+        return AddView(typeof(TView), typeof(TContainer));
     }
 
-    public void AddView(Type viewType, Type containerType)
+    public ProjectionBuilder AddView(Type viewType, Type containerType)
     {
         if (!typeof(IView).IsAssignableFrom(viewType)) {
             throw new InvalidOperationException($"The provided view does not implement IView ({viewType.FullName}).");
@@ -41,9 +41,11 @@ public class ViewBuilder
             _services.AddScoped(storeInterface, storeType);
             Views.Add(viewType);
         }
+
+        return this;
     }
 
-    public void AddViewsFromAssembly<TExampleType>(Func<Type, Type?> getContainerDefinitionForView)
+    public ProjectionBuilder AddViewsFromAssembly<TExampleType>(Func<Type, Type?> getContainerDefinitionForView)
     {
         var assembly = typeof(TExampleType).Assembly;
         var viewTypes = GetViewTypes(assembly);
@@ -64,6 +66,8 @@ public class ViewBuilder
                     containerLessTypes.Select(t =>
                         $"Could not determine Document Container Type (IDocumentContainerDefinition) for view {t.Name}")));
         }
+
+        return this;
     }
 
     private static Type[] GetViewTypes(Assembly assembly)

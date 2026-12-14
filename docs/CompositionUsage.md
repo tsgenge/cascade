@@ -28,7 +28,7 @@ services.AddCascadeEsdm(cascade => cascade
         .UsingPolicies(policies => policies
             .AddPolicy<SendWelcomeEmailPolicy>()))
     .WithReadModel(read => read
-        .WithViews(views => views
+        .UsingProjection(projection => projection
             .AddView<PersonView, ViewsContainer>())));
 ```
 
@@ -216,11 +216,11 @@ See [EventStreamPublisher.md](EventStreamPublisher.md) for full details on the e
 
 ```csharp
 cascade.WithReadModel(read => read
-    .WithViews(views => views
+    .UsingProjection(projection => projection
         .AddView<OrderView, ViewsContainer>()))
 ```
 
-Registers the read model projections. `WithViews` requires a notification service to have been registered in `WithInfrastructure()` (e.g. via `UseSignalR`).
+Registers the read model projections. `UsingProjection` requires a notification service to have been registered in `WithInfrastructure()` (e.g. via `UseSignalR`).
 
 #### Register Views
 
@@ -230,7 +230,7 @@ Registers the read model projections. `WithViews` requires a notification servic
 | `AddViewsFromAssembly<TExampleType>(getContainer)` | Discovers all `IView` implementations in the assembly and resolves each container via the provided delegate; throws if any view has no container resolved |
 
 ```csharp
-read.WithViews(views => views
+read.UsingProjection(projection => projection
     .AddView<OrderView, ViewsContainer>()
     .AddView<OrderSummaryView, ViewsContainer>())
 ```
@@ -238,7 +238,7 @@ read.WithViews(views => views
 Or using assembly scanning:
 
 ```csharp
-read.WithViews(views => views
+read.UsingProjection(projection => projection
     .AddViewsFromAssembly<OrderView>(viewType =>
         typeof(ViewsContainer)))
 ```
@@ -257,7 +257,7 @@ services.AddCascadeEsdm(cascade => cascade
             .WithConnectionString(serviceBusConnection)
             .WithSessions()))
     .WithReadModel(read => read
-        .WithViews(views => views
+        .UsingProjection(projection => projection
             .AddView<OrderView, ViewsContainer>())
         .AddProjectionListener(listener => listener
             .WithTopic("domain-events")
@@ -371,7 +371,7 @@ ServiceCollectionExtensions.AddCascadeEsdm()
               │           └── AddEventStreamPublisher() → EventStreamPublisherBuilder
               └── ModelBuilder.WithReadModel()
                     └── ReadModelBuilder
-                          ├── WithViews() → ViewBuilder
+                          ├── UsingProjection() → ProjectionBuilder
                           │     ├── AddView<TView, TContainer>()
                           │     └── AddViewsFromAssembly<TExampleType>(getContainer)
                           └── AddProjectionListener() → ProjectionListenerBuilder

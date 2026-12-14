@@ -183,11 +183,11 @@ Registers reactive policies that execute in response to domain events. See the [
 
 ```csharp
 cascade.WithReadModel(read => read
-    .WithViews(views => views
+    .UsingProjection(projection => projection
         .AddView<OrderView, ViewsContainer>()))
 ```
 
-Registers read model projections. `WithViews` requires a notification service to have been registered in `WithInfrastructure()` (e.g. via `UseSignalR`).
+Registers read model projections. `UsingProjection` requires a notification service to have been registered in `WithInfrastructure()` (e.g. via `UseSignalR`).
 
 | Method | Description |
 |---|---|
@@ -196,7 +196,7 @@ Registers read model projections. `WithViews` requires a notification service to
 
 ```csharp
 // Or using assembly scanning:
-read.WithViews(views => views
+read.UsingProjection(projection => projection
     .AddViewsFromAssembly<OrderView>(viewType => typeof(ViewsContainer)))
 ```
 

@@ -109,7 +109,7 @@ public class ProjectionListenerBuilderTests
 
         var act = () => builder.Build();
 
-        act.Should().Throw<InvalidOperationException>().WithMessage("*IViewProjector<ProjectionViewA>*WithViews*");
+        act.Should().Throw<InvalidOperationException>().WithMessage("*IViewProjector<ProjectionViewA>*UsingProjection*");
     }
 
     [Fact]

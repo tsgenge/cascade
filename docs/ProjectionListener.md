@@ -20,7 +20,7 @@ The transport-neutral receiver creation abstraction is `IMessageReceiverFactory`
 
 ## Composition
 
-Register the receiver factory in the infrastructure builder, then add the projection listener to the read model. Register projectors as usual before adding the listener — normally through `WithViews`, although custom `IViewProjector<TView>` registrations are also valid.
+Register the receiver factory in the infrastructure builder, then add the projection listener to the read model. Register projectors as usual before adding the listener — normally through `UsingProjection`, although custom `IViewProjector<TView>` registrations are also valid.
 
 ```csharp
 services.AddCascadeEsdm(cascade => cascade
@@ -36,7 +36,7 @@ services.AddCascadeEsdm(cascade => cascade
             .WithConnectionString(serviceBusConnection)
             .WithSessions()))
     .WithReadModel(read => read
-        .WithViews(views => views
+        .UsingProjection(projection => projection
             .AddView<OrderView, ViewsContainer>()
             .AddView<OrderSummaryView, ViewsContainer>())
         .AddProjectionListener(listener => listener

@@ -83,7 +83,7 @@ public class ProjectionListenerBuilder
 
             if (!projectorRegistered)
                 throw new InvalidOperationException(
-                    $"IViewProjector<{view.ViewType.Name}> is not registered. Call WithViews or register the projector before AddProjectionListener.");
+                    $"IViewProjector<{view.ViewType.Name}> is not registered. Call UsingProjection or register the projector before AddProjectionListener.");
         }
 
         var registrations = _views.ToArray();
