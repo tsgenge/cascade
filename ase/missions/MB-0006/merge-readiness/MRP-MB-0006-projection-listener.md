@@ -11,7 +11,7 @@ resolutions: []
 readiness: code-complete
 branch: devin/1797236375-projection-listener
 reviewed_commit: bd4be0755492a8f0ab8b7d4d5924ec3380a27332
-pr: pending
+pr: https://github.com/tsgenge/cascade/pull/44
 risk_tier: medium
 created: 2026-12-14
 review_outcome: pending
