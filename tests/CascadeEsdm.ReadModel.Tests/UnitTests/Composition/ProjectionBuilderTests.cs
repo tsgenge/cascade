@@ -115,13 +115,15 @@ public class ProjectionBuilderTests
     {
         var services = CreateCompositionServices();
         Compose(services);
-        using var provider = services.BuildServiceProvider();
+        using var provider = services.BuildServiceProvider(validateScopes: true);
         using var scope = provider.CreateScope();
 
         var act = () => scope.ServiceProvider.GetRequiredService<IViewProjector<ProjectionViewA>>();
 
         var projector = act.Should().NotThrow().Subject;
         projector.Should().BeOfType<ProjectorTelemetryDecorator<ProjectionViewA>>();
+        scope.ServiceProvider.GetRequiredService<IViewEventRegister<ProjectionViewA>>()
+            .GetEvents().Should().Contain(typeof(ProjectionTestEvent));
     }
 
     [Fact]
@@ -165,7 +167,6 @@ public class ProjectionBuilderTests
         }
 
         services.AddSingleton(Substitute.For<IDistributedLockProvider>());
-        services.AddSingleton(Array.Empty<IViewProfileConfiguration<ProjectionViewA>>());
         services.AddSingleton(Substitute.For<IPartitionedContainer<TestContainerDefinition>>());
         services.AddSingleton(Substitute.For<ITableStore<SequenceStore<ProjectionViewA>.SequenceEntity>>());
         return services;
@@ -175,5 +176,17 @@ public class ProjectionBuilderTests
     {
         public string Name => "test-container";
         public int TimeToLive => -1;
+    }
+}
+
+internal class ProjectionViewAConfiguration : ViewProfileConfiguration<ProjectionViewA>
+{
+    protected override void Configure(ViewEventBuilder<ProjectionViewA> builder)
+    {
+        var config = builder.UsesStaticPartitionKey();
+
+        config.For<ProjectionTestEvent>()
+            .UsingRowLocator((e, o) => new(nameof(ProjectionViewA.Id), e.Id))
+            .AddsNewRow((e, o) => e.Id);
     }
 }

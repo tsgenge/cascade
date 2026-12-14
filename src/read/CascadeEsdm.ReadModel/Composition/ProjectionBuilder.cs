@@ -1,4 +1,5 @@
 using CascadeEsdm.ReadModel.Projecting;
+using CascadeEsdm.ReadModel.Projecting.Configuration;
 using CascadeEsdm.ReadModel.Views;
 using CascadeEsdm.SharedKernel.Infrastructure.Storage;
 using Microsoft.Extensions.DependencyInjection;
@@ -36,6 +37,7 @@ public class ProjectionBuilder
         }
 
         if (Views.All(v => v.FullName != viewType.FullName)) {
+            RegisterViewProfileConfigurations(viewType);
             var storeInterface = typeof(IViewProjectionStore<>).MakeGenericType(viewType);
             var storeType = typeof(ViewProjectionStore<,>).MakeGenericType(viewType, containerType);
             _services.AddScoped(storeInterface, storeType);
@@ -68,6 +70,22 @@ public class ProjectionBuilder
         }
 
         return this;
+    }
+
+    private void RegisterViewProfileConfigurations(Type viewType)
+    {
+        var configurationInterface = typeof(IViewProfileConfiguration<>).MakeGenericType(viewType);
+        var configurationTypes = viewType.Assembly.GetTypes()
+            .Where(t => t is { IsAbstract: false, ContainsGenericParameters: false } &&
+                        configurationInterface.IsAssignableFrom(t))
+            .ToArray();
+
+        foreach (var configurationType in configurationTypes) {
+            if (_services.All(d => d.ServiceType != configurationInterface ||
+                                   d.ImplementationType != configurationType)) {
+                _services.AddTransient(configurationInterface, configurationType);
+            }
+        }
     }
 
     private static Type[] GetViewTypes(Assembly assembly)
