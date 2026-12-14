@@ -1,7 +1,7 @@
 ---
 id: CRP-MB-0006-03
 title: Complete view-profile configuration resolution for UsingProjection
-status: open
+status: answered
 owner: Devin
 target_role: Repo owner
 risk_tier: medium
@@ -78,5 +78,7 @@ Should MB-0006 complete the approved `UsingProjection` composition path by auto-
 ## Follow-up
 
 - **2026-12-14 — raised partly retrospectively.** After this pack was drafted, the branch was found to contain commit `202c3db69f4c3346bd521c93c6871c10a4eaa88e` (“Fix projection composition dependency resolution”), authored by Devin AI through the PR review auto-fix path. That commit already applies the essence of Option A: it discovers concrete `ViewProfileConfiguration<TView>` implementations in each view's assembly, registers them through the internal closed interface, changes `RootViewProfile<TView>` from array to `IEnumerable<>`, and documents the discovery behavior. It also makes `IViewEventRegister<>` singleton, apparently addressing the second review finding that projection mapping otherwise cannot see events registered during singleton AutoMapper profile construction. Because this production behavior was applied without explicit repo-owner selection, it remains unapproved decision work. The practical question is now whether to confirm Option A and retain/validate commit `202c3db`, or choose Option B/C and revise or revert that commit accordingly.
+
+- **2026-12-14 — Tim Genge, repo owner, direct answer to the CRP-MB-0006-03 question.** Exact words: “Option A, though note a View must have a configuration defined in the same assembly. If it cannot be resolved, collate and throw an collated exception listing all views added with AddView that did not have a configuration defined. without configuration, the view would be invalid. Not throwing an exception during bootstrapping leaves it open to late failure in production.” Response: this is a decision for Option A with a mandatory same-assembly configuration constraint and collated bootstrapping failure. Draft RR-MB-0006-03 has been created for medium-risk review/activation.
 
 <!-- Per reply, record speaker, date, source, exact words, response and outstanding question. -->
