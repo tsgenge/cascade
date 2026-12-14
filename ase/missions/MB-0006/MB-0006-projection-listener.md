@@ -1,7 +1,7 @@
 ---
 id: MB-0006
 title: Projection listener — Service Bus topic to view projectors
-version: 2
+version: 3
 status: active
 owner: Tim Genge
 approver: Tim Genge
@@ -16,6 +16,7 @@ continuity_pack: ase/missions/MB-0006/continuity/CP-MB-0006.md
 resolutions:
   - RR-MB-0006-01
   - RR-MB-0006-02
+  - RR-MB-0006-03
 created: 2026-12-14
 ---
 
@@ -27,12 +28,12 @@ created: 2026-12-14
 - **User value:** adopters can opt in to read-side projection from the published event stream without writing hosted-service, receiver fan-out, subscription, or message-settlement plumbing for each view.
 - **Non-goals:**
   - No replay orchestration, distributed locking policy changes, projection logging redesign, or new decorator work in this mission.
-  - No changes to existing production component implementations, public behavior, persisted formats, wire formats, event contracts, `IViewProjector<TView>`, `ProjectionResult<TView>`, `IMessageReceiver`, `IMessageSender`, `EventStreamPublisher`, or `PolicyListener`, except the bounded legacy read-model composition changes explicitly authorized by RR-MB-0006-01 and RR-MB-0006-02.
+  - No changes to existing production component implementations, public behavior, persisted formats, wire formats, event contracts, `IViewProjector<TView>`, `ProjectionResult<TView>`, `IMessageReceiver`, `IMessageSender`, `EventStreamPublisher`, or `PolicyListener`, except the bounded legacy read-model composition changes explicitly authorized by RR-MB-0006-01, RR-MB-0006-02, and RR-MB-0006-03.
   - No `IConfiguration`/appsettings binding; configuration remains fluent.
   - No new projects/packages and no package publish, version bump, or release work.
   - No exactly-once semantics; transport delivery remains at-least-once.
 - **Non-negotiable constraints:**
-  - The implementation is primarily additive. “No existing components should be changed” means existing production types and behavior must not be modified except the bounded changes explicitly authorized by active RR-MB-0006-01 and RR-MB-0006-02; necessary project-file, test-configuration, documentation, and registration changes are allowed.
+  - The implementation is primarily additive. “No existing components should be changed” means existing production types and behavior must not be modified except the bounded changes explicitly authorized by active RR-MB-0006-01, RR-MB-0006-02, and RR-MB-0006-03; necessary project-file, test-configuration, documentation, and registration changes are allowed.
   - Only one projection-listener hosted service may be registered for an endpoint/application; duplicate `AddProjectionListener` calls throw a validation exception consistent with existing builder validation.
   - Within one listener, each view may be added at most once. Re-adding the same view throws an `InvalidOperationException` with guidance consistent with existing build validation.
   - Every view receiver uses the same configured topic and a unique subscription. Subscription names default to a deterministic view-based name and may be overridden per view if the fluent API admits an override.
@@ -43,9 +44,9 @@ created: 2026-12-14
 ## 2. Conceptual plan [core]
 
 - **Strategy:** Implement the projection-listener feature through additive read-model types: a `ProjectionListener` `IHostedService`, a `ProjectionListenerBuilder` with `.WithTopic(...)` and `.AddView<TView>()`-style registration, and a `ReadModelBuilder` extension. Transport neutrality is preserved by introducing a small additive receiver-factory abstraction in shared messaging abstractions; the Azure Service Bus package supplies an additive factory/bootstrap implementation that can create one receiver per topic/subscription pair, including session-enabled receivers where configured. The hosted service starts and stops all created receivers. For each message it deserialises the envelope, resolves that receiver's `IViewProjector<TView>` in a new scope, projects, and settles the message. Projector exceptions and faulting projection outcomes dead-letter with the exception passed through the existing receiver settlement pipeline so `DeadLetterMessageFormatter` records the exception tree. Non-faulting outcomes complete the message; replay outcomes are not enhanced in this mission and follow the explicit outcome mapping approved below. Candidate approaches considered: (1) receiver factory selected; (2) require consumers to pre-register one keyed receiver per view — rejected because the listener cannot enforce the single-topic/unique-subscription invariant and bootstrapping is repetitive; (3) put Azure Service Bus construction directly in `CascadeEsdm.ReadModel` — rejected because it couples the read-model package to one transport.
-- **Composition decision:** active RR-MB-0006-02 replaces the legacy `WithViews`/`ViewBuilder` read-model composition path with `WithReadModel` → `UsingProjection` → `AddView`. The projection listener remains the additive hosted-service feature; the composition replacement is a bounded approved exception to the original additive-only constraint.
+- **Composition decision:** active RR-MB-0006-02 replaces the legacy `WithViews`/`ViewBuilder` read-model composition path with `WithReadModel` → `UsingProjection` → `AddView`. Active RR-MB-0006-03 requires every added view to have at least one concrete `ViewProfileConfiguration<TView>` discoverable in the view's own assembly; missing configurations are collated and fail bootstrapping. The projection listener remains the additive hosted-service feature; the composition replacement and profile-configuration correction are bounded approved exceptions to the original additive-only constraint.
 - **Checkpoints:**
-  1. Abstractions, listener, receiver factory, and fluent bootstrap compile with no production behavior changes outside active RR-MB-0006-01/RR-MB-0006-02 scope.
+  1. Abstractions, listener, receiver factory, and fluent bootstrap compile with no production behavior changes outside active RR-MB-0006-01/RR-MB-0006-02/RR-MB-0006-03 scope.
   2. Unit tests green for builder validation, duplicate-view and duplicate-listener rejection, per-view receiver creation, projector dispatch, outcome-to-settlement mapping, dead-letter exception propagation, serialisation override, scoped resolution, and start/stop fan-out.
   3. Integration test green: an `EventEnvelope` sent to the Testcontainers ASB topic is received through all registered per-view subscriptions and invokes every registered mocked `IViewProjector<TView>`.
   4. Coverage evidence confirms >95% line/branch coverage of new components where measurable with the repository tooling.
@@ -58,7 +59,7 @@ created: 2026-12-14
 
 ## 3. Success criteria [core]
 
-- **In scope:** additive production files in `src/read/CascadeEsdm.ReadModel/`, `src/shared/CascadeEsdm.SharedKernel.Abstractions/Infrastructure/Messaging/`, and `src/infrastructure/CascadeEsdm.Messaging.AzureServiceBus/`; the bounded legacy read-model composition replacement authorized by RR-MB-0006-02; project files only where needed for compilation/test references; unit and functional tests under `tests/CascadeEsdm.ReadModel.Tests/`; additive Testcontainers Service Bus topic/subscription test configuration; additive/updated documentation and AI-context examples required by MP-cascade-core R-8 and RR-MB-0006-02.
+- **In scope:** additive production files in `src/read/CascadeEsdm.ReadModel/`, `src/shared/CascadeEsdm.SharedKernel.Abstractions/Infrastructure/Messaging/`, and `src/infrastructure/CascadeEsdm.Messaging.AzureServiceBus/`; the bounded legacy read-model composition replacement and profile-configuration correction authorized by RR-MB-0006-02/RR-MB-0006-03; project files only where needed for compilation/test references; unit and functional tests under `tests/CascadeEsdm.ReadModel.Tests/`; additive Testcontainers Service Bus topic/subscription test configuration; additive/updated documentation and AI-context examples required by MP-cascade-core R-8 and RR-MB-0006-02.
 - **Out of scope:** items under §1 non-goals; changes to existing production component logic outside active Resolution Records; replay, locking, notification, telemetry decorator redesign; new package projects; publish/versioning.
 - **Acceptance properties:**
   - AC-1: A `ReadModelBuilder` fluent extension registers exactly one `ProjectionListener` as an `IHostedService`; calling it more than once in one service collection throws an `InvalidOperationException` whose message clearly states that only one projection listener is allowed.
@@ -71,7 +72,7 @@ created: 2026-12-14
   - AC-8: Exceptions in one receiver pipeline do not prevent the other view receivers from receiving and projecting the same topic message.
   - AC-9: Integration coverage uses Testcontainers Azure Service Bus: publishing one `EventEnvelope` to the configured test topic causes all registered view subscriptions to receive it and every registered mocked `IViewProjector<TView>` to be invoked with an equivalent envelope.
   - AC-10: Unit coverage is >95% for new components when measured with available repository/CLI coverage tooling; any inability to measure is explicitly reported with the exact tooling limitation.
-  - AC-11: `dotnet build` and `dotnet test` are green; no existing production component implementations are changed beyond the bounded exceptions authorized by active RR-MB-0006-01 and RR-MB-0006-02; no unapproved external dependencies are introduced; docs are updated for the new public API.
+  - AC-11: `dotnet build` and `dotnet test` are green; no existing production component implementations are changed beyond the bounded exceptions authorized by active RR-MB-0006-01, RR-MB-0006-02, and RR-MB-0006-03; no unapproved external dependencies are introduced; docs are updated for the new public API.
 - **Preconditions:** feature branch from `develop`; Docker available for Testcontainers; baseline restore/build/test available.
 - **Postconditions:** consumers can fluently configure one projection-listener endpoint that fans a single published event topic out to per-view subscriptions and projectors, with dead-lettering of failed projections and no alteration to existing production behavior beyond the active resolution-approved composition replacement.
 - **Budgets:** none specified.
@@ -107,10 +108,10 @@ created: 2026-12-14
 
 ## 5. Implementation guidance [extend]
 
-- **Preferred patterns:** additive files and extension classes rather than editing existing production extension classes, except the bounded `UsingProjection` composition replacement authorized by RR-MB-0006-02; guard clauses and `InvalidOperationException` guidance matching neighboring builders; immutable value/record shapes for new public options where practical; constructor null validation; xUnit + FluentAssertions with NSubstitute or Moq consistent with neighboring tests.
-- **Areas to avoid:** do not modify existing production component implementations outside active RR-MB-0006-01 and RR-MB-0006-02; do not implement replay, distributed-locking, notification, or telemetry behavior inside the listener; do not add configuration-file binding; do not create transport-specific types in the read-model package; do not create shared mutable statics.
+- **Preferred patterns:** additive files and extension classes rather than editing existing production extension classes, except the bounded `UsingProjection` composition replacement and profile-configuration correction authorized by RR-MB-0006-02/RR-MB-0006-03; guard clauses and `InvalidOperationException` guidance matching neighboring builders; immutable value/record shapes for new public options where practical; constructor null validation; xUnit + FluentAssertions with NSubstitute or Moq consistent with neighboring tests.
+- **Areas to avoid:** do not modify existing production component implementations outside active RR-MB-0006-01, RR-MB-0006-02, and RR-MB-0006-03; do not implement replay, distributed-locking, notification, or telemetry behavior inside the listener; do not add configuration-file binding; do not create transport-specific types in the read-model package; do not create shared mutable statics.
 - **Do-not-touch APIs:** existing implementations behind `IMessageReceiver`, `IMessageSender`, `IViewProjector<TView>`, `ProjectionResult<TView>`, `PolicyListener`, `EventStreamPublisher`, existing receiver/sender builders, storage/event-stream types.
-- **Compatibility constraints:** existing consumer bootstrapping must continue unchanged except the intentional removal/replacement of the legacy `WithViews`/`ViewBuilder` composition API approved by RR-MB-0006-02; the projection listener is opt-in.
+- **Compatibility constraints:** existing consumer bootstrapping must continue unchanged except the intentional removal/replacement of the legacy `WithViews`/`ViewBuilder` composition API approved by RR-MB-0006-02 and the intentional fail-fast same-assembly view-profile configuration requirement approved by RR-MB-0006-03; the projection listener is opt-in.
 - **Security constraints:** no secrets in source or tests beyond existing emulator/test connection-string patterns; exception/dead-letter content follows existing dead-letter formatting behavior and must not introduce new sensitive payload copying.
 
 ## 6. Validation plan and evidence obligation [core]
@@ -140,7 +141,7 @@ created: 2026-12-14
   - Internal helper types, test doubles, test project organization, and dedicated Testcontainers entity names.
   - Exact coverage-measurement command using already available SDK/test-collector tooling.
 - **Must escalate** (decision → target role):
-  - Any change to an existing production component implementation or public behavior beyond additive registration/project-file necessities and the active RR-MB-0006-01/RR-MB-0006-02 scope → Tim Genge
+  - Any change to an existing production component implementation or public behavior beyond additive registration/project-file necessities and the active RR-MB-0006-01/RR-MB-0006-02/RR-MB-0006-03 scope → Tim Genge
   - Public API change beyond the surface approved in §3 → Tim Genge (T-2)
   - New external NuGet dependency other than direct use of the already repo-used `Microsoft.Extensions.Hosting.Abstractions` in `CascadeEsdm.ReadModel` → Tim Genge (T-3)
   - Persisted/wire-format change, including event serialisation or dead-letter format changes → Tim Genge (T-1)
@@ -159,3 +160,4 @@ created: 2026-12-14
 | 1 | 2026-12-14 | Status `draft` → `approved` on explicit approval "Approve MB-0006 and execute it now" | — |
 | 1 | 2026-12-14 | Status `approved` → `active`; execution started under the same instruction | — |
 | 2 | 2026-12-14 | Incorporated bounded legacy composition exceptions: RR-MB-0006-01 `ViewBuilder` initialization and RR-MB-0006-02 replacement of `WithViews`/`ViewBuilder` with `UsingProjection`; AI-context touch set added | RR-MB-0006-01, RR-MB-0006-02 |
+| 3 | 2026-12-14 | Incorporated RR-MB-0006-03 profile-configuration resolution correction: same-assembly configuration discovery is mandatory and missing configurations fail bootstrapping with a collated exception | RR-MB-0006-03 |

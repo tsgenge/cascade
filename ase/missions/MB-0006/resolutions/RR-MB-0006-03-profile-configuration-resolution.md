@@ -1,13 +1,13 @@
 ---
 id: RR-MB-0006-03
 title: Require discoverable view-profile configurations in UsingProjection
-status: draft
+status: active
 risk_tier: medium
 triggered_by:
   - CRP-MB-0006-03
-mission: MB-0006@2
+mission: MB-0006@3
 decided_by: Tim Genge, Repo owner
-approved_by: pending record review
+approved_by: Tim Genge, Repo owner
 decided: 2026-12-14
 supersedes: none
 superseded_by: none
@@ -49,7 +49,7 @@ superseded_by: none
 | Name | Role / authority | Risk tier | Timestamp |
 |---|---|---|---|
 | Tim Genge | Repo owner; selected Option A with mandatory same-assembly configuration and fail-fast collation in direct CRP answer | medium | 2026-12-14T21:25 |
-| pending | Repo owner review of this record before activation | medium | pending |
+| Tim Genge | Repo owner review of this record before activation; direct answer “Approve and implement” | medium | 2026-12-14T21:30 |
 
 ## 5. Linked artifacts and evidence [core]
 
@@ -70,4 +70,4 @@ superseded_by: none
 
 - **Supersedes:** none
 - **Superseded by:** none
-- **Notes:** created from the repo owner’s direct answer to CRP-MB-0006-03. Commit `202c3db` pre-existed this record through the PR review auto-fix path and is treated as unapproved retrospective work until this record is activated. Activation still requires medium-risk record review by the repo owner; implementation of the missing-configuration validation remains held until activation/execution authority is explicit.
+- **Notes:** created from the repo owner’s direct answer to CRP-MB-0006-03. Commit `202c3db` pre-existed this record through the PR review auto-fix path and is treated as unapproved retrospective work until this record is activated. Activated and execution authorized by the repo owner’s direct answer “Approve and implement” on 2026-12-14T21:30. The mission brief was reconciled to version 3 as part of activation.
