@@ -189,6 +189,17 @@ public class ProjectionListenerBuilderTests
     }
 
     [Fact]
+    public void AddProjectionListener_WhenConfigureOmitted_ThrowsValidationException()
+    {
+        var services = CreateServicesWithDependencies();
+        var readModelBuilder = CreateReadModelBuilder(services);
+
+        var act = () => readModelBuilder.AddProjectionListener();
+
+        act.Should().Throw<InvalidOperationException>().WithMessage("*WithTopic*");
+    }
+
+    [Fact]
     public void AddProjectionListener_WhenBuilderNull_ThrowsArgumentNullException()
     {
         var act = () => ProjectionListenerReadModelBuilderExtensions.AddProjectionListener(null!);

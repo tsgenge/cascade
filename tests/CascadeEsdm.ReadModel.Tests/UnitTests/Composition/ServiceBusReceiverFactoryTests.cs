@@ -66,6 +66,16 @@ public class ServiceBusReceiverFactoryTests
     }
 
     [Fact]
+    public void CreateReceiver_WhenSessionOptionsOmitted_UsesDefaultsAndCreatesSessionReceiver()
+    {
+        var factory = new AzureServiceBusReceiverFactory(new ServiceBusClient(ConnectionString), true, null, null);
+
+        var receiver = factory.CreateReceiver("topic", "subscription");
+
+        receiver.Should().BeOfType<AzureServiceBusSessionReceiver>();
+    }
+
+    [Fact]
     public async Task DisposeAsync_DisposesClient()
     {
         var factory = CreateFactory();

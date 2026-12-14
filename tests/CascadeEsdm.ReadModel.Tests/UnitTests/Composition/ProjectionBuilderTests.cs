@@ -17,6 +17,14 @@ namespace CascadeEsdm.ReadModel.Tests.UnitTests.Composition;
 public class ProjectionBuilderTests
 {
     [Fact]
+    public void Constructor_WhenServicesNull_ThrowsArgumentNullException()
+    {
+        var act = () => new ProjectionBuilder(null!);
+
+        act.Should().Throw<ArgumentNullException>();
+    }
+
+    [Fact]
     public void AddView_WhenFirstViewRegistered_AddsViewAndProjectionStore()
     {
         var services = new ServiceCollection();
