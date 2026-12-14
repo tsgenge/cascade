@@ -10,7 +10,7 @@ mentorship_packs:
 resolutions: []
 readiness: code-complete
 branch: devin/1797236375-projection-listener
-reviewed_commit: bd4be0755492a8f0ab8b7d4d5924ec3380a27332
+reviewed_commit: 107c82b3a953f3eca48be04974f33f6909ee4c29
 pr: https://github.com/tsgenge/cascade/pull/44
 risk_tier: medium
 created: 2026-12-14
@@ -24,14 +24,13 @@ review_resolution: none
 
 Code-complete pending repo-owner review. All 11 acceptance properties pass.
 Adds an opt-in hosted projection listener that fans one published event topic out to per-view subscriptions and scoped `IViewProjector<TView>` instances, with outcome/exception-based settlement and a transport-neutral receiver factory implemented for Azure Service Bus.
-Verification: 634 tests passed, 0 failed; new-component coverage is 100% line (368/368) and 98.81% branch (166/168); C-1/C-2/C-3/C-4 green.
-Decision needed: repo-owner judgment of `accept`, `changes required`, or `reject` for this MRP.
+Verification: 635 tests passed, 0 failed; new-component coverage is 100% line (370/370) and 98.81% branch (166/168); C-1/C-2/C-3/C-4 green; PR validation CI is green. Devin Review’s async-scope-disposal finding was fixed in the reviewed implementation commit. Decision needed: resolve CRP-MB-0006-01, then repo-owner judgment of `accept`, `changes required`, or `reject` for this MRP.
 
 ## Review history [core]
 
 | Reviewed commit | Reviewer | Date | Judgment | Resolution Record | Blocker or disposition |
 |---|---|---|---|---|---|
-| bd4be0755492a8f0ab8b7d4d5924ec3380a27332 | pending | pending | pending | none | awaiting repo-owner review |
+| 107c82b3a953f3eca48be04974f33f6909ee4c29 | pending | pending | pending | none | awaiting CRP-MB-0006-01 resolution and repo-owner review |
 
 ## 1. Scope-to-proof map [core]
 
@@ -46,22 +45,22 @@ Decision needed: repo-owner judgment of `accept`, `changes required`, or `reject
 | AC-7: deserialisation, projector-resolution, and projector exceptions dead-letter with an exception chain suitable for `DeadLetterMessageFormatter` | Unit tests for each exception source | `HandleMessage_WhenProjectorThrows_DeadLettersWithThrownExceptionInReasonChain`; `HandleMessage_WhenProjectorResolutionFails_DeadLettersWithResolutionExceptionInReasonChain`; `HandleMessage_WhenBodyIsInvalidJson_DeadLettersMessage`; `HandleMessage_WhenEnvelopeDeserialisesNull_DeadLettersMessage` | pass |
 | AC-8: an exception in one receiver pipeline does not prevent other view receivers from projecting the same topic message | Unit test with one throwing and one succeeding projector on independent receivers | `HandleMessage_WhenOneProjectorThrows_OtherReceiverPipelineStillProjects` | pass |
 | AC-9: Testcontainers Azure Service Bus integration publishes one `EventEnvelope` and invokes every registered mocked projector with an equivalent envelope | Functional integration test against the emulator | `ProjectionListenerIntegrationTests.ProjectionListener_WhenEventEnvelopePublished_InvokesEveryRegisteredViewProjector` passed; one message to `projection-stream` reached both `ProjectionViewA` and `ProjectionViewB` session subscriptions | pass |
-| AC-10: >95% unit coverage for new components or exact tooling limitation | Coverlet/`XPlat Code Coverage` run, cobertura parsed for new production files | New-component executable coverage: 100% line (368/368), 98.81% branch (166/168); `IMessageReceiverFactory` is interface-only and has no executable lines. No tooling limitation | pass |
-| AC-11: build/test green; no existing production implementations changed; no unapproved external dependencies; docs updated | C-1/C-2/C-3/C-4, diff inspection, docs diff | C-1 build 0 errors; C-2 634 passed/0 failed; C-3/C-4 green; `git diff --diff-filter=M --name-only origin/develop...HEAD -- 'src/**/*.cs'` empty; only already repo-used hosting/test packages referenced; `docs/ProjectionListener.md`, `docs/CompositionUsage.md`, root and package READMEs updated | pass |
+| AC-10: >95% unit coverage for new components or exact tooling limitation | Coverlet/`XPlat Code Coverage` run, cobertura parsed for new production files | New-component executable coverage: 100% line (370/370), 98.81% branch (166/168); `IMessageReceiverFactory` is interface-only and has no executable lines. No tooling limitation | pass |
+| AC-11: build/test green; no existing production implementations changed; no unapproved external dependencies; docs updated | C-1/C-2/C-3/C-4, diff inspection, docs diff | C-1 build 0 errors; C-2 635 passed/0 failed; C-3/C-4 green; `git diff --diff-filter=M --name-only origin/develop...HEAD -- 'src/**/*.cs'` empty; only already repo-used hosting/test packages referenced; `docs/ProjectionListener.md`, `docs/CompositionUsage.md`, root and package READMEs updated | pass |
 
 ## 2. Verification bundle [core]
 
 | Check | Command | Result | Output |
 |---|---|---|---|
 | C-1 | `dotnet build Cascade.Esdm.slnx --configuration Release --no-restore` | 0 errors; warnings are pre-existing contract/write-model/test/package-tooling warnings, none in new files | terminal |
-| C-2 | `dotnet test Cascade.Esdm.slnx --configuration Release --no-build` | 634 passed, 0 failed: Contracts 124, SharedKernel 13, ReadModel 116, EventExtractor 100, WriteModel 281 | terminal |
+| C-2 | `dotnet test Cascade.Esdm.slnx --configuration Release --no-build` | 635 passed, 0 failed: Contracts 124, SharedKernel 13, ReadModel 117, EventExtractor 100, WriteModel 281 | terminal |
 | C-3 | `./build-local.ps1 -SkipTests` using locally installed PowerShell 7.4.6 | Green; package-references pack path completed and `CascadeEsdm.Contracts` remains explicitly referenced only by `CascadeEsdm.SharedKernel.Abstractions` | terminal / ignored `artifacts/*.nupkg` |
 | C-4 | `./build-local.ps1` using locally installed PowerShell 7.4.6 | Green; restore, package-mode tests and scripted pack completed successfully | terminal / ignored `artifacts/*.nupkg` |
-| Coverage | `dotnet test tests/CascadeEsdm.ReadModel.Tests/CascadeEsdm.ReadModel.Tests.csproj --configuration Release --no-build --collect:"XPlat Code Coverage"` | 116 passed, 0 failed; new-component coverage 100% line, 98.81% branch | terminal / generated cobertura parsed then removed |
+| Coverage | `dotnet test tests/CascadeEsdm.ReadModel.Tests/CascadeEsdm.ReadModel.Tests.csproj --configuration Release --no-build --collect:"XPlat Code Coverage"` | 117 passed, 0 failed; new-component coverage 100% line (370/370), 98.81% branch (166/168) | terminal / generated cobertura parsed then removed |
 | Azure Service Bus package spot-check | `dotnet pack src/infrastructure/CascadeEsdm.Messaging.AzureServiceBus/CascadeEsdm.Messaging.AzureServiceBus.csproj --configuration Release --output ./artifacts /p:Version=1.0.0-local /p:UseProjectReferences=false /p:CascadeVersion=1.0.0-local` | Green; nuspec includes the new description and dependencies on `CascadeEsdm.SharedKernel`, `CascadeEsdm.WriteModel.Abstractions`, and `Azure.Messaging.ServiceBus` | terminal / ignored `artifacts/CascadeEsdm.Messaging.AzureServiceBus.1.0.0-local.nupkg` |
 
-- **New tests added:** 57 net new test cases in `CascadeEsdm.ReadModel.Tests` (read-model test count increased from 59 to 116), including the Testcontainers integration test.
-- **Edge and failure cases covered:** duplicate listener/view/subscription; missing topic/views/factory/projector; open-generic projector registration; receiver factory validation and session/non-session construction; receiver start failure cleanup; all projection outcomes; invalid/null JSON; projector resolution/execution failures; scoped projector lifetime; custom serialisation; independent receiver pipelines; constructor guards.
+- **New tests added:** 58 net new test cases in `CascadeEsdm.ReadModel.Tests` (read-model test count increased from 59 to 117), including the Testcontainers integration test.
+- **Edge and failure cases covered:** duplicate listener/view/subscription; missing topic/views/factory/projector; open-generic projector registration; receiver factory validation and session/non-session construction; receiver start failure cleanup; all projection outcomes; invalid/null JSON; projector resolution/execution failures; scoped projector lifetime; custom serialisation; independent receiver pipelines; async-only scoped dependency disposal; constructor guards.
 - **Property-style checks:** outcome-to-settlement theory coverage across every `ProjectionOutcome`; per-view receiver creation verifies exact topic/subscription pairs and invocation counts.
 - **Relevant logs:** Testcontainers Service Bus emulator started with dedicated `projection-stream` topic and session-enabled `ProjectionViewA`/`ProjectionViewB` subscriptions; the integration assertion completed in the normal test run.
 
@@ -105,11 +104,11 @@ Decision needed: repo-owner judgment of `accept`, `changes required`, or `reject
 evidence:
   - id: E-1
     type: test-run
-    pointer: terminal — dotnet test Cascade.Esdm.slnx --configuration Release --no-build (634 passed, 0 failed)
+    pointer: terminal — dotnet test Cascade.Esdm.slnx --configuration Release --no-build (635 passed, 0 failed)
     access: internal
   - id: E-2
     type: test-run
-    pointer: terminal — CascadeEsdm.ReadModel.Tests coverage run (116 passed; new components 368/368 lines, 166/168 branches)
+    pointer: terminal — CascadeEsdm.ReadModel.Tests coverage run (117 passed; new components 370/370 lines, 166/168 branches)
     access: internal
   - id: E-3
     type: log
@@ -132,7 +131,7 @@ evidence:
 - **Mission Runbook:** none
 - **Mentorship Packs:** MP-MB-0006@1, derived from MP-cascade-core@3
 - **Resolution Records:** none
-- **Consultation Request Packs raised:** none; no T-n escalation trigger fired
+- **Consultation Request Packs raised:** CRP-MB-0006-01 (open), raised because fixing the pre-existing uninitialized `ViewBuilder.Views` list would cross the approved no-existing-production-change boundary
 - **Key tool outputs / logs / traces:** CP-MB-0006, local terminal evidence above, branch `devin/1797236375-projection-listener`
 
 ## 9. Risk and rollout plan [core]
@@ -141,7 +140,7 @@ evidence:
 - **Backward compatibility:** fully opt-in. Existing bootstrapping is unchanged; consumers that do not call `AddProjectionListener` receive no additional hosted service. No persisted or wire format changed.
 - **Rollout steps:** merge to `develop`; consumers create matching topic subscriptions and opt in through fluent configuration. Package publication remains governed by the existing release workflow.
 - **Rollback plan:** revert the merge commit. Because the feature is opt-in, rollback does not alter consumers that never enabled it; consumers that did enable it must remove the listener configuration before or with the revert.
-- **Open risks:** delivery remains at-least-once, so projectors must tolerate duplicates; subscriptions are not auto-created; `Replay` currently dead-letters by design until the planned decorator/replay mission. The AI-context package resource was not updated because that path was outside the approved touch set; canonical `docs/`, root README, composition docs, and package READMEs were updated.
+- **Open risks:** delivery remains at-least-once, so projectors must tolerate duplicates; subscriptions are not auto-created; `Replay` currently dead-letters by design until the planned decorator/replay mission. CRP-MB-0006-01 is open because the repo-standard `WithViews` flow currently fails on a pre-existing uninitialized `ViewBuilder.Views` list and fixing it crosses the approved existing-production boundary. The AI-context package resource was not updated because that path was outside the approved touch set; canonical `docs/`, root README, composition docs, and package READMEs were updated.
 
 ## 10. Compliance, access, and retention notes [extend]
 
