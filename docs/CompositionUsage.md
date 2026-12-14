@@ -243,6 +243,29 @@ read.WithViews(views => views
         typeof(ViewsContainer)))
 ```
 
+#### Register Projection Listener
+
+To project messages published by the event stream publisher into read-model views, register an Azure Service Bus receiver factory in infrastructure and call `AddProjectionListener` after registering the views or custom `IViewProjector<TView>` services:
+
+```csharp
+services.AddCascadeEsdm(cascade => cascade
+    .WithInfrastructure(infra => infra
+        .UsingSignalRNotifications(signalR => signalR
+            .WithConnectionString(signalRConnection)
+            .WithHubName("views"))
+        .UsingAzureServiceBusReceiverFactory(asb => asb
+            .WithConnectionString(serviceBusConnection)
+            .WithSessions()))
+    .WithReadModel(read => read
+        .WithViews(views => views
+            .AddView<OrderView, ViewsContainer>())
+        .AddProjectionListener(listener => listener
+            .WithTopic("domain-events")
+            .AddView<OrderView>())))
+```
+
+Every `AddView<TView>()` inside the projection listener creates one receiver on the same topic, using the view type name as its subscription unless a subscription name is supplied. Only one projection listener can be registered per endpoint. See [ProjectionListener.md](ProjectionListener.md) for validation, settlement semantics, sessions, and custom transports.
+
 ## Container Definition Example
 
 ```csharp
@@ -337,6 +360,7 @@ ServiceCollectionExtensions.AddCascadeEsdm()
         └── InfrastructureBuilder (validates required components)
               ├── UsingAzureServiceBusReceiver() → ServiceBusReceiverBuilder
               ├── UsingAzureServiceBusReceiver(name) → ServiceBusReceiverBuilder (named)
+              ├── UsingAzureServiceBusReceiverFactory() → ServiceBusReceiverFactoryBuilder
               ├── ModelBuilder.WithWriteModel()
               │     └── WriteModelBuilder
               │           ├── UsingExecutors() → CommandExecutorBuilder
@@ -347,9 +371,11 @@ ServiceCollectionExtensions.AddCascadeEsdm()
               │           └── AddEventStreamPublisher() → EventStreamPublisherBuilder
               └── ModelBuilder.WithReadModel()
                     └── ReadModelBuilder
-                          └── WithViews() → ViewBuilder
-                                ├── AddView<TView, TContainer>()
-                                └── AddViewsFromAssembly<TExampleType>(getContainer)
+                          ├── WithViews() → ViewBuilder
+                          │     ├── AddView<TView, TContainer>()
+                          │     └── AddViewsFromAssembly<TExampleType>(getContainer)
+                          └── AddProjectionListener() → ProjectionListenerBuilder
+                                └── AddView<TView>(subscription?)
 ```
 
 ## Benefits

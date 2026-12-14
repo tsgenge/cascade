@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <PackageId>CascadeEsdm.Messaging.AzureServiceBus</PackageId>
-        <Description>Azure Service Bus message receiver for the Cascade Event Sourcing framework policy listener</Description>
+        <Description>Azure Service Bus message receivers and receiver factory for the Cascade Event Sourcing framework policy and projection listeners</Description>
         <PackageIcon>icon.jpg</PackageIcon>
         <PackageReadmeFile>README.md</PackageReadmeFile>
     </PropertyGroup>
@@ -18,5 +18,9 @@
     <ItemGroup>
         <ProjectReference Include="..\..\shared\CascadeEsdm.SharedKernel\CascadeEsdm.SharedKernel.csproj" />
         <ProjectReference Include="..\..\write\CascadeEsdm.WriteModel.Abstractions\CascadeEsdm.WriteModel.Abstractions.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="CascadeEsdm.ReadModel.Tests" />
     </ItemGroup>
 </Project>
