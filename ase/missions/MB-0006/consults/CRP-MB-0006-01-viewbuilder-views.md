@@ -1,7 +1,7 @@
 ---
 id: CRP-MB-0006-01
 title: Pre-existing ViewBuilder startup failure blocks documented WithViews flow
-status: open
+status: answered
 owner: Devin
 target_role: Repo owner
 risk_tier: medium
@@ -68,3 +68,5 @@ May MB-0006 make a minimal fix to the pre-existing uninitialized `ViewBuilder.Vi
 ## Follow-up
 
 Raised after Devin Review on PR #44 identified that the documented standard startup fails before `AddProjectionListener` runs.
+
+- **Tim Genge, Repo owner, 2026-12-14, session answer:** “CRP-MB-0006-01 Option A: authorize the minimal pre-existing `ViewBuilder.Views` initialization fix”. Draft resolution record pending as RR-MB-0006-01.
