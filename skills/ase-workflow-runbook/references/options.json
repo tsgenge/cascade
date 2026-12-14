@@ -1,5 +1,5 @@
 {
-  "commitAfterAseAction": null,
-  "workflowRunbookPath": null,
-  "missionsPath": null
+  "commitAfterAseAction": true,
+  "workflowRunbookPath": "docs/runbooks",
+  "missionsPath": "ase/missions"
 }

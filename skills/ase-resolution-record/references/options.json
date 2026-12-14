@@ -1,4 +1,4 @@
 {
-  "commitAfterAseAction": null,
-  "missionsPath": null
+  "commitAfterAseAction": true,
+  "missionsPath": "ase/missions"
 }
