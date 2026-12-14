@@ -15,7 +15,7 @@ public class ViewBuilder
         _services = services;
     }
 
-    internal List<Type> Views { get; private set; }
+    internal List<Type> Views { get; private set; } = [];
 
     public void AddView<TView, TContainer>()
         where TView : IView
