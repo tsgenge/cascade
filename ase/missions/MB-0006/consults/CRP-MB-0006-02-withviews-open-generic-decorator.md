@@ -1,7 +1,7 @@
 ---
 id: CRP-MB-0006-02
 title: Replace broken WithViews composition with UsingProjection
-status: answered
+status: resolved
 owner: Devin
 target_role: Repo owner
 risk_tier: medium
@@ -9,7 +9,7 @@ urgency: blocking
 trigger: MB-0006 constraints — existing production changes outside RR-MB-0006-01 require explicit authorization; Devin Review BUG_pr-review-job-10d7b25ede1b4fc4a7b5402f998f225a_0001; repo-owner direction of 2026-12-14
 mission: MB-0006@1
 continuity_pack: ase/missions/MB-0006/continuity/CP-MB-0006.md
-resolution: none
+resolution: RR-MB-0006-02
 created: 2026-12-14
 ---
 
@@ -94,3 +94,4 @@ Raised after RR-MB-0006-01 fixed the first pre-existing startup failure and Devi
 - **Tim Genge, Repo owner, 2026-12-14, session message:** “Its worth noting we know no one is using WithViews in the wild, so we can drop concerns around API change.”
 - **Agent response:** Option C added above with the closed-registration implementation constraint, no decorator redesign, documentation/AI-context scope explicitly included, and API-removal compatibility concern marked as accepted due to no known wild usage.
 - **Tim Genge, Repo owner, 2026-12-14, session answer:** “Approve CRP-MB-0006-02 Option C: remove `WithViews` and implement `UsingProjection`”. Draft resolution record pending as RR-MB-0006-02.
+- **Tim Genge, Repo owner, 2026-12-14, session answer:** “Approve activation, update mission brief artifacts but do not commence the next session.” RR-MB-0006-02 activated; implementation remains held until explicit execution direction.

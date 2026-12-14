@@ -1,13 +1,13 @@
 ---
 id: RR-MB-0006-02
 title: Replace WithViews with UsingProjection composition
-status: draft
+status: active
 risk_tier: medium
 triggered_by:
   - CRP-MB-0006-02
 mission: MB-0006@1
 decided_by: Tim Genge, Repo owner
-approved_by: pending Tim Genge, Repo owner
+approved_by: Tim Genge, Repo owner
 decided: 2026-12-14
 supersedes: none
 superseded_by: none
@@ -47,7 +47,7 @@ superseded_by: none
 | Name | Role / authority | Risk tier | Timestamp |
 |---|---|---|---|
 | Tim Genge | Repo owner; selected Option C in session | medium | 2026-12-14T15:45 |
-| pending Tim Genge | Repo owner review of this record before activation | medium | pending |
+| Tim Genge | Repo owner review of this record before activation | medium | 2026-12-14T15:54 |
 
 ## 5. Linked artifacts and evidence [core]
 
@@ -59,13 +59,13 @@ superseded_by: none
 
 | Target | Change | Status |
 |---|---|---|
-| Mentorship Pack (source) | none — mission-specific API replacement decision, not a reusable rule | proposed |
-| Workflow Runbook (repo, `docs/runbooks/`) | none — no reusable gate or trigger change | proposed |
-| Workflow Runbook (mission delta) | none — mission_runbook remains `none` | proposed |
-| Mission Brief (active / template) | none — the brief requires fluent bootstrapping but does not name `WithViews`; this active RR is the durable API replacement decision | proposed |
+| Mentorship Pack (source) | none — mission-specific API replacement decision, not a reusable rule | none |
+| Workflow Runbook (repo, `docs/runbooks/`) | none — no reusable gate or trigger change | none |
+| Workflow Runbook (mission delta) | none — mission_runbook remains `none` | none |
+| Mission Brief (active / template) | active MB-0006 updated to version 2 for the bounded composition exception, revised touch set, compatibility constraint, autonomy envelope, and decision history | applied |
 
 ## 7. Supersession and history [extend]
 
 - **Supersedes:** none
 - **Superseded by:** none
-- **Notes:** draft created from the decision-maker’s explicit revised-option approval. RR-MB-0006-01 remains historically valid; its narrowly authorized `ViewBuilder` initialization may become unnecessary when `ViewBuilder` is removed under this approved replacement. Activation awaits decision-maker review of this record.
+- **Notes:** created from the decision-maker’s explicit revised-option approval and activated after decision-maker review. RR-MB-0006-01 remains historically valid; its narrowly authorized `ViewBuilder` initialization may become unnecessary when `ViewBuilder` is removed under this approved replacement. Activation approval: Tim Genge, 2026-12-14, session answer, “Approve activation, update mission brief artifacts but do not commence the next session.” Implementation remains held until explicit execution direction because the same instruction said not to commence the next session.
