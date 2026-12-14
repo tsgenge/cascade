@@ -92,4 +92,5 @@ Raised after RR-MB-0006-01 fixed the first pre-existing startup failure and Devi
 
 - **Tim Genge, Repo owner, 2026-12-14, session answer:** “Add another option (C) remove WithViews approach and replace with a WithReadModel -> UsingProjection -> AddView. WithView was an older approach I think for now we can actually drop. Sorry! This will unblock the bootstrap approach for the Projection listener. Add and I'll approve.”
 - **Tim Genge, Repo owner, 2026-12-14, session message:** “Its worth noting we know no one is using WithViews in the wild, so we can drop concerns around API change.”
-- **Agent response:** Option C added above with the closed-registration implementation constraint, no decorator redesign, documentation/AI-context scope explicitly included, and API-removal compatibility concern marked as accepted due to no known wild usage. Awaiting explicit approval of the revised option.
+- **Agent response:** Option C added above with the closed-registration implementation constraint, no decorator redesign, documentation/AI-context scope explicitly included, and API-removal compatibility concern marked as accepted due to no known wild usage.
+- **Tim Genge, Repo owner, 2026-12-14, session answer:** “Approve CRP-MB-0006-02 Option C: remove `WithViews` and implement `UsingProjection`”. Draft resolution record pending as RR-MB-0006-02.
