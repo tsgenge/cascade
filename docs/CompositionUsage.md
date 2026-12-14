@@ -220,7 +220,7 @@ cascade.WithReadModel(read => read
         .AddView<OrderView, ViewsContainer>()))
 ```
 
-Registers the read model projections. `UsingProjection` requires a notification service to have been registered in `WithInfrastructure()` (e.g. via `UseSignalR`). Adding a view also discovers concrete `ViewProfileConfiguration<TView>` implementations in the view's assembly and registers them for projection mapping.
+Registers the read model projections. `UsingProjection` requires a notification service to have been registered in `WithInfrastructure()` (e.g. via `UseSignalR`). Every added view must have at least one concrete `ViewProfileConfiguration<TView>` implementation in the view's own assembly. Composition discovers and registers those configurations for projection mapping; if any added view is missing one, bootstrapping throws one collated exception listing every missing view.
 
 #### Register Views
 

@@ -18,6 +18,8 @@ public class ProjectionBuilder
 
     internal List<Type> Views { get; } = [];
 
+    internal List<Type> ViewsMissingProfileConfigurations { get; } = [];
+
     public ProjectionBuilder AddView<TView, TContainer>()
         where TView : IView
         where TContainer : IDocumentContainerDefinition
@@ -72,13 +74,30 @@ public class ProjectionBuilder
         return this;
     }
 
+    internal void ThrowIfViewsMissingProfileConfigurations()
+    {
+        if (ViewsMissingProfileConfigurations.Count == 0)
+            return;
+
+        throw new InvalidOperationException(
+            "Every view added with AddView must have at least one concrete ViewProfileConfiguration<TView> " +
+            "defined in the same assembly as the view. Missing configuration for:\n" +
+            string.Join("\n", ViewsMissingProfileConfigurations.Select(viewType => $"- {viewType.FullName}")));
+    }
+
     private void RegisterViewProfileConfigurations(Type viewType)
     {
         var configurationInterface = typeof(IViewProfileConfiguration<>).MakeGenericType(viewType);
         var configurationTypes = viewType.Assembly.GetTypes()
             .Where(t => t is { IsAbstract: false, ContainsGenericParameters: false } &&
                         configurationInterface.IsAssignableFrom(t))
+            .OrderBy(t => t.FullName, StringComparer.Ordinal)
             .ToArray();
+
+        if (configurationTypes.Length == 0) {
+            ViewsMissingProfileConfigurations.Add(viewType);
+            return;
+        }
 
         foreach (var configurationType in configurationTypes) {
             if (_services.All(d => d.ServiceType != configurationInterface ||

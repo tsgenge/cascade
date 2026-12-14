@@ -187,7 +187,7 @@ cascade.WithReadModel(read => read
         .AddView<OrderView, ViewsContainer>()))
 ```
 
-Registers read model projections. `UsingProjection` requires a notification service to have been registered in `WithInfrastructure()` (e.g. via `UseSignalR`). Adding a view also discovers concrete `ViewProfileConfiguration<TView>` implementations in the view's assembly and registers them for projection mapping.
+Registers read model projections. `UsingProjection` requires a notification service to have been registered in `WithInfrastructure()` (e.g. via `UseSignalR`). Every added view must have at least one concrete `ViewProfileConfiguration<TView>` implementation in the view's own assembly. Composition discovers and registers those configurations for projection mapping; if any added view is missing one, bootstrapping throws one collated exception listing every missing view.
 
 | Method | Description |
 |---|---|
@@ -1293,7 +1293,7 @@ Examples:
 
 ### Step 2 — Create the Configuration
 
-Inherit `ViewProfileConfiguration<TView>` and override `Configure`. This is the only method package users implement — the framework calls `Build` internally:
+Inherit `ViewProfileConfiguration<TView>` and override `Configure`. This is the only method package users implement — the framework calls `Build` internally. The configuration must be defined in the same assembly as the view. Every view added through `UsingProjection` requires at least one concrete configuration; composition fails fast during bootstrapping with a collated exception if any are missing:
 
 ```csharp
 using CascadeEsdm.ReadModel.Projecting.Configuration;

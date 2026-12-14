@@ -4,6 +4,8 @@ using CascadeEsdm.ReadModel.Projecting;
 using CascadeEsdm.ReadModel.Projecting.Configuration;
 using CascadeEsdm.ReadModel.Projecting.Decorators;
 using CascadeEsdm.ReadModel.Tests.UnitTests.Projecting;
+using CascadeEsdm.ReadModel.UnitTests.UnitTests.Projecting;
+using CascadeEsdm.ReadModel.Views;
 using CascadeEsdm.SharedKernel.Infrastructure.Concurrency;
 using CascadeEsdm.SharedKernel.Infrastructure.Storage;
 using FluentAssertions;
@@ -11,6 +13,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
+using System.Reflection;
+using System.Reflection.Emit;
 
 namespace CascadeEsdm.ReadModel.Tests.UnitTests.Composition;
 
@@ -111,6 +115,65 @@ public class ProjectionBuilderTests
     }
 
     [Fact]
+    public void UsingProjection_WhenViewMissingConfiguration_ThrowsBootstrappingException()
+    {
+        var services = CreateCompositionServices();
+
+        var act = () => Compose(services, projection => projection
+            .AddView(typeof(UnconfiguredViewOne), typeof(TestContainerDefinition)));
+
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("*must have at least one concrete ViewProfileConfiguration*same assembly*")
+            .WithMessage($"*{typeof(UnconfiguredViewOne).FullName}*");
+    }
+
+    [Fact]
+    public void UsingProjection_WhenConfigurationIsOutsideViewAssembly_ThrowsBootstrappingException()
+    {
+        var services = CreateCompositionServices();
+        var externalConfigurationType = CreateExternalConfigurationType();
+
+        typeof(ViewProfileConfiguration<UnconfiguredViewOne>).IsAssignableFrom(externalConfigurationType)
+            .Should().BeTrue();
+        (externalConfigurationType.Assembly != typeof(UnconfiguredViewOne).Assembly).Should().BeTrue();
+
+        var act = () => Compose(services, projection => projection
+            .AddView(typeof(UnconfiguredViewOne), typeof(TestContainerDefinition)));
+
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("*same assembly*")
+            .WithMessage($"*{typeof(UnconfiguredViewOne).FullName}*");
+    }
+
+    [Fact]
+    public void UsingProjection_WhenMultipleViewsMissingConfiguration_ThrowsCollatedBootstrappingException()
+    {
+        var services = CreateCompositionServices();
+
+        var act = () => Compose(services, projection => projection
+            .AddView(typeof(UnconfiguredViewOne), typeof(TestContainerDefinition))
+            .AddView<ProjectionViewA, TestContainerDefinition>()
+            .AddView(typeof(UnconfiguredViewTwo), typeof(TestContainerDefinition)));
+
+        var assertion = act.Should().Throw<InvalidOperationException>()
+            .WithMessage("*Missing configuration for:*");
+        assertion.Which.Message.Should().Contain($"- {typeof(UnconfiguredViewOne).FullName}");
+        assertion.Which.Message.Should().Contain($"- {typeof(UnconfiguredViewTwo).FullName}");
+        assertion.Which.Message.Should().NotContain($"- {typeof(ProjectionViewA).FullName}");
+    }
+
+    [Fact]
+    public void UsingProjection_WhenViewsAddedFromAssembly_AllDiscoveredViewsHaveConfigurations()
+    {
+        var services = CreateCompositionServices();
+
+        var act = () => Compose(services, projection => projection
+            .AddViewsFromAssembly<ProjectionViewA>(_ => typeof(TestContainerDefinition)));
+
+        act.Should().NotThrow();
+    }
+
+    [Fact]
     public void UsingProjection_WhenComposed_CanResolveDecoratedClosedProjectorPipeline()
     {
         var services = CreateCompositionServices();
@@ -148,13 +211,40 @@ public class ProjectionBuilderTests
             descriptor.ServiceType == typeof(IViewProjector<>));
     }
 
+    private static Type CreateExternalConfigurationType()
+    {
+        var assemblyBuilder = AssemblyBuilder.DefineDynamicAssembly(
+            new AssemblyName("ProjectionBuilderExternalConfiguration"),
+            AssemblyBuilderAccess.Run);
+        var moduleBuilder = assemblyBuilder.DefineDynamicModule("ProjectionBuilderExternalConfiguration");
+        var parentType = typeof(ViewProfileConfiguration<UnconfiguredViewOne>);
+        var typeBuilder = moduleBuilder.DefineType(
+            "ExternalUnconfiguredViewOneConfiguration",
+            TypeAttributes.Public,
+            parentType);
+        var configureMethod = parentType.GetMethod("Configure", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var methodBuilder = typeBuilder.DefineMethod(
+            configureMethod.Name,
+            MethodAttributes.Family | MethodAttributes.Virtual | MethodAttributes.HideBySig,
+            configureMethod.ReturnType,
+            configureMethod.GetParameters().Select(parameter => parameter.ParameterType).ToArray());
+        methodBuilder.GetILGenerator().Emit(OpCodes.Ret);
+        typeBuilder.DefineMethodOverride(methodBuilder, configureMethod);
+        return typeBuilder.CreateType()!;
+    }
+
     private static void Compose(IServiceCollection services)
+    {
+        Compose(services, projection => projection
+            .AddView<ProjectionViewA, TestContainerDefinition>());
+    }
+
+    private static void Compose(IServiceCollection services, Action<ProjectionBuilder> configureProjection)
     {
         services.AddCascadeEsdm(cascade => cascade
             .WithInfrastructure(_ => { })
             .WithReadModel(read => read
-                .UsingProjection(projection => projection
-                    .AddView<ProjectionViewA, TestContainerDefinition>())));
+                .UsingProjection(configureProjection)));
     }
 
     private static ServiceCollection CreateCompositionServices(bool registerNotificationService = true)
@@ -177,6 +267,23 @@ public class ProjectionBuilderTests
         public string Name => "test-container";
         public int TimeToLive => -1;
     }
+
+    public abstract class UnconfiguredViewBase : IView
+    {
+        public abstract Guid Id { get; set; }
+        public abstract Guid? ParentId { get; set; }
+        public abstract DateTimeOffset Created { get; set; }
+        public abstract DateTimeOffset Modified { get; set; }
+        public abstract IList<string> ClientPermissions { get; set; }
+    }
+
+    public abstract class UnconfiguredViewOne : UnconfiguredViewBase
+    {
+    }
+
+    public abstract class UnconfiguredViewTwo : UnconfiguredViewBase
+    {
+    }
 }
 
 internal class ProjectionViewAConfiguration : ViewProfileConfiguration<ProjectionViewA>
@@ -188,5 +295,41 @@ internal class ProjectionViewAConfiguration : ViewProfileConfiguration<Projectio
         config.For<ProjectionTestEvent>()
             .UsingRowLocator((e, o) => new(nameof(ProjectionViewA.Id), e.Id))
             .AddsNewRow((e, o) => e.Id);
+    }
+}
+
+internal class ProjectionViewBConfiguration : ViewProfileConfiguration<ProjectionViewB>
+{
+    protected override void Configure(ViewEventBuilder<ProjectionViewB> builder)
+    {
+        var config = builder.UsesStaticPartitionKey();
+
+        config.For<ProjectionTestEvent>()
+            .UsingRowLocator((e, o) => new(nameof(ProjectionViewB.Id), e.Id))
+            .AddsNewRow((e, o) => e.Id);
+    }
+}
+
+internal class TestViewConfiguration : ViewProfileConfiguration<TestView>
+{
+    protected override void Configure(ViewEventBuilder<TestView> builder)
+    {
+        var config = builder.UsesStaticPartitionKey();
+
+        config.For<TestEvent>()
+            .UsingRowLocator((e, o) => new(nameof(TestView.Id), o?.Subject.Id ?? Guid.Empty))
+            .AddsNewRow((e, o) => o?.Subject.Id ?? Guid.Empty);
+    }
+}
+
+internal class AuthoredTestViewConfiguration : ViewProfileConfiguration<AuthoredTestView>
+{
+    protected override void Configure(ViewEventBuilder<AuthoredTestView> builder)
+    {
+        var config = builder.UsesStaticPartitionKey();
+
+        config.For<TestEvent>()
+            .UsingRowLocator((e, o) => new(nameof(AuthoredTestView.Id), o?.Subject.Id ?? Guid.Empty))
+            .AddsNewRow((e, o) => o?.Subject.Id ?? Guid.Empty);
     }
 }
