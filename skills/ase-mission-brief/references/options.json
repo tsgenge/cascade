@@ -1,6 +1,6 @@
 {
-  "commitAfterAseAction": null,
-  "mentorshipPackPath": null,
-  "workflowRunbookPath": null,
-  "missionsPath": null
+  "commitAfterAseAction": true,
+  "mentorshipPackPath": "docs/constitution",
+  "workflowRunbookPath": "docs/runbooks",
+  "missionsPath": "ase/missions"
 }

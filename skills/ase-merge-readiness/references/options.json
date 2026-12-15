@@ -1,6 +1,6 @@
 {
-  "commitAfterAseAction": null,
-  "createPrAtMergeReadiness": null,
-  "mergePrOnAccept": null,
-  "missionsPath": null
+  "commitAfterAseAction": true,
+  "createPrAtMergeReadiness": true,
+  "mergePrOnAccept": true,
+  "missionsPath": "ase/missions"
 }

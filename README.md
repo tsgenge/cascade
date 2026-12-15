@@ -36,7 +36,7 @@ Cascade removes those decisions. Engineers implement commands, emit events, add 
 | `CascadeEsdm.WriteModel.Abstractions` | Write-side interfaces — `ICommandExecutor`, `IEventApplier`, command handling contracts |
 | `CascadeEsdm.WriteModel` | Command dispatch, aggregate hydration, event stream writing, concurrency, MSBuild integration |
 | `CascadeEsdm.ReadModel.Abstractions` | Read-side interfaces for projections and queries - `IViewProjector`, `IView` |
-| `CascadeEsdm.ReadModel` | Read model implementations |
+| `CascadeEsdm.ReadModel` | Read model implementations, including the projection listener |
 
 ### Infrastructure packages
 
@@ -46,7 +46,7 @@ Cascade removes those decisions. Engineers implement commands, emit events, add 
 | `CascadeEsdm.DistributedLocks` | Azure Storage distributed lock provider for aggregate-level concurrency |
 | `CascadeEsdm.Logging.OpenTelemetry` | OpenTelemetry-based structured logging and Application Insights integration |
 | `CascadeEsdm.SignalR` | Azure SignalR real-time view change notifications |
-| `CascadeEsdm.Messaging.AzureServiceBus` | Azure Service Bus message receiver for the policy listener |
+| `CascadeEsdm.Messaging.AzureServiceBus` | Azure Service Bus message receivers and receiver factory for policy and projection listeners |
 
 ### Tools
 
@@ -117,6 +117,7 @@ Packages are available on [NuGet](https://www.nuget.org/packages?q=cascadeesdm).
 - [docs/Policies.md](docs/Policies.md) — reactive policies triggered by domain events
 - [docs/PolicyListener.md](docs/PolicyListener.md) — bridging a message bus to the policy dispatcher
 - [docs/EventStreamPublisher.md](docs/EventStreamPublisher.md) — publishing the event stream to a message bus topic
+- [docs/ProjectionListener.md](docs/ProjectionListener.md) — projecting a published event topic into read-model views
 - [docs/CompositionUsage.md](docs/CompositionUsage.md) — composition and registration patterns
 - [docs/EventExtractor.md](docs/EventExtractor.md) — the event extractor in detail
 - [docs/Exceptions.md](docs/Exceptions.md) — exception handling conventions

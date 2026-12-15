@@ -28,7 +28,7 @@ services.AddCascadeEsdm(cascade => cascade
         .UsingPolicies(policies => policies
             .AddPolicy<SendWelcomeEmailPolicy>()))
     .WithReadModel(read => read
-        .WithViews(views => views
+        .UsingProjection(projection => projection
             .AddView<PersonView, ViewsContainer>())));
 ```
 
@@ -216,11 +216,11 @@ See [EventStreamPublisher.md](EventStreamPublisher.md) for full details on the e
 
 ```csharp
 cascade.WithReadModel(read => read
-    .WithViews(views => views
+    .UsingProjection(projection => projection
         .AddView<OrderView, ViewsContainer>()))
 ```
 
-Registers the read model projections. `WithViews` requires a notification service to have been registered in `WithInfrastructure()` (e.g. via `UseSignalR`).
+Registers the read model projections. `UsingProjection` requires a notification service to have been registered in `WithInfrastructure()` (e.g. via `UseSignalR`). Every added view must have at least one concrete `ViewProfileConfiguration<TView>` implementation in the view's own assembly. Composition discovers and registers those configurations for projection mapping; if any added view is missing one, bootstrapping throws one collated exception listing every missing view.
 
 #### Register Views
 
@@ -230,7 +230,7 @@ Registers the read model projections. `WithViews` requires a notification servic
 | `AddViewsFromAssembly<TExampleType>(getContainer)` | Discovers all `IView` implementations in the assembly and resolves each container via the provided delegate; throws if any view has no container resolved |
 
 ```csharp
-read.WithViews(views => views
+read.UsingProjection(projection => projection
     .AddView<OrderView, ViewsContainer>()
     .AddView<OrderSummaryView, ViewsContainer>())
 ```
@@ -238,10 +238,33 @@ read.WithViews(views => views
 Or using assembly scanning:
 
 ```csharp
-read.WithViews(views => views
+read.UsingProjection(projection => projection
     .AddViewsFromAssembly<OrderView>(viewType =>
         typeof(ViewsContainer)))
 ```
+
+#### Register Projection Listener
+
+To project messages published by the event stream publisher into read-model views, register an Azure Service Bus receiver factory in infrastructure and call `AddProjectionListener` after registering the views or custom `IViewProjector<TView>` services:
+
+```csharp
+services.AddCascadeEsdm(cascade => cascade
+    .WithInfrastructure(infra => infra
+        .UsingSignalRNotifications(signalR => signalR
+            .WithConnectionString(signalRConnection)
+            .WithHubName("views"))
+        .UsingAzureServiceBusReceiverFactory(asb => asb
+            .WithConnectionString(serviceBusConnection)
+            .WithSessions()))
+    .WithReadModel(read => read
+        .UsingProjection(projection => projection
+            .AddView<OrderView, ViewsContainer>())
+        .AddProjectionListener(listener => listener
+            .WithTopic("domain-events")
+            .AddView<OrderView>())))
+```
+
+Every `AddView<TView>()` inside the projection listener creates one receiver on the same topic, using the view type name as its subscription unless a subscription name is supplied. Only one projection listener can be registered per endpoint. See [ProjectionListener.md](ProjectionListener.md) for validation, settlement semantics, sessions, and custom transports.
 
 ## Container Definition Example
 
@@ -337,6 +360,7 @@ ServiceCollectionExtensions.AddCascadeEsdm()
         └── InfrastructureBuilder (validates required components)
               ├── UsingAzureServiceBusReceiver() → ServiceBusReceiverBuilder
               ├── UsingAzureServiceBusReceiver(name) → ServiceBusReceiverBuilder (named)
+              ├── UsingAzureServiceBusReceiverFactory() → ServiceBusReceiverFactoryBuilder
               ├── ModelBuilder.WithWriteModel()
               │     └── WriteModelBuilder
               │           ├── UsingExecutors() → CommandExecutorBuilder
@@ -347,9 +371,11 @@ ServiceCollectionExtensions.AddCascadeEsdm()
               │           └── AddEventStreamPublisher() → EventStreamPublisherBuilder
               └── ModelBuilder.WithReadModel()
                     └── ReadModelBuilder
-                          └── WithViews() → ViewBuilder
-                                ├── AddView<TView, TContainer>()
-                                └── AddViewsFromAssembly<TExampleType>(getContainer)
+                          ├── UsingProjection() → ProjectionBuilder
+                          │     ├── AddView<TView, TContainer>()
+                          │     └── AddViewsFromAssembly<TExampleType>(getContainer)
+                          └── AddProjectionListener() → ProjectionListenerBuilder
+                                └── AddView<TView>(subscription?)
 ```
 
 ## Benefits
