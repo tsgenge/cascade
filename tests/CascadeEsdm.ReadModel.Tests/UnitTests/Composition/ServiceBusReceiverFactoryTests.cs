@@ -73,6 +73,20 @@ public class ServiceBusReceiverFactoryTests
     }
 
     [Fact]
+    public void CreateReceiver_WhenSessionsDisabledAndMaxAutoLockRenewalDurationOmitted_UsesDefault()
+    {
+        var factory = new AzureServiceBusReceiverFactory(new ServiceBusClient(ConnectionString), false, null, null);
+
+        var receiver = factory.CreateReceiver("topic", "subscription");
+
+        var processor = typeof(AzureServiceBusReceiver)
+            .GetField("_processor", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(receiver)
+            .Should().BeOfType<ServiceBusProcessor>().Subject;
+        processor.MaxAutoLockRenewalDuration.Should().Be(TimeSpan.FromMinutes(5));
+    }
+
+    [Fact]
     public void CreateReceiver_WhenSessionsEnabled_PassesMaxAutoLockRenewalDurationToProcessor()
     {
         var maxAutoLockRenewalDuration = TimeSpan.FromMinutes(7);
@@ -167,6 +181,34 @@ public class ServiceBusReceiverFactoryTests
                 .WithMaxAutoLockRenewalDuration(TimeSpan.FromMinutes(2)))));
 
         services.Should().Contain(s => s.ServiceType == typeof(IMessageReceiverFactory));
+    }
+
+    [Fact]
+    public async Task UsingAzureServiceBusReceiverFactory_WhenResolved_CreatesMessageReceiverFactory()
+    {
+        var services = new ServiceCollection();
+        services.AddCascadeEsdm(cascade => cascade
+            .WithInfrastructure(infra => infra.UsingAzureServiceBusReceiverFactory(factory => factory
+                .WithConnectionString(ConnectionString))));
+        await using var provider = services.BuildServiceProvider();
+
+        var factory = provider.GetRequiredService<IMessageReceiverFactory>();
+
+        factory.Should().BeOfType<AzureServiceBusReceiverFactory>();
+    }
+
+    [Fact]
+    public async Task UsingAzureServiceBusReceiverFactory_WhenNamedAndResolved_CreatesKeyedMessageReceiverFactory()
+    {
+        var services = new ServiceCollection();
+        services.AddCascadeEsdm(cascade => cascade
+            .WithInfrastructure(infra => infra.UsingAzureServiceBusReceiverFactory("projection", factory => factory
+                .WithConnectionString(ConnectionString))));
+        await using var provider = services.BuildServiceProvider();
+
+        var factory = provider.GetRequiredKeyedService<IMessageReceiverFactory>("projection");
+
+        factory.Should().BeOfType<AzureServiceBusReceiverFactory>();
     }
 
     [Fact]
