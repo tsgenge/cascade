@@ -264,7 +264,7 @@ services.AddCascadeEsdm(cascade => cascade
             .AddView<OrderView>())))
 ```
 
-Every `AddView<TView>()` inside the projection listener creates one receiver on the same topic, using the view type name as its subscription unless a subscription name is supplied. Only one projection listener can be registered per endpoint. See [ProjectionListener.md](ProjectionListener.md) for validation, settlement semantics, sessions, and custom transports.
+Every `AddView<TView>()` inside the projection listener creates one receiver on the same topic, using the view type name as its subscription unless a subscription name is supplied. Only one projection listener can be registered per endpoint. The listener uses the unkeyed receiver factory by default; use `UsingAzureServiceBusReceiverFactory(name, ...)` with `AddProjectionListener(name, ...)` when the projection connection or namespace must be selected from multiple keyed factories. See [ProjectionListener.md](ProjectionListener.md) for validation, settlement semantics, sessions, and custom transports.
 
 ## Container Definition Example
 
@@ -361,6 +361,7 @@ ServiceCollectionExtensions.AddCascadeEsdm()
               ├── UsingAzureServiceBusReceiver() → ServiceBusReceiverBuilder
               ├── UsingAzureServiceBusReceiver(name) → ServiceBusReceiverBuilder (named)
               ├── UsingAzureServiceBusReceiverFactory() → ServiceBusReceiverFactoryBuilder
+              ├── UsingAzureServiceBusReceiverFactory(name) → ServiceBusReceiverFactoryBuilder (named)
               ├── ModelBuilder.WithWriteModel()
               │     └── WriteModelBuilder
               │           ├── UsingExecutors() → CommandExecutorBuilder
@@ -374,8 +375,9 @@ ServiceCollectionExtensions.AddCascadeEsdm()
                           ├── UsingProjection() → ProjectionBuilder
                           │     ├── AddView<TView, TContainer>()
                           │     └── AddViewsFromAssembly<TExampleType>(getContainer)
-                          └── AddProjectionListener() → ProjectionListenerBuilder
-                                └── AddView<TView>(subscription?)
+                          ├── AddProjectionListener() → ProjectionListenerBuilder
+                          ├── AddProjectionListener(name) → ProjectionListenerBuilder (named receiver factory)
+                          │     └── AddView<TView>(subscription?)
 ```
 
 ## Benefits

@@ -100,6 +100,60 @@ public class ProjectionListenerBuilderTests
     }
 
     [Fact]
+    public void Build_WhenNamedReceiverFactoryMissing_ThrowsInvalidOperationException()
+    {
+        var services = new ServiceCollection();
+        services.AddSingleton(Substitute.For<IViewProjector<ProjectionViewA>>());
+        var builder = new ProjectionListenerBuilder(services, "projection");
+        builder.WithTopic("events").AddView<ProjectionViewA>();
+
+        var act = () => builder.Build();
+
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("*key 'projection'*UsingAzureServiceBusReceiverFactory*matching name*");
+    }
+
+    [Fact]
+    public void Build_WhenNamedReceiverFactoryRegistered_ResolvesKeyedFactory()
+    {
+        var services = new ServiceCollection();
+        var receiverFactory = Substitute.For<IMessageReceiverFactory>();
+        receiverFactory.CreateReceiver(Arg.Any<string>(), Arg.Any<string>())
+            .Returns(_ => Substitute.For<IMessageReceiver>());
+        services.AddKeyedSingleton<IMessageReceiverFactory>("projection", receiverFactory);
+        services.AddSingleton(Substitute.For<IViewProjector<ProjectionViewA>>());
+        var builder = new ProjectionListenerBuilder(services, "projection");
+        builder.WithTopic("events").AddView<ProjectionViewA>().Build();
+        using var provider = services.BuildServiceProvider();
+
+        var hostedService = provider.GetServices<IHostedService>().Should().ContainSingle().Subject;
+
+        hostedService.Should().NotBeNull();
+        receiverFactory.Received(1).CreateReceiver("events", nameof(ProjectionViewA));
+    }
+
+    [Fact]
+    public void AddProjectionListener_WhenNamed_UsesMatchingKeyedReceiverFactory()
+    {
+        var services = new ServiceCollection();
+        var receiverFactory = Substitute.For<IMessageReceiverFactory>();
+        receiverFactory.CreateReceiver(Arg.Any<string>(), Arg.Any<string>())
+            .Returns(_ => Substitute.For<IMessageReceiver>());
+        services.AddKeyedSingleton<IMessageReceiverFactory>("projection", receiverFactory);
+        services.AddSingleton(Substitute.For<IViewProjector<ProjectionViewA>>());
+        var readModelBuilder = CreateReadModelBuilder(services);
+
+        var result = readModelBuilder.AddProjectionListener("projection", listener => listener
+            .WithTopic("events")
+            .AddView<ProjectionViewA>());
+        using var provider = services.BuildServiceProvider();
+        provider.GetServices<IHostedService>().Should().ContainSingle();
+
+        result.Should().BeSameAs(readModelBuilder);
+        receiverFactory.Received(1).CreateReceiver("events", nameof(ProjectionViewA));
+    }
+
+    [Fact]
     public void Build_WhenProjectorMissing_ThrowsInvalidOperationException()
     {
         var services = new ServiceCollection();

@@ -2,6 +2,7 @@ using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.SharedKernel.Infrastructure.Messaging;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using System.Runtime.ExceptionServices;
 using System.Text.Json;
 
 namespace CascadeEsdm.ReadModel.Projecting;
@@ -38,18 +39,48 @@ internal sealed class ProjectionListener : IHostedService
                 started.Add(endpoint);
             }
         }
-        catch {
-            foreach (var endpoint in started.AsEnumerable().Reverse()) {
-                await endpoint.Receiver.StopAsync(CancellationToken.None);
-            }
+        catch (Exception startException) {
+            var stopFailure = await StopEndpointsAsync(started.AsEnumerable().Reverse(), CancellationToken.None);
+            if (stopFailure == null)
+                ExceptionDispatchInfo.Capture(startException).Throw();
 
-            throw;
+            throw new AggregateException(
+                "A projection receiver failed to start and one or more started receivers could not be stopped cleanly.",
+                startException, stopFailure);
         }
     }
 
     public async Task StopAsync(CancellationToken cancellationToken)
     {
-        await Task.WhenAll(_endpoints.Select(endpoint => endpoint.Receiver.StopAsync(cancellationToken)));
+        var stopFailure = await StopEndpointsAsync(_endpoints, cancellationToken);
+        if (stopFailure != null)
+            ExceptionDispatchInfo.Capture(stopFailure).Throw();
+    }
+
+    private static async Task<Exception?> StopEndpointsAsync(IEnumerable<ProjectionListenerEndpoint> endpoints,
+        CancellationToken cancellationToken)
+    {
+        var stopTasks = endpoints.Select(endpoint => StopOneAsync(endpoint, cancellationToken)).ToArray();
+        var failures = (await Task.WhenAll(stopTasks)).OfType<Exception>().ToArray();
+
+        return failures.Length switch
+        {
+            0 => null,
+            1 => failures[0],
+            _ => new AggregateException("One or more projection receivers failed to stop.", failures)
+        };
+
+        static async Task<Exception?> StopOneAsync(ProjectionListenerEndpoint endpoint,
+            CancellationToken stoppingToken)
+        {
+            try {
+                await endpoint.Receiver.StopAsync(stoppingToken);
+                return null;
+            }
+            catch (Exception ex) {
+                return ex;
+            }
+        }
     }
 
     private async Task HandleMessageAsync(ProjectionListenerEndpoint endpoint, Message message,

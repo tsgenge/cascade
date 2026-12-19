@@ -3,6 +3,7 @@ using CascadeEsdm.Messaging.AzureServiceBus;
 using CascadeEsdm.SharedKernel.Infrastructure.Messaging;
 using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
+using System.Reflection;
 
 namespace CascadeEsdm.ReadModel.Tests.UnitTests.Composition;
 
@@ -53,6 +54,38 @@ public class ServiceBusReceiverFactoryTests
         var receiver = factory.CreateReceiver("topic", "subscription");
 
         receiver.Should().BeOfType<AzureServiceBusReceiver>();
+    }
+
+    [Fact]
+    public void CreateReceiver_WhenSessionsDisabled_PassesMaxAutoLockRenewalDurationToProcessor()
+    {
+        var maxAutoLockRenewalDuration = TimeSpan.FromMinutes(7);
+        var factory = new AzureServiceBusReceiverFactory(new ServiceBusClient(ConnectionString), false, null,
+            maxAutoLockRenewalDuration);
+
+        var receiver = factory.CreateReceiver("topic", "subscription");
+
+        var processor = typeof(AzureServiceBusReceiver)
+            .GetField("_processor", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(receiver)
+            .Should().BeOfType<ServiceBusProcessor>().Subject;
+        processor.MaxAutoLockRenewalDuration.Should().Be(maxAutoLockRenewalDuration);
+    }
+
+    [Fact]
+    public void CreateReceiver_WhenSessionsEnabled_PassesMaxAutoLockRenewalDurationToProcessor()
+    {
+        var maxAutoLockRenewalDuration = TimeSpan.FromMinutes(7);
+        var factory = new AzureServiceBusReceiverFactory(new ServiceBusClient(ConnectionString), true, null,
+            maxAutoLockRenewalDuration);
+
+        var receiver = factory.CreateReceiver("topic", "subscription");
+
+        var processor = typeof(AzureServiceBusSessionReceiver)
+            .GetField("_sessionProcessor", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .GetValue(receiver)
+            .Should().BeOfType<ServiceBusSessionProcessor>().Subject;
+        processor.MaxAutoLockRenewalDuration.Should().Be(maxAutoLockRenewalDuration);
     }
 
     [Fact]
@@ -134,6 +167,37 @@ public class ServiceBusReceiverFactoryTests
                 .WithMaxAutoLockRenewalDuration(TimeSpan.FromMinutes(2)))));
 
         services.Should().Contain(s => s.ServiceType == typeof(IMessageReceiverFactory));
+    }
+
+    [Fact]
+    public void UsingAzureServiceBusReceiverFactory_WhenNamed_RegistersKeyedMessageReceiverFactory()
+    {
+        var services = new ServiceCollection();
+
+        services.AddCascadeEsdm(cascade => cascade
+            .WithInfrastructure(infra => infra.UsingAzureServiceBusReceiverFactory("projection", factory => factory
+                .WithConnectionString(ConnectionString))));
+
+        services.Should().Contain(s => s.ServiceType == typeof(IMessageReceiverFactory) &&
+                                      s.IsKeyedService && Equals(s.ServiceKey, "projection"));
+        services.Should().NotContain(s => s.ServiceType == typeof(IMessageReceiverFactory) && !s.IsKeyedService);
+    }
+
+    [Fact]
+    public void UsingAzureServiceBusReceiverFactory_WhenMultipleNamesUsed_RegistersEachKeyedFactory()
+    {
+        var services = new ServiceCollection();
+
+        services.AddCascadeEsdm(cascade => cascade
+            .WithInfrastructure(infra => infra
+                .UsingAzureServiceBusReceiverFactory("first", factory => factory
+                    .WithConnectionString(ConnectionString))
+                .UsingAzureServiceBusReceiverFactory("second", factory => factory
+                    .WithConnectionString(ConnectionString))));
+
+        services.Count(s => s.ServiceType == typeof(IMessageReceiverFactory) && s.IsKeyedService).Should().Be(2);
+        services.Should().Contain(s => Equals(s.ServiceKey, "first"));
+        services.Should().Contain(s => Equals(s.ServiceKey, "second"));
     }
 
     [Fact]

@@ -47,6 +47,20 @@ services.AddCascadeEsdm(cascade => cascade
 
 `WithTopic` should name the same topic passed to `AddEventStreamPublisher`.
 
+The default factory registration is unkeyed. When an endpoint uses multiple Service Bus namespaces or connections, register the projection factory with a name and pass the matching name to the listener:
+
+```csharp
+services.AddCascadeEsdm(cascade => cascade
+    .WithInfrastructure(infra => infra
+        .UsingAzureServiceBusReceiverFactory("projection", asb => asb
+            .WithConnectionString(projectionServiceBusConnection)
+            .WithSessions()))
+    .WithReadModel(read => read
+        .AddProjectionListener("projection", listener => listener
+            .WithTopic("domain-events")
+            .AddView<OrderView>())));
+```
+
 ### Sessions
 
 The event stream publisher uses `envelope.Subject.Value` as the message session id by default. If the subscriptions require sessions, configure the receiver factory with `WithSessions()`:
@@ -79,6 +93,7 @@ read.AddProjectionListener(listener => listener
 - Reusing a subscription name throws an `InvalidOperationException`.
 - At least one view and one topic are required.
 - `AddProjectionListener` can only be called once for an endpoint; a second call throws an `InvalidOperationException`.
+- `AddProjectionListener` uses the unkeyed `IMessageReceiverFactory` by default; `AddProjectionListener(name, ...)` uses the keyed factory registered with `UsingAzureServiceBusReceiverFactory(name, ...)` or an equivalent custom transport registration.
 
 The Azure Service Bus topic must already contain subscriptions matching the configured names. The listener does not create broker entities.
 
@@ -124,4 +139,4 @@ public interface IMessageReceiverFactory
 }
 ```
 
-The factory must create an independent receiver for every topic/subscription pair requested by the listener. Register the implementation before calling `AddProjectionListener`.
+The factory must create an independent receiver for every topic/subscription pair requested by the listener. Register the implementation before calling `AddProjectionListener`; use a keyed registration when the listener is configured with a matching name.

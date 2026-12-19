@@ -11,13 +11,15 @@ namespace CascadeEsdm.ReadModel.Composition;
 public class ProjectionListenerBuilder
 {
     private readonly IServiceCollection _services;
+    private readonly string? _name;
     private readonly List<ProjectionListenerViewRegistration> _views = [];
     private JsonSerializerOptions? _serializerOptions;
     private string? _topic;
 
-    internal ProjectionListenerBuilder(IServiceCollection services)
+    internal ProjectionListenerBuilder(IServiceCollection services, string? name = null)
     {
         _services = services ?? throw new ArgumentNullException(nameof(services));
+        _name = name;
     }
 
     public ProjectionListenerBuilder WithTopic(string topic)
@@ -69,12 +71,16 @@ public class ProjectionListenerBuilder
         if (_views.Count == 0)
             throw new InvalidOperationException("At least one view is required. Call AddView<TView>().");
 
-        var factoryRegistered = _services.Any(s =>
-            s.ServiceType == typeof(IMessageReceiverFactory) && !s.IsKeyedService);
+        var factoryRegistered = _name == null
+            ? _services.Any(s => s.ServiceType == typeof(IMessageReceiverFactory) && !s.IsKeyedService)
+            : _services.Any(s =>
+                s.ServiceType == typeof(IMessageReceiverFactory) && s.IsKeyedService && Equals(s.ServiceKey, _name));
 
         if (!factoryRegistered)
             throw new InvalidOperationException(
-                "IMessageReceiverFactory is not registered. Call UsingAzureServiceBusReceiverFactory before AddProjectionListener.");
+                _name == null
+                    ? "IMessageReceiverFactory is not registered. Call UsingAzureServiceBusReceiverFactory before AddProjectionListener."
+                    : $"No IMessageReceiverFactory registered with key '{_name}'. Call UsingAzureServiceBusReceiverFactory with the matching name.");
 
         foreach (var view in _views) {
             var projectorType = typeof(IViewProjector<>).MakeGenericType(view.ViewType);
@@ -93,7 +99,9 @@ public class ProjectionListenerBuilder
         _services.AddSingleton<ProjectionListenerMarker>();
         _services.AddTransient<IHostedService>(sp =>
         {
-            var receiverFactory = sp.GetRequiredService<IMessageReceiverFactory>();
+            var receiverFactory = _name == null
+                ? sp.GetRequiredService<IMessageReceiverFactory>()
+                : sp.GetRequiredKeyedService<IMessageReceiverFactory>(_name);
             var endpoints = registrations
                 .Select(registration => registration.CreateEndpoint(
                     receiverFactory.CreateReceiver(topic, registration.Subscription)))

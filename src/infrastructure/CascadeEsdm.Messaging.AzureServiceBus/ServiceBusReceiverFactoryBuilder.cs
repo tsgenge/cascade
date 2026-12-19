@@ -8,14 +8,16 @@ namespace CascadeEsdm.Messaging.AzureServiceBus;
 public class ServiceBusReceiverFactoryBuilder
 {
     private readonly InfrastructureBuilder _infraBuilder;
+    private readonly string? _name;
     private string? _connectionString;
     private TimeSpan? _maxAutoLockRenewalDuration;
     private bool _requiresSessions;
     private TimeSpan? _sessionIdleTimeout;
 
-    internal ServiceBusReceiverFactoryBuilder(InfrastructureBuilder infraBuilder)
+    internal ServiceBusReceiverFactoryBuilder(InfrastructureBuilder infraBuilder, string? name = null)
     {
         _infraBuilder = infraBuilder ?? throw new ArgumentNullException(nameof(infraBuilder));
+        _name = name;
     }
 
     public ServiceBusReceiverFactoryBuilder WithConnectionString(string connectionString)
@@ -47,8 +49,17 @@ public class ServiceBusReceiverFactoryBuilder
         if (string.IsNullOrEmpty(_connectionString))
             throw new InvalidOperationException("Connection string is required. Call WithConnectionString.");
 
-        _infraBuilder.Services.AddSingleton<IMessageReceiverFactory>(_ =>
-            new AzureServiceBusReceiverFactory(new ServiceBusClient(_connectionString), _requiresSessions,
-                _sessionIdleTimeout, _maxAutoLockRenewalDuration));
+        if (_name == null) {
+            _infraBuilder.Services.AddSingleton<IMessageReceiverFactory>(_ => CreateFactory());
+        }
+        else {
+            _infraBuilder.Services.AddKeyedSingleton<IMessageReceiverFactory>(_name, (_, _) => CreateFactory());
+        }
+    }
+
+    private AzureServiceBusReceiverFactory CreateFactory()
+    {
+        return new AzureServiceBusReceiverFactory(new ServiceBusClient(_connectionString!), _requiresSessions,
+            _sessionIdleTimeout, _maxAutoLockRenewalDuration);
     }
 }

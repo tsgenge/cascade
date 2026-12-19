@@ -57,6 +57,62 @@ public class ProjectionListenerTests
         await secondReceiver.Received(1).StopAsync(cts.Token);
     }
 
+    [Fact]
+    public async Task StopAsync_WhenStopThrowsSynchronously_StillStopsEveryReceiverAndThrows()
+    {
+        var (listener, firstReceiver, secondReceiver, _, _) = CreateListenerWithTwoEndpoints();
+        var failure = new InvalidOperationException("stop failed");
+        firstReceiver.StopAsync(Arg.Any<CancellationToken>()).Throws(failure);
+
+        var act = () => listener.StopAsync(CancellationToken.None);
+
+        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("stop failed");
+        await firstReceiver.Received(1).StopAsync(CancellationToken.None);
+        await secondReceiver.Received(1).StopAsync(CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task StopAsync_WhenMultipleStopsFail_ThrowsAggregateExceptionAfterStoppingEveryReceiver()
+    {
+        var (listener, firstReceiver, secondReceiver, _, _) = CreateListenerWithTwoEndpoints();
+        var firstFailure = new InvalidOperationException("first stop failed");
+        var secondFailure = new InvalidOperationException("second stop failed");
+        firstReceiver.StopAsync(Arg.Any<CancellationToken>()).Throws(firstFailure);
+        secondReceiver.StopAsync(Arg.Any<CancellationToken>()).Throws(secondFailure);
+
+        var act = () => listener.StopAsync(CancellationToken.None);
+
+        var assertion = await act.Should().ThrowAsync<AggregateException>();
+        assertion.Which.InnerExceptions.Should().BeEquivalentTo([firstFailure, secondFailure]);
+        await firstReceiver.Received(1).StopAsync(CancellationToken.None);
+        await secondReceiver.Received(1).StopAsync(CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task StartAsync_WhenCleanupStopThrows_StillStopsEveryStartedReceiverAndAggregatesFailures()
+    {
+        var firstReceiver = Substitute.For<IMessageReceiver>();
+        var secondReceiver = Substitute.For<IMessageReceiver>();
+        var thirdReceiver = Substitute.For<IMessageReceiver>();
+        var failingReceiver = Substitute.For<IMessageReceiver>();
+        var listener = CreateListenerWithEndpoints(firstReceiver, secondReceiver, thirdReceiver, failingReceiver);
+        var startFailure = new InvalidOperationException("start failed");
+        var stopFailure = new InvalidOperationException("cleanup stop failed");
+        failingReceiver.StartAsync(Arg.Any<Func<Message, CancellationToken, Task>>(), Arg.Any<CancellationToken>())
+            .ThrowsAsync(startFailure);
+        thirdReceiver.StopAsync(Arg.Any<CancellationToken>()).Throws(stopFailure);
+
+        var act = () => listener.StartAsync(CancellationToken.None);
+
+        var assertion = await act.Should().ThrowAsync<AggregateException>()
+            .WithMessage("*failed to start*could not be stopped cleanly*");
+        assertion.Which.InnerExceptions.Should().Contain(startFailure);
+        assertion.Which.InnerExceptions.Should().Contain(stopFailure);
+        await firstReceiver.Received(1).StopAsync(CancellationToken.None);
+        await secondReceiver.Received(1).StopAsync(CancellationToken.None);
+        await thirdReceiver.Received(1).StopAsync(CancellationToken.None);
+    }
+
     [Theory]
     [InlineData(ProjectionOutcome.Success)]
     [InlineData(ProjectionOutcome.Stale)]
@@ -383,6 +439,17 @@ public class ProjectionListenerTests
         var provider = services.BuildServiceProvider();
         var endpoint = new ProjectionListenerEndpoint<ProjectionViewA>(receiver, nameof(ProjectionViewA));
         return new ProjectionListener(provider.GetRequiredService<IServiceScopeFactory>(), [endpoint],
+            _serializerOptions);
+    }
+
+    private ProjectionListener CreateListenerWithEndpoints(params IMessageReceiver[] receivers)
+    {
+        var provider = new ServiceCollection().BuildServiceProvider();
+        var endpoints = receivers
+            .Select((receiver, index) => new TestEndpoint(receiver, $"sub-{index}", typeof(ProjectionViewA)))
+            .Cast<ProjectionListenerEndpoint>()
+            .ToArray();
+        return new ProjectionListener(provider.GetRequiredService<IServiceScopeFactory>(), endpoints,
             _serializerOptions);
     }
 

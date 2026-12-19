@@ -200,6 +200,26 @@ read.UsingProjection(projection => projection
     .AddViewsFromAssembly<OrderView>(viewType => typeof(ViewsContainer)))
 ```
 
+#### Register Projection Listener
+
+Register an Azure Service Bus receiver factory in infrastructure, then add one projection listener after the view projectors are registered. Every listener `AddView<TView>()` creates a receiver on the same topic with a unique per-view subscription:
+
+```csharp
+services.AddCascadeEsdm(cascade => cascade
+    .WithInfrastructure(infra => infra
+        .UsingAzureServiceBusReceiverFactory(asb => asb
+            .WithConnectionString(serviceBusConnection)
+            .WithSessions()))
+    .WithReadModel(read => read
+        .UsingProjection(projection => projection
+            .AddView<OrderView, ViewsContainer>())
+        .AddProjectionListener(listener => listener
+            .WithTopic("domain-events")
+            .AddView<OrderView>())))
+```
+
+Use `UsingAzureServiceBusReceiverFactory(name, ...)` with `AddProjectionListener(name, ...)` when multiple keyed factories are needed to select a Service Bus connection or namespace. Only one projection listener may be registered per endpoint.
+
 ### Validation
 
 The system validates that all required infrastructure components are registered before allowing write model configuration. If any component is missing, an `InvalidOperationException` is thrown with a clear message indicating what's missing:

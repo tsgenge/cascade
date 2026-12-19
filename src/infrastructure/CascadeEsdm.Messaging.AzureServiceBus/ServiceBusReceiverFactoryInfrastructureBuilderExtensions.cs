@@ -10,7 +10,15 @@ public static class ServiceBusReceiverFactoryInfrastructureBuilderExtensions
         this InfrastructureBuilder builder,
         Action<ServiceBusReceiverFactoryBuilder> configure)
     {
-        var receiverFactoryBuilder = new ServiceBusReceiverFactoryBuilder(builder);
+        return builder.UsingAzureServiceBusReceiverFactory(name: null, configure);
+    }
+
+    public static InfrastructureBuilder UsingAzureServiceBusReceiverFactory(
+        this InfrastructureBuilder builder,
+        string? name,
+        Action<ServiceBusReceiverFactoryBuilder> configure)
+    {
+        var receiverFactoryBuilder = new ServiceBusReceiverFactoryBuilder(builder, name);
         configure(receiverFactoryBuilder);
         receiverFactoryBuilder.Build();
 

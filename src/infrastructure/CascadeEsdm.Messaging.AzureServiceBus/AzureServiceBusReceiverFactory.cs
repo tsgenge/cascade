@@ -36,8 +36,11 @@ internal sealed class AzureServiceBusReceiverFactory : IMessageReceiverFactory, 
             return new AzureServiceBusSessionReceiver(_client.CreateSessionProcessor(topic, subscription, sessionOptions));
         }
 
-        return new AzureServiceBusReceiver(_client.CreateProcessor(topic, subscription,
-            new ServiceBusProcessorOptions()));
+        var processorOptions = new ServiceBusProcessorOptions
+        {
+            MaxAutoLockRenewalDuration = _maxAutoLockRenewalDuration ?? TimeSpan.FromMinutes(5)
+        };
+        return new AzureServiceBusReceiver(_client.CreateProcessor(topic, subscription, processorOptions));
     }
 
     public async ValueTask DisposeAsync()
