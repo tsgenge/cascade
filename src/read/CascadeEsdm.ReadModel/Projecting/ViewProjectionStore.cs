@@ -23,7 +23,7 @@ internal interface IViewProjectionStore<TView>
 }
 
 internal class ViewProjectionStore<TView, TContainer> : IViewProjectionStore<TView>
-    where TContainer : IDocumentContainerDefinition
+    where TContainer : IViewContainerDefinition
     where TView : IView
 {
     private readonly IDictionary<Guid, ViewDocument> _cache = new Dictionary<Guid, ViewDocument>();

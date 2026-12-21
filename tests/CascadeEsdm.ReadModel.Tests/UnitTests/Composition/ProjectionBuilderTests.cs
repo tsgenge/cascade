@@ -1,3 +1,4 @@
+using AutoMapper;
 using CascadeEsdm.ReadModel.Composition;
 using CascadeEsdm.ReadModel.Infrastructure;
 using CascadeEsdm.ReadModel.Projecting;
@@ -31,24 +32,28 @@ public class ProjectionBuilderTests
     [Fact]
     public void AddView_WhenFirstViewRegistered_AddsViewAndProjectionStore()
     {
-        var services = new ServiceCollection();
+        var services = CreateBuilderServices();
         var builder = new ProjectionBuilder(services);
 
-        builder.AddView<ProjectionViewA, TestContainerDefinition>();
+        builder.AddView<ProjectionViewA>();
+        builder.ValidateAndRegisterViews();
 
         builder.Views.Should().ContainSingle().Which.Should().Be(typeof(ProjectionViewA));
-        services.Count(descriptor => descriptor.ServiceType == typeof(IViewProjectionStore<ProjectionViewA>))
-            .Should().Be(1);
+        var descriptor = services.Should().ContainSingle(d =>
+                d.ServiceType == typeof(IViewProjectionStore<ProjectionViewA>))
+            .Subject;
+        descriptor.ImplementationType.Should().Be(typeof(ViewProjectionStore<ProjectionViewA, TestContainerDefinition>));
     }
 
     [Fact]
     public void AddView_WhenSameViewRegisteredAgain_DoesNotDuplicateViewOrProjectionStore()
     {
-        var services = new ServiceCollection();
+        var services = CreateBuilderServices();
         var builder = new ProjectionBuilder(services);
 
-        builder.AddView<ProjectionViewA, TestContainerDefinition>();
-        builder.AddView<ProjectionViewA, TestContainerDefinition>();
+        builder.AddView<ProjectionViewA>();
+        builder.AddView<ProjectionViewA>();
+        builder.ValidateAndRegisterViews();
 
         builder.Views.Should().ContainSingle();
         services.Count(descriptor => descriptor.ServiceType == typeof(IViewProjectionStore<ProjectionViewA>))
@@ -58,49 +63,28 @@ public class ProjectionBuilderTests
     [Fact]
     public void AddView_WhenViewTypeDoesNotImplementIView_ThrowsInvalidOperationException()
     {
-        var services = new ServiceCollection();
+        var services = CreateBuilderServices();
         var builder = new ProjectionBuilder(services);
 
-        var act = () => builder.AddView(typeof(string), typeof(TestContainerDefinition));
+        var act = () => builder.AddView(typeof(string));
 
         act.Should().Throw<InvalidOperationException>().WithMessage("*does not implement IView*");
     }
 
     [Fact]
-    public void AddView_WhenContainerTypeDoesNotImplementContainerDefinition_ThrowsInvalidOperationException()
+    public void AddViewsFromAssembly_WhenViewsDiscovered_RegistersContainerlessViews()
     {
-        var services = new ServiceCollection();
+        var viewType = CreateDynamicViewType("AssemblyScanSuccess", configurationCount: 1);
+        var services = CreateBuilderServices();
         var builder = new ProjectionBuilder(services);
 
-        var act = () => builder.AddView(typeof(ProjectionViewA), typeof(string));
+        InvokeAddViewsFromAssembly(builder, viewType);
+        builder.ValidateAndRegisterViews();
 
-        act.Should().Throw<InvalidOperationException>().WithMessage("*does not implement IDocumentContainerDefinition*");
-    }
-
-    [Fact]
-    public void AddViewsFromAssembly_WhenContainerResolved_RegistersDiscoveredViews()
-    {
-        var services = new ServiceCollection();
-        var builder = new ProjectionBuilder(services);
-
-        builder.AddViewsFromAssembly<ProjectionViewA>(_ => typeof(TestContainerDefinition));
-
-        builder.Views.Should().Contain(typeof(ProjectionViewA));
-        builder.Views.Should().Contain(typeof(ProjectionViewB));
-        services.Count(descriptor => descriptor.ServiceType == typeof(IViewProjectionStore<ProjectionViewA>))
-            .Should().Be(1);
-    }
-
-    [Fact]
-    public void AddViewsFromAssembly_WhenContainerMissing_ThrowsInvalidOperationException()
-    {
-        var services = new ServiceCollection();
-        var builder = new ProjectionBuilder(services);
-
-        var act = () => builder.AddViewsFromAssembly<ProjectionViewA>(_ => null);
-
-        act.Should().Throw<InvalidOperationException>()
-            .WithMessage("*Could not determine Document Container Type*");
+        builder.Views.Should().Contain(viewType);
+        services.Should().ContainSingle(d =>
+            d.ServiceType == typeof(IViewProjectionStore<>).MakeGenericType(viewType) &&
+            d.ImplementationType == typeof(ViewProjectionStore<,>).MakeGenericType(viewType, typeof(TestContainerDefinition)));
     }
 
     [Fact]
@@ -115,20 +99,22 @@ public class ProjectionBuilderTests
     }
 
     [Fact]
-    public void UsingProjection_WhenViewMissingConfiguration_ThrowsBootstrappingException()
+    public void UsingProjection_WhenViewMissingConfiguration_ThrowsAggregateBootstrappingException()
     {
         var services = CreateCompositionServices();
 
         var act = () => Compose(services, projection => projection
-            .AddView(typeof(UnconfiguredViewOne), typeof(TestContainerDefinition)));
+            .AddView(typeof(UnconfiguredViewOne)));
 
-        act.Should().Throw<InvalidOperationException>()
-            .WithMessage("*must have at least one concrete ViewProfileConfiguration*same assembly*")
-            .WithMessage($"*{typeof(UnconfiguredViewOne).FullName}*");
+        var assertion = act.Should().Throw<AggregateException>()
+            .WithMessage("*exactly one concrete ViewProfileConfiguration*same assembly*");
+        assertion.Which.InnerExceptions.Should().ContainSingle()
+            .Which.Message.Should().Contain($"View {typeof(UnconfiguredViewOne).FullName}")
+            .And.Contain("none were found");
     }
 
     [Fact]
-    public void UsingProjection_WhenConfigurationIsOutsideViewAssembly_ThrowsBootstrappingException()
+    public void UsingProjection_WhenConfigurationIsOutsideViewAssembly_ThrowsAggregateBootstrappingException()
     {
         var services = CreateCompositionServices();
         var externalConfigurationType = CreateExternalConfigurationType();
@@ -138,39 +124,163 @@ public class ProjectionBuilderTests
         (externalConfigurationType.Assembly != typeof(UnconfiguredViewOne).Assembly).Should().BeTrue();
 
         var act = () => Compose(services, projection => projection
-            .AddView(typeof(UnconfiguredViewOne), typeof(TestContainerDefinition)));
+            .AddView(typeof(UnconfiguredViewOne)));
 
-        act.Should().Throw<InvalidOperationException>()
-            .WithMessage("*same assembly*")
-            .WithMessage($"*{typeof(UnconfiguredViewOne).FullName}*");
+        act.Should().Throw<AggregateException>()
+            .Which.InnerExceptions.Should().ContainSingle()
+            .Which.Message.Should().Contain("same assembly")
+            .And.Contain(typeof(UnconfiguredViewOne).FullName!);
     }
 
     [Fact]
-    public void UsingProjection_WhenMultipleViewsMissingConfiguration_ThrowsCollatedBootstrappingException()
+    public void UsingProjection_WhenMultipleViewsMissingConfiguration_CollatesDeterministically()
     {
         var services = CreateCompositionServices();
 
         var act = () => Compose(services, projection => projection
-            .AddView(typeof(UnconfiguredViewOne), typeof(TestContainerDefinition))
-            .AddView<ProjectionViewA, TestContainerDefinition>()
-            .AddView(typeof(UnconfiguredViewTwo), typeof(TestContainerDefinition)));
+            .AddView(typeof(UnconfiguredViewTwo))
+            .AddView<ProjectionViewA>()
+            .AddView(typeof(UnconfiguredViewOne)));
 
-        var assertion = act.Should().Throw<InvalidOperationException>()
-            .WithMessage("*Missing configuration for:*");
-        assertion.Which.Message.Should().Contain($"- {typeof(UnconfiguredViewOne).FullName}");
-        assertion.Which.Message.Should().Contain($"- {typeof(UnconfiguredViewTwo).FullName}");
-        assertion.Which.Message.Should().NotContain($"- {typeof(ProjectionViewA).FullName}");
+        var assertion = act.Should().Throw<AggregateException>()
+            .WithMessage("*exactly one concrete ViewProfileConfiguration*");
+        var messages = assertion.Which.InnerExceptions.Select(e => e.Message).ToArray();
+        messages.Should().HaveCount(2);
+        messages[0].Should().Contain(typeof(UnconfiguredViewOne).FullName);
+        messages[1].Should().Contain(typeof(UnconfiguredViewTwo).FullName);
+        messages.Should().OnlyContain(m => !m.Contains(typeof(ProjectionViewA).FullName!));
     }
 
     [Fact]
-    public void UsingProjection_WhenViewsAddedFromAssembly_AllDiscoveredViewsHaveConfigurations()
+    public void UsingProjection_WhenViewHasMultipleConfigurations_ReportsDuplicateTypes()
     {
+        var viewType = CreateDynamicViewType("DuplicateConfigurationView", configurationCount: 2);
+        var services = CreateCompositionServices();
+
+        var act = () => Compose(services, projection => projection.AddView(viewType));
+
+        var assertion = act.Should().Throw<AggregateException>();
+        var inner = assertion.Which.InnerExceptions.Should().ContainSingle().Subject;
+        inner.Message.Should().Contain($"View {viewType.FullName}");
+        inner.Message.Should().Contain("multiple configurations were found");
+        inner.Message.Should().Contain("DuplicateConfigurationViewConfiguration0");
+        inner.Message.Should().Contain("DuplicateConfigurationViewConfiguration1");
+        inner.Message.IndexOf("DuplicateConfigurationViewConfiguration0", StringComparison.Ordinal)
+            .Should().BeLessThan(inner.Message.IndexOf("DuplicateConfigurationViewConfiguration1", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void UsingProjection_WhenMissingAndDuplicateConfigurationsExist_CollatesAllViolations()
+    {
+        var duplicateViewType = CreateDynamicViewType("MixedDuplicateConfigurationView", configurationCount: 2);
         var services = CreateCompositionServices();
 
         var act = () => Compose(services, projection => projection
-            .AddViewsFromAssembly<ProjectionViewA>(_ => typeof(TestContainerDefinition)));
+            .AddView(duplicateViewType)
+            .AddView<ProjectionViewA>()
+            .AddView(typeof(UnconfiguredViewOne)));
+
+        var assertion = act.Should().Throw<AggregateException>();
+        var messages = assertion.Which.InnerExceptions.Select(e => e.Message).ToArray();
+        messages.Should().HaveCount(2);
+        messages.Should().Contain(m => m.Contains(typeof(UnconfiguredViewOne).FullName!) && m.Contains("none were found"));
+        messages.Should().Contain(m => m.Contains(duplicateViewType.FullName!) && m.Contains("multiple configurations"));
+        messages.Should().OnlyContain(m => !m.Contains(typeof(ProjectionViewA).FullName!));
+    }
+
+    [Fact]
+    public void UsingProjection_WhenSingleConfigurationExists_RegistersConfigurationAndProjectionStore()
+    {
+        var services = CreateCompositionServices();
+
+        var act = () => Compose(services);
 
         act.Should().NotThrow();
+        services.Should().ContainSingle(d =>
+            d.ServiceType == typeof(IViewProfileConfiguration<ProjectionViewA>) &&
+            d.ImplementationType == typeof(ProjectionViewAConfiguration));
+        services.Should().ContainSingle(d =>
+            d.ServiceType == typeof(IViewProjectionStore<ProjectionViewA>) &&
+            d.ImplementationType == typeof(ViewProjectionStore<ProjectionViewA, TestContainerDefinition>));
+    }
+
+    [Fact]
+    public void UsingProjection_WhenViewsAddedFromAssembly_UsesRegisteredViewContainer()
+    {
+        var viewType = CreateDynamicViewType("CompositionAssemblyScanSuccess", configurationCount: 1);
+        var services = CreateCompositionServices();
+
+        var act = () => Compose(services, projection => InvokeAddViewsFromAssembly(projection, viewType));
+
+        act.Should().NotThrow();
+        services.Should().ContainSingle(d =>
+            d.ServiceType == typeof(IViewProjectionStore<>).MakeGenericType(viewType) &&
+            d.ImplementationType == typeof(ViewProjectionStore<,>).MakeGenericType(viewType, typeof(TestContainerDefinition)));
+    }
+
+    [Fact]
+    public void UsingProjection_WhenViewContainerMissing_ThrowsBootstrappingException()
+    {
+        var services = CreateCompositionServices(registerViewContainer: false);
+
+        var act = () => Compose(services);
+
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("*Exactly one IViewContainerDefinition*WithViewContainer<TContainer>*");
+    }
+
+    [Fact]
+    public void UsingProjection_WhenViewContainerRegisteredAsInstance_UsesInstanceImplementationType()
+    {
+        var services = CreateCompositionServices(registerViewContainer: false);
+        services.AddSingleton<IViewContainerDefinition>(new TestContainerDefinition());
+
+        var act = () => Compose(services);
+
+        act.Should().NotThrow();
+        services.Should().ContainSingle(d =>
+            d.ServiceType == typeof(IViewProjectionStore<ProjectionViewA>) &&
+            d.ImplementationType == typeof(ViewProjectionStore<ProjectionViewA, TestContainerDefinition>));
+    }
+
+    [Fact]
+    public void UsingProjection_WhenMultipleViewContainersRegistered_ThrowsBootstrappingException()
+    {
+        var services = CreateCompositionServices();
+        services.AddSingleton<IViewContainerDefinition>(new OtherTestContainerDefinition());
+        services.AddTransient<IViewContainerDefinition>(_ => new TestContainerDefinition());
+
+        var act = () => Compose(services);
+
+        var assertion = act.Should().Throw<InvalidOperationException>()
+            .WithMessage("*Exactly one IViewContainerDefinition*3 registrations*WithViewContainer<TContainer>*");
+        assertion.Which.Message.Should().Contain(typeof(TestContainerDefinition).FullName);
+        assertion.Which.Message.Should().Contain(typeof(OtherTestContainerDefinition).FullName);
+        assertion.Which.Message.Should().Contain("factory registration without a discoverable implementation type");
+    }
+
+    [Fact]
+    public void UsingProjection_WhenOnlyEventStreamContainerRegistered_DoesNotTreatItAsViewContainer()
+    {
+        var services = CreateCompositionServices(registerViewContainer: false);
+        services.AddTransient<IEventStreamContainer, TestEventStreamContainerDefinition>();
+
+        var act = () => Compose(services);
+
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("*Exactly one IViewContainerDefinition*WithViewContainer<TContainer>*");
+    }
+
+    [Fact]
+    public void UsingProjection_WhenViewContainerRegistrationDoesNotExposeImplementationType_ThrowsBootstrappingException()
+    {
+        var services = CreateCompositionServices(registerViewContainer: false);
+        services.AddTransient<IViewContainerDefinition>(_ => new TestContainerDefinition());
+
+        var act = () => Compose(services);
+
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("*must expose an implementation type*WithViewContainer<TContainer>*");
     }
 
     [Fact]
@@ -211,6 +321,18 @@ public class ProjectionBuilderTests
             descriptor.ServiceType == typeof(IViewProjector<>));
     }
 
+    [Fact]
+    public void UsingProjection_WhenLoggerFactoryNotRegistered_MapperConfigurationUsesNullLoggerFallback()
+    {
+        var services = CreateCompositionServices(registerLoggerFactory: false);
+        Compose(services);
+        using var provider = services.BuildServiceProvider(validateScopes: true);
+
+        var act = () => provider.GetRequiredService<MapperConfiguration>();
+
+        act.Should().NotThrow();
+    }
+
     private static Type CreateExternalConfigurationType()
     {
         var assemblyBuilder = AssemblyBuilder.DefineDynamicAssembly(
@@ -222,6 +344,42 @@ public class ProjectionBuilderTests
             "ExternalUnconfiguredViewOneConfiguration",
             TypeAttributes.Public,
             parentType);
+        OverrideConfigure(typeBuilder, parentType);
+        return typeBuilder.CreateType()!;
+    }
+
+    private static Type CreateDynamicViewType(string name, int configurationCount)
+    {
+        var assemblyBuilder = AssemblyBuilder.DefineDynamicAssembly(
+            new AssemblyName(name + "Assembly"),
+            AssemblyBuilderAccess.Run);
+        var moduleBuilder = assemblyBuilder.DefineDynamicModule(name + "Module");
+        var viewTypeBuilder = moduleBuilder.DefineType(
+            name,
+            TypeAttributes.Public,
+            typeof(DynamicViewBase));
+        var viewType = viewTypeBuilder.CreateType()!;
+        moduleBuilder.DefineType(
+                name + "AbstractView",
+                TypeAttributes.Public | TypeAttributes.Abstract,
+                typeof(DynamicViewBase))
+            .CreateType();
+
+        for (var index = 0; index < configurationCount; index++) {
+            var parentType = typeof(ViewProfileConfiguration<>).MakeGenericType(viewType);
+            var configurationTypeBuilder = moduleBuilder.DefineType(
+                $"{name}Configuration{index}",
+                TypeAttributes.Public,
+                parentType);
+            OverrideConfigure(configurationTypeBuilder, parentType);
+            configurationTypeBuilder.CreateType();
+        }
+
+        return viewType;
+    }
+
+    private static void OverrideConfigure(TypeBuilder typeBuilder, Type parentType)
+    {
         var configureMethod = parentType.GetMethod("Configure", BindingFlags.Instance | BindingFlags.NonPublic)!;
         var methodBuilder = typeBuilder.DefineMethod(
             configureMethod.Name,
@@ -230,13 +388,19 @@ public class ProjectionBuilderTests
             configureMethod.GetParameters().Select(parameter => parameter.ParameterType).ToArray());
         methodBuilder.GetILGenerator().Emit(OpCodes.Ret);
         typeBuilder.DefineMethodOverride(methodBuilder, configureMethod);
-        return typeBuilder.CreateType()!;
+    }
+
+    private static void InvokeAddViewsFromAssembly(ProjectionBuilder builder, Type exampleType)
+    {
+        typeof(ProjectionBuilder).GetMethod(nameof(ProjectionBuilder.AddViewsFromAssembly))!
+            .MakeGenericMethod(exampleType)
+            .Invoke(builder, null);
     }
 
     private static void Compose(IServiceCollection services)
     {
         Compose(services, projection => projection
-            .AddView<ProjectionViewA, TestContainerDefinition>());
+            .AddView<ProjectionViewA>());
     }
 
     private static void Compose(IServiceCollection services, Action<ProjectionBuilder> configureProjection)
@@ -247,13 +411,30 @@ public class ProjectionBuilderTests
                 .UsingProjection(configureProjection)));
     }
 
-    private static ServiceCollection CreateCompositionServices(bool registerNotificationService = true)
+    private static ServiceCollection CreateBuilderServices()
     {
         var services = new ServiceCollection();
-        services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
-        services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+        services.AddTransient<IViewContainerDefinition, TestContainerDefinition>();
+        return services;
+    }
+
+    private static ServiceCollection CreateCompositionServices(
+        bool registerNotificationService = true,
+        bool registerViewContainer = true,
+        bool registerLoggerFactory = true)
+    {
+        var services = new ServiceCollection();
+        if (registerLoggerFactory) {
+            services.AddSingleton<ILoggerFactory>(NullLoggerFactory.Instance);
+            services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+        }
+
         if (registerNotificationService) {
             services.AddSingleton(Substitute.For<IViewNotificationService>());
+        }
+
+        if (registerViewContainer) {
+            services.AddTransient<IViewContainerDefinition, TestContainerDefinition>();
         }
 
         services.AddSingleton(Substitute.For<IDistributedLockProvider>());
@@ -262,9 +443,30 @@ public class ProjectionBuilderTests
         return services;
     }
 
-    public sealed class TestContainerDefinition : IDocumentContainerDefinition
+    public class DynamicViewBase : IView
+    {
+        public Guid Id { get; set; }
+        public Guid? ParentId { get; set; }
+        public DateTimeOffset Created { get; set; }
+        public DateTimeOffset Modified { get; set; }
+        public IList<string> ClientPermissions { get; set; } = new List<string>();
+    }
+
+    public sealed class TestContainerDefinition : IViewContainerDefinition
     {
         public string Name => "test-container";
+        public int TimeToLive => -1;
+    }
+
+    public sealed class OtherTestContainerDefinition : IViewContainerDefinition
+    {
+        public string Name => "other-test-container";
+        public int TimeToLive => -1;
+    }
+
+    public sealed class TestEventStreamContainerDefinition : IEventStreamContainer
+    {
+        public string Name => "test-event-stream-container";
         public int TimeToLive => -1;
     }
 

@@ -28,7 +28,8 @@ services.AddCascadeEsdm(cascade => cascade
         .UsingCosmosDbStorage(storage => storage
             .WithConnectionString(cosmosConnection)
             .WithDatabaseName("cascade")
-            .WithEventStreamContainer<EventStreamContainer>())
+            .WithEventStreamContainer<EventStreamContainer>()
+            .WithViewContainer<ViewsContainer>())
         .UsingSignalRNotifications(signalR => signalR
             .WithConnectionString(signalRConnection)
             .WithHubName("views"))
@@ -37,15 +38,15 @@ services.AddCascadeEsdm(cascade => cascade
             .WithSessions()))
     .WithReadModel(read => read
         .UsingProjection(projection => projection
-            .AddView<OrderView, ViewsContainer>()
-            .AddView<OrderSummaryView, ViewsContainer>())
+            .AddView<OrderView>()
+            .AddView<OrderSummaryView>())
         .AddProjectionListener(listener => listener
             .WithTopic("domain-events")
             .AddView<OrderView>()
             .AddView<OrderSummaryView>())));
 ```
 
-`WithTopic` should name the same topic passed to `AddEventStreamPublisher`.
+`WithTopic` should name the same topic passed to `AddEventStreamPublisher`. Cosmos projection storage is selected in infrastructure with `WithViewContainer<TContainer>()`, so `UsingProjection` view registration does not name a container.
 
 The default factory registration is unkeyed. When an endpoint uses multiple Service Bus namespaces or connections, register the projection factory with a name and pass the matching name to the listener:
 

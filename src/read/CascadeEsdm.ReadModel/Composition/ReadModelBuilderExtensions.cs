@@ -23,7 +23,7 @@ public static class ReadModelBuilderExtensions
 
         var projectionBuilder = new ProjectionBuilder(builder.Services);
         projectionConfiguration(projectionBuilder);
-        projectionBuilder.ThrowIfViewsMissingProfileConfigurations();
+        projectionBuilder.ValidateAndRegisterViews();
 
         var viewTypes = projectionBuilder.Views;
         foreach (var viewType in viewTypes) {

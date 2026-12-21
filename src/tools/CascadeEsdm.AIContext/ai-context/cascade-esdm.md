@@ -74,21 +74,29 @@ The infrastructure builder requires three components:
 infra.UsingCosmosDbStorage(storage => storage
     .WithConnectionString(connectionString)
     .WithDatabaseName("cascade")
-    .WithEventStreamContainer<EventStreamContainer>())
+    .WithEventStreamContainer<EventStreamContainer>()
+    .WithViewContainer<ViewsContainer>())
 ```
 
 - `WithConnectionString(string)`: **Required** - Cosmos DB connection string
 - `WithDatabaseName(string)`: **Required** - Database name (defaults to "cascade")
 - `WithEventStreamContainer<TContainer>()`: **Required** - Specifies the container for event streams
+- `WithViewContainer<TContainer>()`: Optional for write-only endpoints, required before projection composition - Specifies the single container used for read-model views
 - `WithOptions(CosmosClientOptions)`: Optional - Configure Cosmos client options
 
-The `TContainer` type must implement `IDocumentContainerDefinition` and have a parameterless constructor:
+Event-stream containers implement `IEventStreamContainer`; view containers implement `IViewContainerDefinition`. Both marker interfaces inherit `IDocumentContainerDefinition`, and container types need a parameterless constructor:
 
 ```csharp
-public class EventStreamContainer : IDocumentContainerDefinition
+public class EventStreamContainer : IEventStreamContainer
 {
     public string Name => "eventstreams";
-    public string PartitionKeyPath => "/partitionKey";
+    public int TimeToLive => -1;
+}
+
+public class ViewsContainer : IViewContainerDefinition
+{
+    public string Name => "views";
+    public int TimeToLive => -1;
 }
 ```
 
@@ -184,20 +192,21 @@ Registers reactive policies that execute in response to domain events. See the [
 ```csharp
 cascade.WithReadModel(read => read
     .UsingProjection(projection => projection
-        .AddView<OrderView, ViewsContainer>()))
+        .AddView<OrderView>()))
 ```
 
-Registers read model projections. `UsingProjection` requires a notification service to have been registered in `WithInfrastructure()` (e.g. via `UseSignalR`). Every added view must have at least one concrete `ViewProfileConfiguration<TView>` implementation in the view's own assembly. Composition discovers and registers those configurations for projection mapping; if any added view is missing one, bootstrapping throws one collated exception listing every missing view.
+Registers read model projections. `UsingProjection` requires a notification service to have been registered in `WithInfrastructure()` (e.g. via `UseSignalR`). View persistence uses the single `IViewContainerDefinition` implementation registered by infrastructure, normally Cosmos `WithViewContainer<TContainer>()`; zero or multiple view-container registrations fail during bootstrapping. Every added view must have exactly one concrete `ViewProfileConfiguration<TView>` implementation in the view's own assembly. Composition discovers and registers that configuration for projection mapping; zero or multiple configurations are collated across all added views and surfaced as one `AggregateException` during bootstrapping.
 
 | Method | Description |
 |---|---|
-| `AddView<TView, TContainer>()` | Registers a single view backed by the specified container |
-| `AddViewsFromAssembly<TExampleType>(getContainer)` | Discovers all `IView` implementations in the assembly and resolves each container via the provided delegate; throws if any view has no container resolved |
+| `AddView<TView>()` | Registers a single view using the infrastructure-selected view container |
+| `AddView(Type viewType)` | Registers a single view from a runtime type |
+| `AddViewsFromAssembly<TExampleType>()` | Discovers all `IView` implementations in the assembly containing `TExampleType` |
 
 ```csharp
 // Or using assembly scanning:
 read.UsingProjection(projection => projection
-    .AddViewsFromAssembly<OrderView>(viewType => typeof(ViewsContainer)))
+    .AddViewsFromAssembly<OrderView>())
 ```
 
 #### Register Projection Listener
@@ -207,12 +216,17 @@ Register an Azure Service Bus receiver factory in infrastructure, then add one p
 ```csharp
 services.AddCascadeEsdm(cascade => cascade
     .WithInfrastructure(infra => infra
+        .UsingCosmosDbStorage(storage => storage
+            .WithConnectionString(cosmosConnection)
+            .WithDatabaseName("cascade")
+            .WithEventStreamContainer<EventStreamContainer>()
+            .WithViewContainer<ViewsContainer>())
         .UsingAzureServiceBusReceiverFactory(asb => asb
             .WithConnectionString(serviceBusConnection)
             .WithSessions()))
     .WithReadModel(read => read
         .UsingProjection(projection => projection
-            .AddView<OrderView, ViewsContainer>())
+            .AddView<OrderView>())
         .AddProjectionListener(listener => listener
             .WithTopic("domain-events")
             .AddView<OrderView>())))
@@ -1313,7 +1327,7 @@ Examples:
 
 ### Step 2 — Create the Configuration
 
-Inherit `ViewProfileConfiguration<TView>` and override `Configure`. This is the only method package users implement — the framework calls `Build` internally. The configuration must be defined in the same assembly as the view. Every view added through `UsingProjection` requires at least one concrete configuration; composition fails fast during bootstrapping with a collated exception if any are missing:
+Inherit `ViewProfileConfiguration<TView>` and override `Configure`. This is the only method package users implement — the framework calls `Build` internally. The configuration must be defined in the same assembly as the view. Every view added through `UsingProjection` requires exactly one concrete configuration; zero or multiple configurations are collated across the composed views and fail bootstrapping with one `AggregateException`:
 
 ```csharp
 using CascadeEsdm.ReadModel.Projecting.Configuration;
