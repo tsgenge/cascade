@@ -1,7 +1,7 @@
 ---
 id: CRP-MB-0006-05
 title: Infrastructure ownership of view-container composition
-status: open
+status: resolved
 owner: Devin
 target_role: Repo owner
 risk_tier: high
@@ -9,7 +9,7 @@ urgency: blocking
 trigger: WR-cascade-dotnet T-2 / MB-0006 §7 — public composition API change beyond the approved surface; PR #44 review comment r4988777609
 mission: MB-0006@3
 continuity_pack: ase/missions/MB-0006/continuity/CP-MB-0006.md
-resolution: none
+resolution: RR-MB-0006-05
 created: 2026-12-19
 ---
 
@@ -87,5 +87,5 @@ How should view persistence container selection be owned so read/write bootstrap
 - **Agent response, 2026-12-21:** Option B revised from the original type-erased view-storage proposal to the simpler marker-registration design described by the repo owner. The revision explicitly retains the existing `IPartitionedContainer<TContainer>` shape, uses exactly-one `IViewContainerDefinition` registration discovery in `ProjectionBuilder`, and requires a bootstrapping exception for zero or multiple registrations.
 - **Tim Genge, Repo owner, 2026-12-21, interrupted session message:** “CRP-MB-0006-05. I select option A” — immediately corrected before any agent action.
 - **Tim Genge, Repo owner, 2026-12-21, corrective session message:** “CRP-MB-0006-05, I select option B, sorry NOT option A, doh”
-- **Agent response, 2026-12-21:** the corrected Option B selection is treated as the sole owner decision. Draft RR-MB-0006-05 was created for high-risk record review/signoff; the CRP remains open until that record is activated.
-- **Outstanding question:** review draft RR-MB-0006-05 and explicitly authorize activation/implementation if it accurately records the decision.
+- **Agent response, 2026-12-21:** the corrected Option B selection is treated as the sole owner decision. Draft RR-MB-0006-05 was created for high-risk record review/signoff; activation remained pending until the follow-up below.
+- **Tim Genge, Repo owner, 2026-12-21T08:53, direct activation answer:** “Approve RR-MB-0006-04 and RR-MB-0006-05: activate them but do not implement. I'll implement under a new agent.” Response: RR-MB-0006-05 activated; no implementation was performed because the instruction limited this session to activation and stated implementation would occur under a new agent.

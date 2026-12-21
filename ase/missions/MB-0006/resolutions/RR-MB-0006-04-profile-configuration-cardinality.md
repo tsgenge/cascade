@@ -1,13 +1,13 @@
 ---
 id: RR-MB-0006-04
 title: Require exactly one view-profile configuration per view
-status: draft
+status: active
 risk_tier: medium
 triggered_by:
   - CRP-MB-0006-04
-mission: MB-0006@3
+mission: MB-0006@4
 decided_by: Tim Genge, Repo owner
-approved_by: pending record review
+approved_by: Tim Genge, Repo owner
 decided: 2026-12-19
 supersedes: none
 superseded_by: none
@@ -50,7 +50,7 @@ superseded_by: none
 | Name | Role / authority | Risk tier | Timestamp |
 |---|---|---|---|
 | Tim Genge | Repo owner; selected CRP-MB-0006-04 Option A with exactly-one cardinality and collated aggregate failure preference in direct session answer | medium | 2026-12-19T20:58 |
-| pending | Repo owner review of this record before activation | medium | pending |
+| Tim Genge | Repo owner review of this record before activation; direct answer “Approve RR-MB-0006-04 and RR-MB-0006-05: activate them but do not implement. I'll implement under a new agent.” | medium | 2026-12-21T08:53 |
 
 ## 5. Linked artifacts and evidence [core]
 
@@ -65,10 +65,10 @@ superseded_by: none
 | Mentorship Pack (source) | none — mission-specific composition correction, not a reusable rule | none |
 | Workflow Runbook (repo, `docs/runbooks/`) | none — no reusable gate or trigger change | none |
 | Workflow Runbook (mission delta) | none — mission_runbook remains `none` | none |
-| Mission Brief (active / template) | active MB-0006 should be updated to version 4 to include RR-MB-0006-04 in the bounded production-change exception and record the exactly-one collated aggregate configuration-validation constraint | proposed |
+| Mission Brief (active / template) | active MB-0006 updated to version 4 to include RR-MB-0006-04 in the bounded production-change exception and record the exactly-one collated aggregate configuration-validation constraint | applied (MB-0006@4) |
 
 ## 7. Supersession and history [extend]
 
 - **Supersedes:** none
 - **Superseded by:** none
-- **Notes:** created from the repo owner’s direct answer to CRP-MB-0006-04. This record tightens rather than supersedes RR-MB-0006-03: the same-assembly discovery, internal contract, and fail-fast bootstrapping requirements remain active, while “at least one” is tightened to exactly one. Activation still requires medium-risk record review by the repo owner; implementation remains held until activation/execution authority is explicit.
+- **Notes:** created from the repo owner’s direct answer to CRP-MB-0006-04. This record tightens rather than supersedes RR-MB-0006-03: the same-assembly discovery, internal contract, and fail-fast bootstrapping requirements remain active, while “at least one” is tightened to exactly one. Activated by the repo owner’s direct answer “Approve RR-MB-0006-04 and RR-MB-0006-05: activate them but do not implement. I'll implement under a new agent.” on 2026-12-21T08:53. The mission brief was reconciled to version 4 as part of activation. No implementation was performed because the instruction limited this session to activation and stated implementation would occur under a new agent.

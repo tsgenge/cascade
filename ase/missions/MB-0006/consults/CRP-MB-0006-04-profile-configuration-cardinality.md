@@ -1,7 +1,7 @@
 ---
 id: CRP-MB-0006-04
 title: View-profile configuration cardinality
-status: open
+status: resolved
 owner: Devin
 target_role: Repo owner
 risk_tier: medium
@@ -9,7 +9,7 @@ urgency: blocking
 trigger: MB-0006 §7 must-escalate — behavior change beyond active RR-MB-0006-03; PR #44 review comment r4934039331
 mission: MB-0006@3
 continuity_pack: ase/missions/MB-0006/continuity/CP-MB-0006.md
-resolution: none
+resolution: RR-MB-0006-04
 created: 2026-12-19
 ---
 
@@ -77,5 +77,7 @@ Should `UsingProjection` require exactly one concrete `ViewProfileConfiguration<
 - **Question:** Approve Option A (exactly one configuration per view), Option B (retain deterministic multi-configuration composition), or Option C (explicit configuration selection)?
 
 ## Follow-up
+
+- **Tim Genge, Repo owner, 2026-12-21T08:53, direct activation answer:** “Approve RR-MB-0006-04 and RR-MB-0006-05: activate them but do not implement. I'll implement under a new agent.” Response: RR-MB-0006-04 activated; no implementation was performed because the instruction limited this session to activation and stated implementation would occur under a new agent.
 
 <!-- Per reply, record speaker, date, source, exact words, response and outstanding question. -->
