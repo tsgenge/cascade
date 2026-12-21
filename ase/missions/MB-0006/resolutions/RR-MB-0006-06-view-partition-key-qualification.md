@@ -54,7 +54,7 @@ superseded_by: none
 
 - **Triggering pack(s):** CRP-MB-0006-06.
 - **Evidence relied on:** CRP-MB-0006-06 evidence bundle: Devin Review finding, Cosmos item identity shape, `ViewProjectionStore` write/query behavior, shared-container requirement, RR-MB-0006-05 persisted-format constraint, owner design discussion, owner confirmation that no data requires transformation, and owner deferral of duplicate-name validation.
-- **Tool outputs:** PR #44 Devin Review comment 4999356449 and reply 4999420113; direct session discussion on 2026-12-21.
+- **Tool outputs:** PR #44 Devin Review comment 4999356449 and reply 4999420113; direct session discussion on 2026-12-21; implementation verification logs `/tmp/mb6-rr6-final-build.log`, `/tmp/mb6-rr6-nonfunctional-tests.log`, `/tmp/mb6-rr6-read-coverage.log`, and `/tmp/mb6-rr6-build-local-skiptests.log`.
 
 ## 6. Roll-back into the system [core]
 
@@ -69,4 +69,4 @@ superseded_by: none
 
 - **Supersedes:** none
 - **Superseded by:** none
-- **Notes:** drafted from the repo owner’s direct design discussion and answers on 2026-12-21. The owner first selected Option B and asked whether the suffix could be applied in `ProjectionPartitionLocator`; after discussion, the owner rejected conditional omission with “OK, lets leave it as always append. I'm not a fan of string acrobatics myself”. The owner separately confirmed no production or test data needs transformation and answered “No, not now” to duplicate simple-view-name validation. Activated and execution authorized by the repo owner’s direct answer “Approve and implement” on 2026-12-21T10:58. The mission brief was reconciled to version 5 as part of activation. Implementation is queued in CP-MB-0006 and had not begun at activation.
+- **Notes:** drafted from the repo owner’s direct design discussion and answers on 2026-12-21. The owner first selected Option B and asked whether the suffix could be applied in `ProjectionPartitionLocator`; after discussion, the owner rejected conditional omission with “OK, lets leave it as always append. I'm not a fan of string acrobatics myself”. The owner separately confirmed no production or test data needs transformation and answered “No, not now” to duplicate simple-view-name validation. Activated and execution authorized by the repo owner’s direct answer “Approve and implement” on 2026-12-21T10:58. The mission brief was reconciled to version 5 as part of activation. Implementation was completed in commits `9d1931c`, `f25c499`, and `6336562`; local verification evidence is consolidated in CP-MB-0006 and MRP-MB-0006.
