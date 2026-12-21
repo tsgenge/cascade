@@ -26,6 +26,6 @@ internal abstract class ViewPartitionLocator<TView>
             partition = Regex.Replace(partition, PartitionFormatAttribute.UserIdPattern,
                 securityContext.User.ToString());
 
-        return new Partition(partition);
+        return new Partition($"{partition}-{typeof(TView).Name.ToLowerInvariant()}");
     }
 }
