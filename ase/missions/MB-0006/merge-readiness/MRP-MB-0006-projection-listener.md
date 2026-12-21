@@ -4,9 +4,9 @@ title: Projection listener — Service Bus topic to view projectors
 mission: MB-0006@5
 runbook: WR-cascade-dotnet@3
 mission_runbook: none
-mentorship: MP-MB-0006@3
+mentorship: MP-MB-0006@4
 mentorship_packs:
-  - MP-cascade-core@3
+  - MP-cascade-core@4
 resolutions:
   - RR-MB-0006-01
   - RR-MB-0006-02
@@ -164,7 +164,7 @@ evidence:
 - **Mission Brief:** MB-0006@5
 - **Workflow Runbook:** WR-cascade-dotnet@3
 - **Mission Runbook:** none
-- **Mentorship Packs:** MP-MB-0006@3, derived from MP-cascade-core@3
+- **Mentorship Packs:** MP-MB-0006@4, derived from MP-cascade-core@4
 - **Resolution Records:** RR-MB-0006-01 (active), authorizing the minimal pre-existing `ViewBuilder.Views` initialization fix that was later superseded in effect by removal; RR-MB-0006-02 (active), authorizing removal of `WithViews`/`ViewBuilder` and implementation of `UsingProjection`; RR-MB-0006-03 (active), authorizing same-assembly profile-configuration discovery enforcement and collated bootstrapping failure; RR-MB-0006-04 (active), authorizing exactly-one profile-configuration cardinality and deterministic `AggregateException` collation; RR-MB-0006-05 (active), authorizing infrastructure-owned view-container composition through `IViewContainerDefinition` and Cosmos `WithViewContainer<TContainer>()`; RR-MB-0006-06 (active), authorizing unconditional view-qualified physical partition keys with no migration/backfill/dual-read path
 - **Consultation Request Packs raised:** CRP-MB-0006-01 (resolved by RR-MB-0006-01), raised because fixing the pre-existing uninitialized `ViewBuilder.Views` list crossed the original no-existing-production-change boundary; CRP-MB-0006-02 (resolved by RR-MB-0006-02), raised because the standard `WithViews` host then failed on invalid open-generic projector factory registration; CRP-MB-0006-03 (resolved by RR-MB-0006-03), raised because the replacement composition still lacked a feasible profile-configuration resolution path; CRP-MB-0006-04 (resolved by RR-MB-0006-04), raised because review required exactly-one configuration cardinality rather than at-least-one validation; CRP-MB-0006-05 (resolved by RR-MB-0006-05), raised because review identified view-container selection as infrastructure-owned rather than read-composition-owned; CRP-MB-0006-06 (resolved by RR-MB-0006-06), raised because the approved exactly-one view-container model exposed the pre-existing shared-container identity collision and every durable fix crossed persisted-format/composition constraints
 - **Key tool outputs / logs / traces:** CP-MB-0006, local terminal evidence above, branch `devin/1797236375-projection-listener`, PR #44 review rounds through `6336562` implementation/doc evidence and current-head `e49f285` green checks

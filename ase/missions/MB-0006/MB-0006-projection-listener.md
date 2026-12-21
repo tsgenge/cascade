@@ -9,7 +9,7 @@ approved: 2026-12-14
 risk_tier: medium
 mentorship: ase/missions/MB-0006/mentorship/MP-MB-0006.md
 mentorship_packs:
-  - MP-cascade-core@3
+  - MP-cascade-core@4
 runbook: WR-cascade-dotnet@3
 mission_runbook: none
 continuity_pack: ase/missions/MB-0006/continuity/CP-MB-0006.md
@@ -109,8 +109,8 @@ created: 2026-12-14
   - Existing `UsingAzureServiceBusReceiver` creates exactly one processor for a fixed topic/subscription and does not expose a multi-receiver factory; reusing it per view would not let the projection listener enforce its invariants.
   - Event-stream publisher messages normally carry `SessionId = envelope.Subject.Value`; subscriptions in functional tests may require session-capable receivers.
   - Testcontainers Service Bus entities are static in `service-bus-config.json`; new projection-test subscriptions must be dedicated to this test topic.
-- **Mentorship Packs in scope:** `ase/missions/MB-0006/mentorship/MP-MB-0006.md` (sources: MP-cascade-core@3)
-- **Mentorship rules relied on:** MP-cascade-core@3#R-1, R-3, R-4, R-5, R-7, R-8, R-9; R-2 where new immutable public data types are introduced.
+- **Mentorship Packs in scope:** `ase/missions/MB-0006/mentorship/MP-MB-0006.md` (sources: MP-cascade-core@4)
+- **Mentorship rules relied on:** MP-cascade-core@4#R-1, R-3, R-4, R-5, R-7, R-8, R-9, R-10; R-2 where new immutable public data types are introduced.
 - **Workflow Runbook entry point:** WR-cascade-dotnet@3; mission runbook `none`.
 - **Examples to follow:** `PolicyListener`/`PolicyListenerBuilder` for hosted service, scoped resolution, and validation guidance; `EventStreamPublisherBuilder` for single-host validation patterns; `ServiceBusReceiverBuilder` for Azure Service Bus receiver construction and session options; `PolicyListeningTests` and `EventStreamPublisherTests` for Testcontainers Service Bus usage.
 - **Data model notes:** bus bodies are serialised `EventEnvelope` payloads whose `$type` names use the schema encoding produced by `DefaultSerialisationSettings.ForMessageBus()`.

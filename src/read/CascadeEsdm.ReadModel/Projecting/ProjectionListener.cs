@@ -96,9 +96,9 @@ internal sealed class ProjectionListener : IHostedService
             result = await endpoint.ProjectAsync(scope.ServiceProvider, envelope);
         }
         catch (Exception ex) {
-            var failure = ex as ProjectionListenerException ??
-                          new ProjectionListenerException(
-                              $"Error processing projection message for view {endpoint.ViewType.Name}.", ex);
+            var failure = ex as ProjectionFailedException ??
+                          new ProjectionFailedException(
+                              $"Projection failed for view {endpoint.ViewType.Name}.", ex);
             await endpoint.Receiver.ApplyActionAsync(message, MessageAction.DeadLetter, failure, cancellationToken);
             return;
         }
@@ -108,7 +108,7 @@ internal sealed class ProjectionListener : IHostedService
             return;
         }
 
-        var outcomeFailure = new ProjectionListenerException(
+        var outcomeFailure = new ProjectionFailedException(
             $"Projection for view {endpoint.ViewType.Name} did not complete. Outcome: {result.Outcome}. {result.Message}");
         await endpoint.Receiver.ApplyActionAsync(message, MessageAction.DeadLetter, outcomeFailure, cancellationToken);
     }
