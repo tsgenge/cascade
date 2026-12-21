@@ -16,7 +16,8 @@ public class ValueObjectConverter : JsonConverter<IValueObject>
     {
         // Use reflection to determine the generic type argument (TValue)
         var valueObjectType = typeToConvert;
-        var valueType = valueObjectType.GetInterface("IValueObject`1")?.GenericTypeArguments[0];
+        var valueType = valueObjectType.GetInterface("IValueObject`1")?.GenericTypeArguments[0]
+            ?? throw new JsonException($"Unable to determine value type for {typeToConvert.FullName}.");
 
         // Deserialize the value
         var value = JsonSerializer.Deserialize(ref reader, valueType, options);
@@ -34,10 +35,13 @@ public class ValueObjectConverter : JsonConverter<IValueObject>
     public override void Write(Utf8JsonWriter writer, IValueObject valueObject, JsonSerializerOptions options)
     {
         // Get the value type (TValue)
-        var valueType = valueObject.GetType().GetInterface("IValueObject`1")?.GenericTypeArguments[0];
+        var valueObjectType = valueObject.GetType();
+        var valueType = valueObjectType.GetInterface("IValueObject`1")?.GenericTypeArguments[0]
+            ?? throw new JsonException($"Unable to determine value type for {valueObjectType.FullName}.");
 
         // Serialize the value
-        var valueProperty = valueObject.GetType().GetProperty("Value");
+        var valueProperty = valueObjectType.GetProperty("Value")
+            ?? throw new JsonException($"No public Value property found for {valueObjectType.FullName}.");
         var value = valueProperty.GetValue(valueObject);
         JsonSerializer.Serialize(writer, value, valueType, options);
     }
