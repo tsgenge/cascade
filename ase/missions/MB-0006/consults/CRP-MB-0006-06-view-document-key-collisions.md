@@ -1,7 +1,7 @@
 ---
 id: CRP-MB-0006-06
 title: View-document key collisions in a shared view container
-status: open
+status: answered
 owner: Devin
 target_role: Repo owner
 risk_tier: high
@@ -86,3 +86,11 @@ How should view rows be uniquely keyed when multiple projected view types share 
 
 - **Recommended:** Option A, because it is the smallest correctness-preserving change that keeps the approved single-container infrastructure model and existing document schema/partitioning shape. The compatibility risk appears low if the owner's no-known-wild-usage assessment covers projection consumers, but because it changes physical document identity it requires explicit approval despite that assessment.
 - **Question:** Approve Option A (type-qualified deterministic document IDs), Option B (type-qualified partition keys), Option C (document the unique-key constraint without code change), or Option D (reintroduce container-per-view isolation)?
+
+## Follow-up
+
+- **Tim Genge, Repo owner, 2026-12-21, direct session discussion:** “Re: CRP-MB-0006-06 … Option B looks better to me … Take the suggested partition from the View Configuration, but always append with the ViewType.Name.ToLower()?” Agent response: yes, with invariant-lowercasing and preferably centralized shared partition-location logic; migration/compatibility posture still required explicit owner direction.
+- **Tim Genge, Repo owner, 2026-12-21, direct session answer:** “OK, lets leave it as always append. I'm not a fan of string acrobatics myself”. Response: conditional omission when the authored/resolved partition already contains the view name is rejected; the type suffix is unconditional.
+- **Tim Genge, Repo owner, 2026-12-21, direct compatibility answer:** “It's fine, no data in production or test needs transforming. None exists.” Response: the direct partition-format break may proceed without migration, backfill, or dual-read compatibility code.
+- **Tim Genge, Repo owner, 2026-12-21, direct validation answer:** selected “No, not now” for duplicate simple-view-name composition validation. Response: no duplicate-name validator is authorized by this decision; the pre-existing simple-name assumption may be documented but not enforced here.
+- **Agent response, 2026-12-21:** draft `RR-MB-0006-06` created at `ase/missions/MB-0006/resolutions/RR-MB-0006-06-view-partition-key-qualification.md`. This CRP remains answered/pending until high-risk record review, activation, and explicit execution authority; no production partition-key change has been implemented.
