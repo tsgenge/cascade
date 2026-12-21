@@ -1,13 +1,13 @@
 ---
 id: RR-MB-0006-06
 title: Qualify view partition keys with the view type
-status: draft
+status: active
 risk_tier: high
 triggered_by:
   - CRP-MB-0006-06
 mission: MB-0006@4
 decided_by: Tim Genge, Repo owner
-approved_by: pending repo-owner review
+approved_by: Tim Genge, Repo owner
 decided: 2026-12-21
 supersedes: none
 superseded_by: none
@@ -48,7 +48,7 @@ superseded_by: none
 | Name | Role / authority | Risk tier | Timestamp |
 |---|---|---|---|
 | Tim Genge | Repo owner; selected CRP-MB-0006-06 Option B refined to unconditional view-type partition suffixing | high | 2026-12-21T10:55 |
-| pending | Named approver review/signoff of this high-risk record before activation | high | pending |
+| Tim Genge | Repo owner review/signoff of this high-risk record; direct answer “Approve and implement” | high | 2026-12-21T10:58 |
 
 ## 5. Linked artifacts and evidence [core]
 
@@ -63,10 +63,10 @@ superseded_by: none
 | Mentorship Pack (source) | none — mission-specific persisted-key correction, not a reusable rule | none |
 | Workflow Runbook (repo, `docs/runbooks/`) | none — no reusable gate or trigger change | none |
 | Workflow Runbook (mission delta) | none — mission_runbook remains `none` | none |
-| Mission Brief (active / template) | add RR-MB-0006-06 to the bounded production-change exception, document view-qualified physical partition keys and the no-migration posture, and bump the active brief version once activated | proposed |
+| Mission Brief (active / template) | add RR-MB-0006-06 to the bounded production-change exception, document view-qualified physical partition keys and the no-migration posture, and bump the active brief version once activated | applied (MB-0006@5) |
 
 ## 7. Supersession and history [extend]
 
 - **Supersedes:** none
 - **Superseded by:** none
-- **Notes:** drafted from the repo owner’s direct design discussion and answers on 2026-12-21. The owner first selected Option B and asked whether the suffix could be applied in `ProjectionPartitionLocator`; after discussion, the owner rejected conditional omission with “OK, lets leave it as always append. I'm not a fan of string acrobatics myself”. The owner separately confirmed no production or test data needs transformation and answered “No, not now” to duplicate simple-view-name validation. This record remains draft pending high-risk repo-owner review/signoff and explicit activation/execution authority.
+- **Notes:** drafted from the repo owner’s direct design discussion and answers on 2026-12-21. The owner first selected Option B and asked whether the suffix could be applied in `ProjectionPartitionLocator`; after discussion, the owner rejected conditional omission with “OK, lets leave it as always append. I'm not a fan of string acrobatics myself”. The owner separately confirmed no production or test data needs transformation and answered “No, not now” to duplicate simple-view-name validation. Activated and execution authorized by the repo owner’s direct answer “Approve and implement” on 2026-12-21T10:58. The mission brief was reconciled to version 5 as part of activation. Implementation is queued in CP-MB-0006 and had not begun at activation.

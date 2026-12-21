@@ -1,7 +1,7 @@
 ---
 id: CRP-MB-0006-06
 title: View-document key collisions in a shared view container
-status: answered
+status: resolved
 owner: Devin
 target_role: Repo owner
 risk_tier: high
@@ -9,7 +9,7 @@ urgency: blocking
 trigger: Devin Review BUG_pr-review-job-8d52b3b3f953454abf233634101227d1_0001 on PR #44 / RR-MB-0006-05 implementation review
 mission: MB-0006@4
 continuity_pack: ase/missions/MB-0006/continuity/CP-MB-0006.md
-resolution: none
+resolution: RR-MB-0006-06
 created: 2026-12-21
 ---
 
@@ -93,4 +93,5 @@ How should view rows be uniquely keyed when multiple projected view types share 
 - **Tim Genge, Repo owner, 2026-12-21, direct session answer:** “OK, lets leave it as always append. I'm not a fan of string acrobatics myself”. Response: conditional omission when the authored/resolved partition already contains the view name is rejected; the type suffix is unconditional.
 - **Tim Genge, Repo owner, 2026-12-21, direct compatibility answer:** “It's fine, no data in production or test needs transforming. None exists.” Response: the direct partition-format break may proceed without migration, backfill, or dual-read compatibility code.
 - **Tim Genge, Repo owner, 2026-12-21, direct validation answer:** selected “No, not now” for duplicate simple-view-name composition validation. Response: no duplicate-name validator is authorized by this decision; the pre-existing simple-name assumption may be documented but not enforced here.
-- **Agent response, 2026-12-21:** draft `RR-MB-0006-06` created at `ase/missions/MB-0006/resolutions/RR-MB-0006-06-view-partition-key-qualification.md`. This CRP remains answered/pending until high-risk record review, activation, and explicit execution authority; no production partition-key change has been implemented.
+- **Agent response, 2026-12-21:** draft `RR-MB-0006-06` was created at `ase/missions/MB-0006/resolutions/RR-MB-0006-06-view-partition-key-qualification.md`.
+- **Tim Genge, Repo owner, 2026-12-21T10:58, direct activation answer:** “Approve and implement”. Response: RR-MB-0006-06 activated; this CRP is resolved; implementation of the approved partition qualification is authorized and queued.
