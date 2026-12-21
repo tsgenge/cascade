@@ -1,7 +1,7 @@
 ---
 id: WR-cascade-dotnet
 title: Cascade .NET repo workflow
-version: 3
+version: 4
 status: active
 owner: Tim Genge
 applies_to: all changes in this repository
@@ -104,6 +104,7 @@ Routing metadata required on every Consultation Request Pack: `id`, `owner`, `ta
 - **What is logged when a gate or trigger runs:** check commands and outcomes recorded in the Continuity Pack; CI runs linked from PRs.
 - **Where logs and traces live:** CI artifacts (trx, coverage) under GitHub Actions; local runs in terminal output referenced from packs.
 - **How packs link to them:** Continuity Pack cites command + outcome; Merge-Readiness Pack cites CI run URLs.
+- **Agent-authored GitHub comments:** when using the GitHub CLI or API to write or reply to PR comments, prefix the comment body with `**devin**` so agent output is visually distinct from the repo owner's own comments.
 
 ## Changelog
 
@@ -112,3 +113,4 @@ Routing metadata required on every Consultation Request Pack: `id`, `owner`, `ta
 | 1 | 2026-12-07 | Initial | MB-0001 drafting | Tim Genge |
 | 2 | 2026-12-08 | C-3 verification extended: assert Contracts is referenced explicitly only by SharedKernel.Abstractions | RR-0001 | Tim Genge |
 | 3 | 2026-12-08 | Entry-gate TFM note: `CascadeEsdm.ReadModel` is `net10.0`-only (net8.0 target dropped) | MB-0004 | Tim Genge |
+| 4 | 2026-12-21 | Agent-authored GitHub PR comments written through the GitHub CLI or API must be prefixed with `**devin**` | Tim Genge direct instruction during MB-0007 review | Tim Genge |
