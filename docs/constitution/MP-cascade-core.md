@@ -48,7 +48,7 @@ Rules are tagged `[invariant]` (must hold) or `[preference]` (guides trade-offs)
 | R-7 | `UseProjectReferences` toggle must keep working: csproj files reference siblings via `ProjectReference` when true and `PackageReference` with `$(CascadeVersion)` when false | [invariant] | WR-cascade-dotnet C-3 |
 | R-8 | Changes to shipped public API, package/dependency graph, namespaces, or behavior described in `docs/` must update the relevant docs and `README.md` in the same change | [invariant] | WR-cascade-dotnet S-4 merge-readiness review |
 | R-9 | `CascadeEsdm.Contracts` is referenced explicitly only by `CascadeEsdm.SharedKernel.Abstractions`; downstream packages consume it transitively and MUST NOT add explicit Contracts references without a documented reason | [invariant] | WR-cascade-dotnet C-3 |
-| R-10 | Exception type names should identify the function that failed rather than the endpoint or transport component that observed it (for example, `ProjectionFailedException` rather than `ProjectionListenerException`) | [preference] | WR-cascade-dotnet S-4 merge-readiness review |
+| R-10 | Custom failure exception type names must communicate the function that failed rather than the host or endpoint that observed it, so telemetry and exception chains carry functional context (for example, use `ProjectionFailedException` rather than `ProjectionListenerException`) | [invariant] | WR-cascade-dotnet S-4 merge-readiness review |
 
 ## 3. Operating playbook [core]
 
@@ -99,4 +99,4 @@ Rules are tagged `[invariant]` (must hold) or `[preference]` (guides trade-offs)
 | 1 | 2026-12-07 | Initial | MB-0001 drafting | Tim Genge |
 | 2 | 2026-12-08 | Added `src/contracts/` to map; new R-9 (Contracts referenced only by SharedKernel.Abstractions, transitive flow downstream); updated stale patterns pointer | RR-0001 | Tim Genge |
 | 3 | 2026-12-08 | Tech-stack line notes `CascadeEsdm.ReadModel` `net10.0`-only exception (net8.0 target dropped) | MB-0004 | Tim Genge |
-| 4 | 2026-12-21 | Added R-10 preference for functionally specific exception type names in observability | [PR #44 review comment](https://github.com/tsgenge/cascade/pull/44#discussion_r5001766155) | Tim Genge |
+| 4 | 2026-12-21 | Added R-10 requiring custom failure exception type names to identify the failed function rather than the observing host or endpoint, preserving functional context in telemetry and exception chains | [PR #44 review comment](https://github.com/tsgenge/cascade/pull/44#discussion_r5001766155) | Tim Genge |
