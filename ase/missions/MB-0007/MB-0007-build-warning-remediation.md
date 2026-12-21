@@ -2,10 +2,10 @@
 id: MB-0007
 title: Build warning remediation
 version: 1
-status: draft
+status: active
 owner: Tim Genge
 approver: Tim Genge
-approved:
+approved: 2026-12-21
 risk_tier: medium
 mentorship: ase/missions/MB-0007/mentorship/MP-MB-0007.md
 mentorship_packs:
@@ -157,3 +157,5 @@ created: 2026-12-21
 | Version | Date | Change | Resolution Record |
 |---|---|---|---|
 | 1 | 2026-12-21 | Initial | — |
+| 1 | 2026-12-21 | Status `draft` → `approved` on explicit approval "Approve MB-0007 and execute it now" | — |
+| 1 | 2026-12-21 | Status `approved` → `active`; execution started under the same instruction | — |
