@@ -1335,6 +1335,8 @@ This qualification is deliberate isolation: two view types can use the same auth
 
 Partition-scoped notification groups are derived from the physical partition key, so those groups are view-specific. Notification groups derived directly from a row ID are unaffected.
 
+Because the qualifier is the simple type name rather than a namespace-qualified name, view types sharing one view container must have distinct simple names case-insensitively. This convention is documented but not composition-enforced.
+
 This change intentionally does not include migration, backfill, or dual-read behavior. Rows previously written under unqualified keys are not read automatically; if any adopter-maintained rows exist, they must be replayed or migrated outside this projection path. The current repository has no production or test data requiring transformation.
 
 ### Step 2 — Create the Configuration

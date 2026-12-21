@@ -15,6 +15,7 @@ namespace CascadeEsdm.ReadModel.Views;
 ///     e.g. <c>[PartitionFormat("attendees-{tenantId}-{partitionId}")]</c>.
 ///     After token substitution, the physical partition key is always qualified by appending <c>-</c> and the
 ///     invariant-lowercase simple view type name. The attribute value should not include that suffix.
+///     View types sharing one view container must have distinct simple names case-insensitively; this convention is not composition-enforced.
 /// </summary>
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
 public sealed class PartitionFormatAttribute : Attribute
