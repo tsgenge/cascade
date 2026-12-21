@@ -111,6 +111,8 @@ read.AddProjectionListener(listener => listener
 
 For each message, the listener creates a dependency-injection scope before resolving `IViewProjector<TView>`. This keeps scoped projection stores and other dependencies aligned with the existing read-model lifecycle.
 
+Projected rows use the view-qualified physical partition keys described in [Read Model partitions](ReadModel.md#physical-partition-keys). The listener does not add another partition or subscription transformation; because partition-scoped notification groups derive from the physical partition key, those groups are view-specific.
+
 ## Settlement Semantics
 
 | Outcome or failure | Message action |
