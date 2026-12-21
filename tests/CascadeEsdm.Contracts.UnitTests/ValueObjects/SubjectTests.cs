@@ -66,7 +66,6 @@ public class SubjectTests
     public void Constructor_FromString_WithNonWordCharacters_Stores_RawId()
     {
         var id = $"cabbages-{Guid.NewGuid()}";
-        var aggregate = "PersonAggregate";
         var value = $"PersonAggregate/{id}";
 
         var subject = new Subject(value);

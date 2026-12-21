@@ -36,7 +36,7 @@ internal class PolymorphicTypeConverter<TType> : JsonConverter<TType>
         // This will ensure nested objects are handled with any additional converters specified in the options.
         var cleanedOptions = CleanOptions(options);
 
-        var resultObject = (TType)JsonSerializer.Deserialize(rootElement.GetRawText(), type, cleanedOptions);
+        var resultObject = (TType?)JsonSerializer.Deserialize(rootElement.GetRawText(), type, cleanedOptions);
 
         return resultObject;
     }
@@ -79,15 +79,17 @@ internal class PolymorphicTypeConverter<TType> : JsonConverter<TType>
         // Start writing the object
         writer.WriteStartObject();
 
+        var valueType = value!.GetType();
+
         // Add the $type property with the full type name
-        writer.WriteString("$type", _typeResolver.GetJsonName(value.GetType()));
+        writer.WriteString("$type", _typeResolver.GetJsonName(valueType));
 
         // Use the JsonSerializer to handle all the properties, including any nested objects.
         // It will use the converters specified in the options to handle other types.
 
         var cleanedOptions = CleanOptions(options);
 
-        foreach (var prop in value.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)) {
+        foreach (var prop in valueType.GetProperties(BindingFlags.Public | BindingFlags.Instance)) {
             if (prop.CanRead && prop.GetIndexParameters().Length == 0) {
                 var propName = options.PropertyNamingPolicy?.ConvertName(prop.Name) ?? prop.Name;
                 var propValue = prop.GetValue(value);

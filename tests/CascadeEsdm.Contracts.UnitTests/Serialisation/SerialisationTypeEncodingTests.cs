@@ -29,7 +29,8 @@ public class SerialisationTypeEncodingTests
         var json = JsonNode.Parse(payload);
         var expectedType = typeof(OtherTestDomain.Schema.Domain.Monsters.Events.PersonEaten);
         var eventType = json?["event"]?["$type"]?.GetValue<string>();
-        var expectedName = expectedType.AssemblyQualifiedName.Substring(0, expectedType.AssemblyQualifiedName.IndexOf("Version=") - 2);
+        var assemblyQualifiedName = expectedType.AssemblyQualifiedName!;
+        var expectedName = assemblyQualifiedName.Substring(0, assemblyQualifiedName.IndexOf("Version=") - 2);
         eventType.Should().Be(expectedName);
     }
 }

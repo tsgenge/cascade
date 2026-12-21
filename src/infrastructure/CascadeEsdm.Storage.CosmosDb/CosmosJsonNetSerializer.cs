@@ -28,7 +28,7 @@ public class CosmosJsonNetSerializer : CosmosSerializer
                 return (T)(object)stream;
             }
 
-            return JsonSerializer.Deserialize<T>(stream, _serializerSettings);
+            return JsonSerializer.Deserialize<T>(stream, _serializerSettings)!;
         }
     }
 

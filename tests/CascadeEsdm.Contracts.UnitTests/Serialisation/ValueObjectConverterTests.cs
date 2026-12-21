@@ -174,4 +174,38 @@ public class ValueObjectConverterTests
         converter.CanConvert(typeof(Guid)).Should().BeFalse();
         converter.CanConvert(typeof(UserIdentity)).Should().BeFalse();
     }
+
+    [Fact]
+    public void Serialize_NonGenericValueObject_ThrowsJsonException()
+    {
+        var act = () => JsonSerializer.Serialize(new NonGenericValueObject(), _options);
+
+        act.Should().Throw<JsonException>()
+            .WithMessage("Unable to determine value type*Ensure it implements IValueObject<>*");
+    }
+
+    [Fact]
+    public void Deserialize_NonGenericValueObject_ThrowsJsonException()
+    {
+        var act = () => JsonSerializer.Deserialize<NonGenericValueObject>("true", _options);
+
+        act.Should().Throw<JsonException>()
+            .WithMessage("Unable to determine value type*Ensure it implements IValueObject<>*");
+    }
+
+    [Fact]
+    public void Serialize_ValueObjectWithoutPublicValueProperty_ThrowsJsonException()
+    {
+        var act = () => JsonSerializer.Serialize(new ExplicitlyImplementedValueObject(), _options);
+
+        act.Should().Throw<JsonException>()
+            .WithMessage("No public Value property*");
+    }
+
+    private class NonGenericValueObject : IValueObject { }
+
+    private class ExplicitlyImplementedValueObject : IValueObject<string>
+    {
+        string IValueObject<string>.Value => "test";
+    }
 }

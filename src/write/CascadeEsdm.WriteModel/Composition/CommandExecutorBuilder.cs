@@ -33,7 +33,9 @@ public class CommandExecutorBuilder
                 var interfaceType = typeof(ICommandHandler<>).MakeGenericType(commandType);
 
                 var executorInterface = typeof(ICommandExecutor<,>).MakeGenericType(commandType, aggregateType);
+#pragma warning disable CS0618
                 var executorBaseInterface = typeof(ICommandExecutor<>).MakeGenericType(aggregateType);
+#pragma warning restore CS0618
                 var executorType = assemblyTypes.FirstOrDefault(t => executorInterface.IsAssignableFrom(t));
 
                 _services.AddScoped(interfaceType, handlerType);
@@ -66,7 +68,9 @@ public class CommandExecutorBuilder
         var commandType = typeArgs[0];
         var aggregateType = typeArgs[1];
 
+#pragma warning disable CS0618
         var executorBaseInterface = typeof(ICommandExecutor<>).MakeGenericType(aggregateType);
+#pragma warning restore CS0618
         var handlerInterface = typeof(ICommandHandler<>).MakeGenericType(commandType);
         var handlerType = typeof(CommandHandler<,>).MakeGenericType(commandType, aggregateType);
 
