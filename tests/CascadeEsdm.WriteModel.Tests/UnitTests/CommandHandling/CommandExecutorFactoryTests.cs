@@ -40,8 +40,7 @@ public class CommandExecutorFactoryTests
     public void GetFor_WithMatchingExecutor_ReturnsExecutor()
     {
         var expectedExecutor = Substitute.For<ICommandExecutor<TestCommand, TestAggregate>>();
-        var executors = new ICommandExecutor<TestAggregate>[] { expectedExecutor };
-        var factory = new CommandExecutorFactory<TestAggregate>(executors);
+        var factory = new CommandExecutorFactory<TestAggregate>([expectedExecutor]);
 
         var result = factory.GetFor<TestCommand>();
 
@@ -75,8 +74,7 @@ public class CommandExecutorFactoryTests
     {
         var otherExecutor = Substitute.For<ICommandExecutor<OtherTestCommand, TestAggregate>>();
         var expectedExecutor = Substitute.For<ICommandExecutor<TestCommand, TestAggregate>>();
-        var executors = new ICommandExecutor<TestAggregate>[] { otherExecutor, expectedExecutor };
-        var factory = new CommandExecutorFactory<TestAggregate>(executors);
+        var factory = new CommandExecutorFactory<TestAggregate>([otherExecutor, expectedExecutor]);
 
         var result = factory.GetFor<TestCommand>();
 
@@ -88,8 +86,7 @@ public class CommandExecutorFactoryTests
     {
         var executor1 = Substitute.For<ICommandExecutor<OtherTestCommand, TestAggregate>>();
         var executor2 = Substitute.For<ICommandExecutor<AnotherTestCommand, TestAggregate>>();
-        var executors = new ICommandExecutor<TestAggregate>[] { executor1, executor2 };
-        var factory = new CommandExecutorFactory<TestAggregate>(executors);
+        var factory = new CommandExecutorFactory<TestAggregate>([executor1, executor2]);
 
         var act = () => factory.GetFor<TestCommand>();
 
@@ -100,8 +97,7 @@ public class CommandExecutorFactoryTests
     public void GetFor_CalledMultipleTimes_ReturnsConsistentExecutor()
     {
         var expectedExecutor = Substitute.For<ICommandExecutor<TestCommand, TestAggregate>>();
-        var executors = new ICommandExecutor<TestAggregate>[] { expectedExecutor };
-        var factory = new CommandExecutorFactory<TestAggregate>(executors);
+        var factory = new CommandExecutorFactory<TestAggregate>([expectedExecutor]);
 
         var result1 = factory.GetFor<TestCommand>();
         var result2 = factory.GetFor<TestCommand>();
@@ -116,8 +112,7 @@ public class CommandExecutorFactoryTests
     {
         var executor1 = Substitute.For<ICommandExecutor<TestCommand, TestAggregate>>();
         var executor2 = Substitute.For<ICommandExecutor<OtherTestCommand, TestAggregate>>();
-        var executors = new ICommandExecutor<TestAggregate>[] { executor1, executor2 };
-        var factory = new CommandExecutorFactory<TestAggregate>(executors);
+        var factory = new CommandExecutorFactory<TestAggregate>([executor1, executor2]);
 
         var result1 = factory.GetFor<TestCommand>();
         var result2 = factory.GetFor<OtherTestCommand>();
@@ -131,8 +126,7 @@ public class CommandExecutorFactoryTests
     public void GetFor_WithAutoFixtureData_ReturnsExecutor(Guid aggregateId)
     {
         var expectedExecutor = Substitute.For<ICommandExecutor<TestCommand, TestAggregate>>();
-        var executors = new ICommandExecutor<TestAggregate>[] { expectedExecutor };
-        var factory = new CommandExecutorFactory<TestAggregate>(executors);
+        var factory = new CommandExecutorFactory<TestAggregate>([expectedExecutor]);
 
         var result = factory.GetFor<TestCommand>();
 

@@ -322,7 +322,7 @@ public class CommandHandlerTests
     private static async IAsyncEnumerable<T> ThrowAsync<T>(Exception exception)
         where T : IDomainEvent
     {
-        yield return default;
+        yield return default!;
         throw exception;
     }
 }
