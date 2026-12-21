@@ -11,7 +11,7 @@ resolutions: []
 readiness: code-complete
 branch: mb-0007-build-warning-remediation
 reviewed_commit: 92611a8e911bbaeceb06ef601a7302617acf6357
-pr: pending
+pr: https://github.com/tsgenge/cascade/pull/46
 risk_tier: medium
 created: 2026-12-21
 review_outcome: pending
@@ -24,7 +24,7 @@ review_resolution: none
 
 Code-complete: all 8 acceptance properties have passing local evidence. Debug and Release builds report 0 warnings/0 errors, the full Release suite passes 690/690, and the C-4 local pipeline exits green.
 No public API, package dependency, target-framework, persisted-format, or wire-format diff was introduced. Reflection-invariant failures in `ValueObjectConverter` now throw explicit `JsonException`s for invalid value-object shapes, with regression coverage.
-Decision needed: repo-owner judgment of `accept`, `changes required`, or `reject`. PR is pending because the branch has not been pushed.
+Decision needed: repo-owner judgment of `accept`, `changes required`, or `reject` on https://github.com/tsgenge/cascade/pull/46.
 
 ## Review history [core]
 
@@ -139,7 +139,7 @@ evidence:
 - **Backward compatibility:** no public API, dependency, target-framework, namespace, persisted-format, wire-format, or successful-path behavior changes. Invalid value-object shapes now fail with explicit `JsonException` rather than incidental null failures.
 - **Rollout steps:** review diff and MRP, then merge through normal repo process; no migration or consumer action required.
 - **Rollback plan:** revert implementation commit `92611a8e911bbaeceb06ef601a7302617acf6357` if regression is discovered.
-- **Open risks:** no unresolved technical risks. PR is pending because the branch has not been pushed.
+- **Open risks:** no unresolved technical risks. Repo-owner review is pending on PR #46.
 
 ## 10. Compliance, access, and retention notes [extend]
 
