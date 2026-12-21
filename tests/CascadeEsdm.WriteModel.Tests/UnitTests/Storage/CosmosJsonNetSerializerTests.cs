@@ -12,7 +12,7 @@ public class CosmosJsonNetSerializerTests
         var serializer = new CosmosJsonNetSerializer();
         var stream = new MemoryStream(Encoding.UTF8.GetBytes("null"));
 
-        var result = serializer.FromStream<string?>(stream);
+        var result = serializer.FromStream<string>(stream);
 
         result.Should().BeNull();
     }

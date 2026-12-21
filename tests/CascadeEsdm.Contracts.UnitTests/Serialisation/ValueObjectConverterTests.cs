@@ -181,7 +181,7 @@ public class ValueObjectConverterTests
         var act = () => JsonSerializer.Serialize(new NonGenericValueObject(), _options);
 
         act.Should().Throw<JsonException>()
-            .WithMessage("Unable to determine value type*");
+            .WithMessage("Unable to determine value type*Ensure it implements IValueObject<>*");
     }
 
     [Fact]
@@ -190,7 +190,7 @@ public class ValueObjectConverterTests
         var act = () => JsonSerializer.Deserialize<NonGenericValueObject>("true", _options);
 
         act.Should().Throw<JsonException>()
-            .WithMessage("Unable to determine value type*");
+            .WithMessage("Unable to determine value type*Ensure it implements IValueObject<>*");
     }
 
     [Fact]
