@@ -151,7 +151,7 @@ public class ProjectionListenerTests
         await handler(message, CancellationToken.None);
 
         await receiver.Received(1).ApplyActionAsync(message, MessageAction.DeadLetter,
-            Arg.Is<Exception>(ex => ex is ProjectionListenerException &&
+            Arg.Is<Exception>(ex => ex is ProjectionFailedException &&
                                     ex.Message.Contains(outcome.ToString()) &&
                                     ex.Message.Contains(nameof(ProjectionViewA))),
             Arg.Any<CancellationToken>());
@@ -190,7 +190,9 @@ public class ProjectionListenerTests
         await handler(message, CancellationToken.None);
 
         await receiver.Received(1).ApplyActionAsync(message, MessageAction.DeadLetter,
-            Arg.Is<Exception>(ex => ex is ProjectionListenerException && ex.InnerException == projectorException),
+            Arg.Is<Exception>(ex => ex is ProjectionFailedException &&
+                                    ex.Message == $"Projection for view {nameof(ProjectionViewA)} failed." &&
+                                    ex.InnerException == projectorException),
             Arg.Any<CancellationToken>());
     }
 
@@ -299,7 +301,7 @@ public class ProjectionListenerTests
         await handler(message, CancellationToken.None);
 
         await receiver.Received(1).ApplyActionAsync(message, MessageAction.DeadLetter,
-            Arg.Is<Exception>(ex => ex is ProjectionListenerException &&
+            Arg.Is<Exception>(ex => ex is ProjectionFailedException &&
                                     ex.InnerException is InvalidOperationException &&
                                     ex.InnerException.Message.Contains(nameof(IViewProjector<ProjectionViewA>))),
             Arg.Any<CancellationToken>());
@@ -317,7 +319,7 @@ public class ProjectionListenerTests
         await handler(message, CancellationToken.None);
 
         await receiver.Received(1).ApplyActionAsync(message, MessageAction.DeadLetter,
-            Arg.Is<Exception>(ex => ex is ProjectionListenerException && ex.InnerException is JsonException),
+            Arg.Is<Exception>(ex => ex is ProjectionFailedException && ex.InnerException is JsonException),
             Arg.Any<CancellationToken>());
         await projector.DidNotReceive().ProjectAsync(Arg.Any<EventEnvelope>());
     }
@@ -334,7 +336,7 @@ public class ProjectionListenerTests
         await handler(message, CancellationToken.None);
 
         await receiver.Received(1).ApplyActionAsync(message, MessageAction.DeadLetter,
-            Arg.Is<Exception>(ex => ex is ProjectionListenerException && ex.InnerException is JsonException),
+            Arg.Is<Exception>(ex => ex is ProjectionFailedException && ex.InnerException is JsonException),
             Arg.Any<CancellationToken>());
     }
 

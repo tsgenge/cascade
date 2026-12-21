@@ -1,12 +1,12 @@
 namespace CascadeEsdm.ReadModel.Projecting;
 
-internal sealed class ProjectionListenerException : Exception
+internal sealed class ProjectionFailedException : Exception
 {
-    public ProjectionListenerException(string message) : base(message)
+    public ProjectionFailedException(string message) : base(message)
     {
     }
 
-    public ProjectionListenerException(string message, Exception innerException) : base(message, innerException)
+    public ProjectionFailedException(string message, Exception innerException) : base(message, innerException)
     {
     }
 }
