@@ -553,7 +553,7 @@ public class ViewProjectionStoreTests
     }
 }
 
-public class TestContainerDefinition : IDocumentContainerDefinition
+public class TestContainerDefinition : IViewContainerDefinition
 {
     public string Name => "test-container";
     public int TimeToLive => -1;

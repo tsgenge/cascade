@@ -12,7 +12,8 @@ services.AddCascadeEsdm(cascade => cascade
         .UsingCosmosDbStorage(storage => storage
             .WithConnectionString(connectionString)
             .WithDatabaseName("cascade")
-            .WithEventStreamContainer<EventStreamContainer>())
+            .WithEventStreamContainer<EventStreamContainer>()
+            .WithViewContainer<ViewsContainer>())
         .UsingAzureDistributedLocks(locks => locks
             .WithConnectionString(storageConnection))
         .UsingAzureTableStorage(s => s
@@ -28,8 +29,8 @@ services.AddCascadeEsdm(cascade => cascade
         .UsingPolicies(policies => policies
             .AddPolicy<SendWelcomeEmailPolicy>()))
     .WithReadModel(read => read
-        .WithViews(views => views
-            .AddView<PersonView, ViewsContainer>())));
+        .UsingProjection(projection => projection
+            .AddView<PersonView>())));
 ```
 
 ## Step-by-Step Breakdown
@@ -59,15 +60,17 @@ The infrastructure builder requires three components:
 infra.UsingCosmosDbStorage(storage => storage
     .WithConnectionString(connectionString)
     .WithDatabaseName("cascade")
-    .WithEventStreamContainer<EventStreamContainer>())
+    .WithEventStreamContainer<EventStreamContainer>()
+    .WithViewContainer<ViewsContainer>())
 ```
 
 - `WithConnectionString(string)`: **Required** - Cosmos DB connection string
 - `WithDatabaseName(string)`: **Required** - Database name (defaults to "cascade")
 - `WithEventStreamContainer<TContainer>()`: **Required** - Specifies the container for event streams
+- `WithViewContainer<TContainer>()`: Optional for write-only endpoints, required before projection composition - Specifies the single container used for read-model views
 - `WithOptions(CosmosClientOptions)`: Optional - Configure Cosmos client options
 
-The `TContainer` type must implement `IDocumentContainerDefinition` and have a parameterless constructor.
+Event-stream containers implement `IEventStreamContainer`; view containers implement `IViewContainerDefinition`. Both marker interfaces inherit `IDocumentContainerDefinition`, and container types need a parameterless constructor.
 
 #### Distributed Locks Configuration
 
@@ -216,40 +219,74 @@ See [EventStreamPublisher.md](EventStreamPublisher.md) for full details on the e
 
 ```csharp
 cascade.WithReadModel(read => read
-    .WithViews(views => views
-        .AddView<OrderView, ViewsContainer>()))
+    .UsingProjection(projection => projection
+        .AddView<OrderView>()))
 ```
 
-Registers the read model projections. `WithViews` requires a notification service to have been registered in `WithInfrastructure()` (e.g. via `UseSignalR`).
+Registers the read model projections. `UsingProjection` requires a notification service to have been registered in `WithInfrastructure()` (e.g. via `UseSignalR`). View persistence uses the single `IViewContainerDefinition` implementation registered by infrastructure, normally Cosmos `WithViewContainer<TContainer>()`; zero or multiple view-container registrations fail during bootstrapping. Physical partition keys in that shared container are view-qualified so different view types cannot overwrite one another. Every added view must have exactly one concrete `ViewProfileConfiguration<TView>` implementation in the view's own assembly. Composition discovers and registers that configuration for projection mapping; zero or multiple configurations are collated across all added views and surfaced as one `AggregateException` during bootstrapping.
 
 #### Register Views
 
 | Method | Description |
 |---|---|
-| `AddView<TView, TContainer>()` | Registers a single view backed by the specified container |
-| `AddViewsFromAssembly<TExampleType>(getContainer)` | Discovers all `IView` implementations in the assembly and resolves each container via the provided delegate; throws if any view has no container resolved |
+| `AddView<TView>()` | Registers a single view using the infrastructure-selected view container |
+| `AddView(Type viewType)` | Registers a single view from a runtime type |
+| `AddViewsFromAssembly<TExampleType>()` | Discovers all `IView` implementations in the assembly containing `TExampleType` |
 
 ```csharp
-read.WithViews(views => views
-    .AddView<OrderView, ViewsContainer>()
-    .AddView<OrderSummaryView, ViewsContainer>())
+read.UsingProjection(projection => projection
+    .AddView<OrderView>()
+    .AddView<OrderSummaryView>())
 ```
 
 Or using assembly scanning:
 
 ```csharp
-read.WithViews(views => views
-    .AddViewsFromAssembly<OrderView>(viewType =>
-        typeof(ViewsContainer)))
+read.UsingProjection(projection => projection
+    .AddViewsFromAssembly<OrderView>())
 ```
+
+#### Register Projection Listener
+
+To project messages published by the event stream publisher into read-model views, register an Azure Service Bus receiver factory in infrastructure and call `AddProjectionListener` after registering the views or custom `IViewProjector<TView>` services:
+
+```csharp
+services.AddCascadeEsdm(cascade => cascade
+    .WithInfrastructure(infra => infra
+        .UsingCosmosDbStorage(storage => storage
+            .WithConnectionString(cosmosConnection)
+            .WithDatabaseName("cascade")
+            .WithEventStreamContainer<EventStreamContainer>()
+            .WithViewContainer<ViewsContainer>())
+        .UsingSignalRNotifications(signalR => signalR
+            .WithConnectionString(signalRConnection)
+            .WithHubName("views"))
+        .UsingAzureServiceBusReceiverFactory(asb => asb
+            .WithConnectionString(serviceBusConnection)
+            .WithSessions()))
+    .WithReadModel(read => read
+        .UsingProjection(projection => projection
+            .AddView<OrderView>())
+        .AddProjectionListener(listener => listener
+            .WithTopic("domain-events")
+            .AddView<OrderView>())))
+```
+
+Every `AddView<TView>()` inside the projection listener creates one receiver on the same topic, using the view type name as its subscription unless a subscription name is supplied. Only one projection listener can be registered per endpoint. The listener uses the unkeyed receiver factory by default; use `UsingAzureServiceBusReceiverFactory(name, ...)` with `AddProjectionListener(name, ...)` when the projection connection or namespace must be selected from multiple keyed factories. See [ProjectionListener.md](ProjectionListener.md) for validation, settlement semantics, sessions, and custom transports.
 
 ## Container Definition Example
 
 ```csharp
-public class EventStreamContainer : IDocumentContainerDefinition
+public class EventStreamContainer : IEventStreamContainer
 {
     public string Name => "eventstreams";
-    public string PartitionKeyPath => "/partitionKey";
+    public int TimeToLive => -1;
+}
+
+public class ViewsContainer : IViewContainerDefinition
+{
+    public string Name => "views";
+    public int TimeToLive => -1;
 }
 ```
 
@@ -337,6 +374,8 @@ ServiceCollectionExtensions.AddCascadeEsdm()
         └── InfrastructureBuilder (validates required components)
               ├── UsingAzureServiceBusReceiver() → ServiceBusReceiverBuilder
               ├── UsingAzureServiceBusReceiver(name) → ServiceBusReceiverBuilder (named)
+              ├── UsingAzureServiceBusReceiverFactory() → ServiceBusReceiverFactoryBuilder
+              ├── UsingAzureServiceBusReceiverFactory(name) → ServiceBusReceiverFactoryBuilder (named)
               ├── ModelBuilder.WithWriteModel()
               │     └── WriteModelBuilder
               │           ├── UsingExecutors() → CommandExecutorBuilder
@@ -347,9 +386,13 @@ ServiceCollectionExtensions.AddCascadeEsdm()
               │           └── AddEventStreamPublisher() → EventStreamPublisherBuilder
               └── ModelBuilder.WithReadModel()
                     └── ReadModelBuilder
-                          └── WithViews() → ViewBuilder
-                                ├── AddView<TView, TContainer>()
-                                └── AddViewsFromAssembly<TExampleType>(getContainer)
+                          ├── UsingProjection() → ProjectionBuilder
+                          │     ├── AddView<TView>()
+                          │     ├── AddView(Type viewType)
+                          │     └── AddViewsFromAssembly<TExampleType>()
+                          ├── AddProjectionListener() → ProjectionListenerBuilder
+                          ├── AddProjectionListener(name) → ProjectionListenerBuilder (named receiver factory)
+                          │     └── AddView<TView>(subscription?)
 ```
 
 ## Benefits

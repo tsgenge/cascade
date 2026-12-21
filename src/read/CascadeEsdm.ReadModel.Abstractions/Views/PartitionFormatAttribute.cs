@@ -4,7 +4,7 @@ using System.Reflection;
 namespace CascadeEsdm.ReadModel.Views;
 
 /// <summary>
-///     Declares how the storage partition key for a view is composed. Apply to a view type and use the
+///     Declares the authored base format for the storage partition key of a view. Apply to a view type and use the
 ///     supported tokens, which are substituted at projection/query time from the event envelope and the
 ///     authenticated context:
 ///     <list type="bullet">
@@ -13,6 +13,9 @@ namespace CascadeEsdm.ReadModel.Views;
 ///         <item><description><c>{userId}</c> — the user of the authenticated context.</description></item>
 ///     </list>
 ///     e.g. <c>[PartitionFormat("attendees-{tenantId}-{partitionId}")]</c>.
+///     After token substitution, the physical partition key is always qualified by appending <c>-</c> and the
+///     invariant-lowercase simple view type name. The attribute value should not include that suffix.
+///     View types sharing one view container must have distinct simple names case-insensitively; this convention is not composition-enforced.
 /// </summary>
 [AttributeUsage(AttributeTargets.Class, AllowMultiple = false)]
 public sealed class PartitionFormatAttribute : Attribute

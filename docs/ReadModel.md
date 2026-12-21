@@ -17,7 +17,7 @@ All of this is expressed declaratively through a fluent configuration API — no
 | Term | Description |
 |---|---|
 | **View** | A read-model row — the materialised, query-optimised projection of events. Implements `IView` |
-| **Partition** | The storage partition key for a view. Declared via `[PartitionFormat]` attribute |
+| **Partition** | The physical storage partition key for a view. The authored base format is declared via `[PartitionFormat]`; the final key is always view-qualified |
 | **ViewProfileConfiguration** | The entry point for mapping events to a view. Package users inherit this and override `Configure` |
 | **Row Locator** | How an event finds the target row — a key-value pair identifying which view property to match against |
 | **Mutation Strategy** | What the event does to the row — `AddsNewRow`, `ChangesRows`, or `RemovesRows` |
@@ -72,7 +72,7 @@ public class OrderView : IAuthoredView
 
 ### PartitionFormat
 
-The `[PartitionFormat]` attribute declares how the storage partition key is composed. Supported tokens:
+The `[PartitionFormat]` attribute declares the authored base format for the storage partition key. Supported tokens:
 
 | Token | Source |
 |---|---|
@@ -89,11 +89,23 @@ Examples:
 [PartitionFormat("attendees-{tenantId}-{partitionId}")]   // tenant + explicit
 ```
 
+#### Physical partition keys
+
+`[PartitionFormat]` is the authored base format, not the final physical Cosmos partition key. After all supported tokens have been substituted, the framework unconditionally appends `-` followed by the view type's simple name converted to lowercase using invariant-culture rules. For example, `[PartitionFormat("orders")]` on `OrderView` stores rows in `orders-orderview`, while `[PartitionFormat("lineitems-{partitionId}")]` on `LineItemView` stores rows in `lineitems-<resolved-id>-lineitemview`.
+
+This qualification is deliberate isolation: two view types can use the same authored partition format and even the same logical row ID in the shared view container without overwriting one another. The suffix is always applied, even when the authored format already contains the view name; do not add conditional logic or rely on string matching to avoid it.
+
+Partition-scoped notification groups are derived from the physical partition key, so those groups are view-specific. Notification groups derived directly from a row ID are unaffected.
+
+Because the qualifier is the simple type name rather than a namespace-qualified name, view types sharing one view container must have distinct simple names case-insensitively. This convention is documented but not composition-enforced.
+
+This change intentionally does not include migration, backfill, or dual-read behavior. Rows previously written under unqualified keys are not read automatically; if any adopter-maintained rows exist, they must be replayed or migrated outside this projection path. The current repository has no production or test data requiring transformation.
+
 ---
 
 ## Step 2 — Create the Configuration
 
-Inherit `ViewProfileConfiguration<TView>` and override `Configure`. This is the only method package users implement — the framework calls `Build` internally:
+Inherit `ViewProfileConfiguration<TView>` and override `Configure`. This is the only method package users implement — the framework calls `Build` internally. The configuration must be defined in the same assembly as the view. Every view added through `UsingProjection` requires exactly one concrete configuration; zero or multiple configurations are collated across the composed views and fail bootstrapping with one `AggregateException`:
 
 ```csharp
 using CascadeEsdm.ReadModel.Projecting.Configuration;

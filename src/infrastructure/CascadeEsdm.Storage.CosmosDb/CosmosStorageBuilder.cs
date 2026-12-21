@@ -11,6 +11,7 @@ public class CosmosStorageBuilder
     private string _connectionString = string.Empty;
     private string _databaseName = "cascade";
     private Type? _eventStreamContainerType;
+    private Type? _viewContainerType;
     private CosmosClientOptions? _options;
 
     internal CosmosStorageBuilder(InfrastructureBuilder infraBuilder)
@@ -22,6 +23,14 @@ public class CosmosStorageBuilder
         where TContainer : IEventStreamContainer, new()
     {
         _eventStreamContainerType = typeof(TContainer);
+
+        return this;
+    }
+
+    public CosmosStorageBuilder WithViewContainer<TContainer>()
+        where TContainer : IViewContainerDefinition, new()
+    {
+        _viewContainerType = typeof(TContainer);
 
         return this;
     }
@@ -69,5 +78,7 @@ public class CosmosStorageBuilder
         _infraBuilder.Services.AddGeneric(typeof(IPagedContainer<>), typeof(CosmosDbContainer<>));
         _infraBuilder.Services.AddSingletonGeneric(typeof(IEventStreamFeed<>), typeof(CosmosEventStreamFeed<>));
         _infraBuilder.Services.AddTransient(typeof(IEventStreamContainer), _eventStreamContainerType);
+        if (_viewContainerType != null)
+            _infraBuilder.Services.AddTransient(typeof(IViewContainerDefinition), _viewContainerType);
     }
 }

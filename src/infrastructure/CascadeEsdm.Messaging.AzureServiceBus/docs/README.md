@@ -1,6 +1,6 @@
 # CascadeEsdm.Messaging.AzureServiceBus
 
-Azure Service Bus message receiver for the [Cascade ESDM](https://github.com/tsgenge/cascade) policy listener.
+Azure Service Bus message receivers for the [Cascade ESDM](https://github.com/tsgenge/cascade) policy listener, plus the receiver factory used by the read-model projection listener.
 
 ## Installation
 

@@ -1,6 +1,6 @@
 # CascadeEsdm.ReadModel
 
-Read model infrastructure for the [Cascade ESDM](https://github.com/tsgenge/cascade) framework — concrete projectors, query handlers, and view materialisation. Includes `CascadeEsdm.ReadModel.Abstractions` as a dependency.
+Read model infrastructure for the [Cascade ESDM](https://github.com/tsgenge/cascade) framework — concrete projectors, query handlers, view materialisation, and the hosted projection listener that projects a message bus topic into registered views. Includes `CascadeEsdm.ReadModel.Abstractions` as a dependency.
 
 ## Installation
 

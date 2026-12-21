@@ -74,21 +74,29 @@ The infrastructure builder requires three components:
 infra.UsingCosmosDbStorage(storage => storage
     .WithConnectionString(connectionString)
     .WithDatabaseName("cascade")
-    .WithEventStreamContainer<EventStreamContainer>())
+    .WithEventStreamContainer<EventStreamContainer>()
+    .WithViewContainer<ViewsContainer>())
 ```
 
 - `WithConnectionString(string)`: **Required** - Cosmos DB connection string
 - `WithDatabaseName(string)`: **Required** - Database name (defaults to "cascade")
 - `WithEventStreamContainer<TContainer>()`: **Required** - Specifies the container for event streams
+- `WithViewContainer<TContainer>()`: Optional for write-only endpoints, required before projection composition - Specifies the single container used for read-model views
 - `WithOptions(CosmosClientOptions)`: Optional - Configure Cosmos client options
 
-The `TContainer` type must implement `IDocumentContainerDefinition` and have a parameterless constructor:
+Event-stream containers implement `IEventStreamContainer`; view containers implement `IViewContainerDefinition`. Both marker interfaces inherit `IDocumentContainerDefinition`, and container types need a parameterless constructor:
 
 ```csharp
-public class EventStreamContainer : IDocumentContainerDefinition
+public class EventStreamContainer : IEventStreamContainer
 {
     public string Name => "eventstreams";
-    public string PartitionKeyPath => "/partitionKey";
+    public int TimeToLive => -1;
+}
+
+public class ViewsContainer : IViewContainerDefinition
+{
+    public string Name => "views";
+    public int TimeToLive => -1;
 }
 ```
 
@@ -183,22 +191,50 @@ Registers reactive policies that execute in response to domain events. See the [
 
 ```csharp
 cascade.WithReadModel(read => read
-    .WithViews(views => views
-        .AddView<OrderView, ViewsContainer>()))
+    .UsingProjection(projection => projection
+        .AddView<OrderView>()))
 ```
 
-Registers read model projections. `WithViews` requires a notification service to have been registered in `WithInfrastructure()` (e.g. via `UseSignalR`).
+Registers read model projections. `UsingProjection` requires a notification service to have been registered in `WithInfrastructure()` (e.g. via `UseSignalR`). View persistence uses the single `IViewContainerDefinition` implementation registered by infrastructure, normally Cosmos `WithViewContainer<TContainer>()`; zero or multiple view-container registrations fail during bootstrapping. Physical partition keys in that shared container are view-qualified so different view types cannot overwrite one another. Every added view must have exactly one concrete `ViewProfileConfiguration<TView>` implementation in the view's own assembly. Composition discovers and registers that configuration for projection mapping; zero or multiple configurations are collated across all added views and surfaced as one `AggregateException` during bootstrapping.
 
 | Method | Description |
 |---|---|
-| `AddView<TView, TContainer>()` | Registers a single view backed by the specified container |
-| `AddViewsFromAssembly<TExampleType>(getContainer)` | Discovers all `IView` implementations in the assembly and resolves each container via the provided delegate; throws if any view has no container resolved |
+| `AddView<TView>()` | Registers a single view using the infrastructure-selected view container |
+| `AddView(Type viewType)` | Registers a single view from a runtime type |
+| `AddViewsFromAssembly<TExampleType>()` | Discovers all `IView` implementations in the assembly containing `TExampleType` |
 
 ```csharp
 // Or using assembly scanning:
-read.WithViews(views => views
-    .AddViewsFromAssembly<OrderView>(viewType => typeof(ViewsContainer)))
+read.UsingProjection(projection => projection
+    .AddViewsFromAssembly<OrderView>())
 ```
+
+#### Register Projection Listener
+
+Register an Azure Service Bus receiver factory in infrastructure, then add one projection listener after the view projectors are registered. Every listener `AddView<TView>()` creates a receiver on the same topic with a unique per-view subscription:
+
+```csharp
+services.AddCascadeEsdm(cascade => cascade
+    .WithInfrastructure(infra => infra
+        .UsingCosmosDbStorage(storage => storage
+            .WithConnectionString(cosmosConnection)
+            .WithDatabaseName("cascade")
+            .WithEventStreamContainer<EventStreamContainer>()
+            .WithViewContainer<ViewsContainer>())
+        .UsingAzureServiceBusReceiverFactory(asb => asb
+            .WithConnectionString(serviceBusConnection)
+            .WithSessions()))
+    .WithReadModel(read => read
+        .UsingProjection(projection => projection
+            .AddView<OrderView>())
+        .AddProjectionListener(listener => listener
+            .WithTopic("domain-events")
+            .AddView<OrderView>())))
+```
+
+Use `UsingAzureServiceBusReceiverFactory(name, ...)` with `AddProjectionListener(name, ...)` when multiple keyed factories are needed to select a Service Bus connection or namespace. Only one projection listener may be registered per endpoint.
+
+Projection storage uses the view-qualified physical partition keys described below. The listener does not add another partition transformation; because partition-scoped notification groups derive from the physical partition key, those groups are view-specific.
 
 ### Validation
 
@@ -1221,7 +1257,7 @@ All of this is expressed declaratively through a fluent configuration API — no
 | Term | Description |
 |---|---|
 | **View** | A read-model row — the materialised, query-optimised projection of events. Implements `IView` |
-| **Partition** | The storage partition key for a view. Declared via `[PartitionFormat]` attribute |
+| **Partition** | The physical storage partition key for a view. The authored base format is declared via `[PartitionFormat]`; the final key is always view-qualified |
 | **ViewProfileConfiguration** | The entry point for mapping events to a view. Package users inherit this and override `Configure` |
 | **Row Locator** | How an event finds the target row — a key-value pair identifying which view property to match against |
 | **Mutation Strategy** | What the event does to the row — `AddsNewRow`, `ChangesRows`, or `RemovesRows` |
@@ -1274,7 +1310,7 @@ public class OrderView : IAuthoredView
 
 #### PartitionFormat
 
-The `[PartitionFormat]` attribute declares how the storage partition key is composed. Supported tokens:
+The `[PartitionFormat]` attribute declares the authored base format for the storage partition key. Supported tokens:
 
 | Token | Source |
 |---|---|
@@ -1291,9 +1327,21 @@ Examples:
 [PartitionFormat("attendees-{tenantId}-{partitionId}")]   // tenant + explicit
 ```
 
+##### Physical partition keys
+
+`[PartitionFormat]` is the authored base format, not the final physical Cosmos partition key. After all supported tokens have been substituted, the framework unconditionally appends `-` followed by the view type's simple name converted to lowercase using invariant-culture rules. For example, `[PartitionFormat("orders")]` on `OrderView` stores rows in `orders-orderview`, while `[PartitionFormat("lineitems-{partitionId}")]` on `LineItemView` stores rows in `lineitems-<resolved-id>-lineitemview`.
+
+This qualification is deliberate isolation: two view types can use the same authored partition format and even the same logical row ID in the shared view container without overwriting one another. The suffix is always applied, even when the authored format already contains the view name; do not add conditional logic or rely on string matching to avoid it.
+
+Partition-scoped notification groups are derived from the physical partition key, so those groups are view-specific. Notification groups derived directly from a row ID are unaffected.
+
+Because the qualifier is the simple type name rather than a namespace-qualified name, view types sharing one view container must have distinct simple names case-insensitively. This convention is documented but not composition-enforced.
+
+This change intentionally does not include migration, backfill, or dual-read behavior. Rows previously written under unqualified keys are not read automatically; if any adopter-maintained rows exist, they must be replayed or migrated outside this projection path. The current repository has no production or test data requiring transformation.
+
 ### Step 2 — Create the Configuration
 
-Inherit `ViewProfileConfiguration<TView>` and override `Configure`. This is the only method package users implement — the framework calls `Build` internally:
+Inherit `ViewProfileConfiguration<TView>` and override `Configure`. This is the only method package users implement — the framework calls `Build` internally. The configuration must be defined in the same assembly as the view. Every view added through `UsingProjection` requires exactly one concrete configuration; zero or multiple configurations are collated across the composed views and fail bootstrapping with one `AggregateException`:
 
 ```csharp
 using CascadeEsdm.ReadModel.Projecting.Configuration;

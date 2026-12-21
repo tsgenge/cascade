@@ -12,25 +12,31 @@ namespace CascadeEsdm.ReadModel.Composition;
 
 public static class ReadModelBuilderExtensions
 {
-    public static ReadModelBuilder WithViews(this ReadModelBuilder builder, Action<ViewBuilder> viewConfiguration)
+    public static ReadModelBuilder UsingProjection(this ReadModelBuilder builder, Action<ProjectionBuilder> projectionConfiguration)
     {
-        builder.Services.AddGeneric(typeof(IViewProjector<>), typeof(ViewProjector<>));
         builder.Services.AddGeneric(typeof(IViewEventMapper<>), typeof(ViewEventMapper<>));
-        builder.Services.AddGeneric(typeof(IViewEventRegister<>), typeof(ViewEventRegister<>));
+        builder.Services.AddGeneric(typeof(IViewEventRegister<>), typeof(ViewEventRegister<>), ServiceLifetime.Singleton);
         builder.Services.AddGeneric(typeof(IEventCapabilityEvaluator<>), typeof(EventCapabilityEvaluator<>));
         builder.Services.AddGeneric(typeof(IViewCapabilityEvaluator<>), typeof(ViewCapabilityEvaluator<>));
         builder.Services.AddGeneric(typeof(IViewSequenceStore<>), typeof(SequenceStore<>));
         builder.Services.AddGeneric(typeof(IProjectionPartitionLocator<>), typeof(ProjectionPartitionLocator<>));
+
+        var projectionBuilder = new ProjectionBuilder(builder.Services);
+        projectionConfiguration(projectionBuilder);
+        projectionBuilder.ValidateAndRegisterViews();
+
+        var viewTypes = projectionBuilder.Views;
+        foreach (var viewType in viewTypes) {
+            var projectorInterface = typeof(IViewProjector<>).MakeGenericType(viewType);
+            var projectorImplementation = typeof(ViewProjector<>).MakeGenericType(viewType);
+            builder.Services.AddScoped(projectorInterface, projectorImplementation);
+        }
 
         builder.Services.AddGenericDecorator(typeof(IViewProjector<>), typeof(ProjectorNotificationDecorator<>));
         builder.Services.AddGenericDecorator(typeof(IViewProjector<>), typeof(ProjectorReplayDecorator<>));
         builder.Services.AddGenericDecorator(typeof(IViewProjector<>), typeof(ProjectorConcurrencyDecorator<>));
         builder.Services.AddGenericDecorator(typeof(IViewProjector<>), typeof(ProjectorTelemetryDecorator<>));
 
-        var viewBuilder = new ViewBuilder(builder.Services);
-        viewConfiguration(viewBuilder);
-
-        var viewTypes = viewBuilder.Views;
         builder.Services.RegisterAutomapper(viewTypes.ToArray());
 
         //TODO: Talk about Automapper converters, including those used to locate partitions.
