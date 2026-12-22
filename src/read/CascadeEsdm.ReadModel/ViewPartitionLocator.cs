@@ -1,4 +1,4 @@
-﻿using CascadeEsdm.ReadModel.ValueObjects;
+using CascadeEsdm.ReadModel.ValueObjects;
 using CascadeEsdm.ReadModel.Views;
 using CascadeEsdm.Contracts.Security;
 using System.Text.RegularExpressions;
@@ -7,7 +7,7 @@ namespace CascadeEsdm.ReadModel;
 
 internal abstract class ViewPartitionLocator<TView>
 {
-    protected Partition GetPartition(AuthenticatedContext securityContext, Func<string> ExplicitKeyMethod)
+    protected ViewScope GetScope(AuthenticatedContext securityContext, Func<string> ExplicitKeyMethod)
     {
         var attribute = PartitionFormatAttribute.GetFromView<TView>();
         var partition = attribute.Format;
@@ -26,6 +26,6 @@ internal abstract class ViewPartitionLocator<TView>
             partition = Regex.Replace(partition, PartitionFormatAttribute.UserIdPattern,
                 securityContext.User.ToString());
 
-        return new Partition($"{partition}-{typeof(TView).Name.ToLowerInvariant()}");
+        return new ViewScope($"{partition}-{typeof(TView).Name.ToLowerInvariant()}");
     }
 }

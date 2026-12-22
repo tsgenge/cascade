@@ -1,7 +1,6 @@
 using CascadeEsdm.ReadModel.Projecting;
 using CascadeEsdm.ReadModel.Projecting.Configuration;
 using CascadeEsdm.ReadModel.Views;
-using CascadeEsdm.SharedKernel.Infrastructure.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using System.Reflection;
 
@@ -53,14 +52,10 @@ public class ProjectionBuilder
     internal void ValidateAndRegisterViews()
     {
         ThrowIfProfileConfigurationViolations();
-        var containerType = GetRegisteredViewContainerType();
+        ThrowIfProjectionPersistenceIsMissing();
 
         foreach (var viewType in Views) {
             RegisterViewProfileConfiguration(viewType);
-
-            var storeInterface = typeof(IViewProjectionStore<>).MakeGenericType(viewType);
-            var storeType = typeof(ViewProjectionStore<,>).MakeGenericType(viewType, containerType);
-            _services.AddScoped(storeInterface, storeType);
         }
     }
 
@@ -86,44 +81,20 @@ public class ProjectionBuilder
             innerExceptions);
     }
 
-    private Type GetRegisteredViewContainerType()
+    private void ThrowIfProjectionPersistenceIsMissing()
     {
-        var registrations = _services
-            .Where(d => d.ServiceType == typeof(IViewContainerDefinition))
+        var openRegistration = _services.Any(d => d.ServiceType == typeof(IViewProjectionPersistence<>));
+        var missing = Views
+            .Where(viewType => !openRegistration &&
+                               _services.All(d => d.ServiceType != typeof(IViewProjectionPersistence<>).MakeGenericType(viewType)))
             .ToArray();
 
-        if (registrations.Length == 0) {
+        if (missing.Length > 0) {
             throw new InvalidOperationException(
-                "Exactly one IViewContainerDefinition implementation must be registered before projection composition. " +
-                "Configure the view container in infrastructure using WithViewContainer<TContainer>().");
+                "No view projection persistence is registered for " +
+                string.Join(", ", missing.Select(v => v.FullName)) +
+                ". Configure a storage provider in infrastructure before projection composition.");
         }
-
-        if (registrations.Length > 1) {
-            var registrationDescriptions = registrations
-                .Select(DescribeViewContainerRegistration)
-                .OrderBy(d => d, StringComparer.Ordinal);
-            throw new InvalidOperationException(
-                $"Exactly one IViewContainerDefinition implementation must be registered before projection composition, " +
-                $"but {registrations.Length} registrations were found ({string.Join(", ", registrationDescriptions)}). " +
-                "Configure one view container in infrastructure using WithViewContainer<TContainer>().");
-        }
-
-        var registration = registrations[0];
-        var implementationType = registration.ImplementationType ?? registration.ImplementationInstance?.GetType();
-        if (implementationType == null) {
-            throw new InvalidOperationException(
-                "The IViewContainerDefinition registration must expose an implementation type so projection composition " +
-                "can construct the view projection store. Register it in infrastructure using WithViewContainer<TContainer>().");
-        }
-
-        return implementationType;
-    }
-
-    private static string DescribeViewContainerRegistration(ServiceDescriptor registration)
-    {
-        return registration.ImplementationType?.FullName ??
-               registration.ImplementationInstance?.GetType().FullName ??
-               "factory registration without a discoverable implementation type";
     }
 
     private void DiscoverViewProfileConfiguration(Type viewType)

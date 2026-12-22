@@ -13,7 +13,8 @@ mentorship_packs:
 runbook: WR-cascade-dotnet@4
 mission_runbook: none
 continuity_pack: ase/missions/MB-0008/continuity/CP-MB-0008.md
-resolutions: []
+resolutions:
+  - RR-MB-0008-01
 created: 2026-12-22
 ---
 
@@ -217,3 +218,4 @@ created: 2026-12-22
 | 2 | 2026-12-22 | Owner-directed draft revision after hostile review: corrected the greenfield baseline; fixed `Guid` keys; moved physical persistence/mapping to providers; added SQL Server 2025 and dual-provider integration tests; defined filter, paging, scope, and notification semantics; hardened public API, packaging, and evidence requirements | — |
 | 2 | 2026-12-22 | Status `draft` → `approved` on Tim Genge's explicit instruction "Please approve the mission brief and prepare (continuity pack) to execute under another agent." Mission mentorship pack activated; execution held for the receiving agent | — |
 | 2 | 2026-12-22 | Status `approved` → `active` on Tim Genge's explicit instruction "Execute mission brief MB-0008." Execution started | — |
+| 2 | 2026-12-22 | CRP-MB-0008-01 resolved through RR-MB-0008-01: Cosmos typed additive view serialization correction authorised | RR-MB-0008-01 |

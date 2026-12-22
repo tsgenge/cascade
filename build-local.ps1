@@ -108,7 +108,16 @@ if (-not $SkipPack) {
         "src/read/CascadeEsdm.ReadModel.Abstractions/CascadeEsdm.ReadModel.Abstractions.csproj",
         "src/read/CascadeEsdm.ReadModel/CascadeEsdm.ReadModel.csproj",
         "src/infrastructure/CascadeEsdm.SignalR/CascadeEsdm.SignalR.csproj",
-        "src/tools/CascadeEsdm.EventExtractor/CascadeEsdm.EventExtractor.csproj"
+        "src/infrastructure/CascadeEsdm.Storage.Azure/CascadeEsdm.Storage.Azure.csproj",
+        "src/infrastructure/CascadeEsdm.Storage.CosmosDb/CascadeEsdm.Storage.CosmosDb.csproj",
+        "src/infrastructure/CascadeEsdm.Storage.SqlServer/CascadeEsdm.Storage.SqlServer.csproj",
+        "src/infrastructure/CascadeEsdm.DistributedLocks/CascadeEsdm.DistributedLocks.csproj",
+        "src/infrastructure/CascadeEsdm.Logging.OpenTelemetry/CascadeEsdm.Logging.OpenTelemetry.csproj",
+        "src/infrastructure/CascadeEsdm.Logging.ApplicationInsights/CascadeEsdm.Logging.ApplicationInsights.csproj",
+        "src/infrastructure/CascadeEsdm.Messaging.AzureServiceBus/CascadeEsdm.Messaging.AzureServiceBus.csproj",
+        "src/tools/CascadeEsdm.EventExtractor/CascadeEsdm.EventExtractor.csproj",
+        "src/tools/CascadeEsdm.AIContext/CascadeEsdm.AIContext.csproj",
+        "src/tools/CascadeEsdm.Testing/CascadeEsdm.Testing.csproj"
     )
     
     # Pack each project

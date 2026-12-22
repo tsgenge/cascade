@@ -1,7 +1,7 @@
 ---
 id: CRP-MB-0008-01
 title: ViewDocument polymorphic view serialization boundary
-status: open
+status: resolved
 owner: agent (MB-0008 execution)
 target_role: repo owner
 risk_tier: high
@@ -9,7 +9,7 @@ urgency: blocking
 trigger: WR-cascade-dotnet T-1; MB-0008 §6-7 persisted Cosmos JSON/provider-semantics escalation
 mission: MB-0008@2
 continuity_pack: ase/missions/MB-0008/continuity/CP-MB-0008.md
-resolution: none
+resolution: ase/missions/MB-0008/resolutions/RR-MB-0008-01-cosmos-viewdocument-serialization.md
 created: 2026-12-22
 ---
 
@@ -77,3 +77,7 @@ Decide whether MB-0008 may correct the additive persisted representation of view
 - **Question:** Do you approve Option A (typed additive Cosmos view-property completion) for MB-0008, or require Option B/C?
 
 ## Follow-up
+
+- **Status:** resolved by RR-MB-0008-01 on 2026-12-22.
+- **Owner decision:** Tim Genge directed use of `CosmosJsonNetSerializer` with `DefaultSerialisationSettings.UsingTypeQualifiedName` during bootstrap and stated that he sees no problem with the approach.
+- **Implementation note:** the serializer settings alone do not polymorphically deserialize `IView` because no `IView` converter is registered. The approved outcome is implemented with provider-internal typed `CosmosViewDocument<TView>`, preserving the no-`$type` Option A shape while allowing concrete view properties to round-trip.

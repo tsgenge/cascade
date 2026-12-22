@@ -39,10 +39,9 @@ public class ProjectionBuilderTests
         builder.ValidateAndRegisterViews();
 
         builder.Views.Should().ContainSingle().Which.Should().Be(typeof(ProjectionViewA));
-        var descriptor = services.Should().ContainSingle(d =>
-                d.ServiceType == typeof(IViewProjectionStore<ProjectionViewA>))
-            .Subject;
-        descriptor.ImplementationType.Should().Be(typeof(ViewProjectionStore<ProjectionViewA, TestContainerDefinition>));
+        services.Should().ContainSingle(d =>
+            d.ServiceType == typeof(IViewProfileConfiguration<ProjectionViewA>) &&
+            d.ImplementationType == typeof(ProjectionViewAConfiguration));
     }
 
     [Fact]
@@ -56,7 +55,7 @@ public class ProjectionBuilderTests
         builder.ValidateAndRegisterViews();
 
         builder.Views.Should().ContainSingle();
-        services.Count(descriptor => descriptor.ServiceType == typeof(IViewProjectionStore<ProjectionViewA>))
+        services.Count(descriptor => descriptor.ServiceType == typeof(IViewProfileConfiguration<ProjectionViewA>))
             .Should().Be(1);
     }
 
@@ -83,8 +82,7 @@ public class ProjectionBuilderTests
 
         builder.Views.Should().Contain(viewType);
         services.Should().ContainSingle(d =>
-            d.ServiceType == typeof(IViewProjectionStore<>).MakeGenericType(viewType) &&
-            d.ImplementationType == typeof(ViewProjectionStore<,>).MakeGenericType(viewType, typeof(TestContainerDefinition)));
+            d.ServiceType == typeof(IViewProfileConfiguration<>).MakeGenericType(viewType));
     }
 
     [Fact]
@@ -200,8 +198,8 @@ public class ProjectionBuilderTests
             d.ServiceType == typeof(IViewProfileConfiguration<ProjectionViewA>) &&
             d.ImplementationType == typeof(ProjectionViewAConfiguration));
         services.Should().ContainSingle(d =>
-            d.ServiceType == typeof(IViewProjectionStore<ProjectionViewA>) &&
-            d.ImplementationType == typeof(ViewProjectionStore<ProjectionViewA, TestContainerDefinition>));
+            d.ServiceType == typeof(IViewProjectionStore<>) &&
+            d.ImplementationType == typeof(ViewProjectionStore<>));
     }
 
     [Fact]
@@ -214,73 +212,57 @@ public class ProjectionBuilderTests
 
         act.Should().NotThrow();
         services.Should().ContainSingle(d =>
-            d.ServiceType == typeof(IViewProjectionStore<>).MakeGenericType(viewType) &&
-            d.ImplementationType == typeof(ViewProjectionStore<,>).MakeGenericType(viewType, typeof(TestContainerDefinition)));
+            d.ServiceType == typeof(IViewProfileConfiguration<>).MakeGenericType(viewType));
+        services.Should().ContainSingle(d =>
+            d.ServiceType == typeof(IViewProjectionStore<>) &&
+            d.ImplementationType == typeof(ViewProjectionStore<>));
     }
 
     [Fact]
-    public void UsingProjection_WhenViewContainerMissing_ThrowsBootstrappingException()
+    public void UsingProjection_WhenProjectionPersistenceMissing_ThrowsBootstrappingException()
     {
-        var services = CreateCompositionServices(registerViewContainer: false);
+        var services = CreateCompositionServices(registerProjectionPersistence: false);
 
         var act = () => Compose(services);
 
         act.Should().Throw<InvalidOperationException>()
-            .WithMessage("*Exactly one IViewContainerDefinition*WithViewContainer<TContainer>*");
+            .WithMessage("*No view projection persistence is registered*Configure a storage provider*");
     }
 
     [Fact]
-    public void UsingProjection_WhenViewContainerRegisteredAsInstance_UsesInstanceImplementationType()
+    public void UsingProjection_WhenClosedProjectionPersistenceRegistered_Composes()
     {
-        var services = CreateCompositionServices(registerViewContainer: false);
-        services.AddSingleton<IViewContainerDefinition>(new TestContainerDefinition());
+        var services = CreateCompositionServices(registerProjectionPersistence: false);
+        services.AddSingleton<IViewProjectionPersistence<ProjectionViewA>, TestProjectionPersistence<ProjectionViewA>>();
 
         var act = () => Compose(services);
 
         act.Should().NotThrow();
-        services.Should().ContainSingle(d =>
-            d.ServiceType == typeof(IViewProjectionStore<ProjectionViewA>) &&
-            d.ImplementationType == typeof(ViewProjectionStore<ProjectionViewA, TestContainerDefinition>));
     }
 
     [Fact]
-    public void UsingProjection_WhenMultipleViewContainersRegistered_ThrowsBootstrappingException()
+    public void UsingProjection_WhenOnlyEventStreamContainerRegistered_DoesNotTreatItAsProjectionPersistence()
     {
-        var services = CreateCompositionServices();
-        services.AddSingleton<IViewContainerDefinition>(new OtherTestContainerDefinition());
-        services.AddTransient<IViewContainerDefinition>(_ => new TestContainerDefinition());
-
-        var act = () => Compose(services);
-
-        var assertion = act.Should().Throw<InvalidOperationException>()
-            .WithMessage("*Exactly one IViewContainerDefinition*3 registrations*WithViewContainer<TContainer>*");
-        assertion.Which.Message.Should().Contain(typeof(TestContainerDefinition).FullName);
-        assertion.Which.Message.Should().Contain(typeof(OtherTestContainerDefinition).FullName);
-        assertion.Which.Message.Should().Contain("factory registration without a discoverable implementation type");
-    }
-
-    [Fact]
-    public void UsingProjection_WhenOnlyEventStreamContainerRegistered_DoesNotTreatItAsViewContainer()
-    {
-        var services = CreateCompositionServices(registerViewContainer: false);
+        var services = CreateCompositionServices(registerProjectionPersistence: false);
         services.AddTransient<IEventStreamContainer, TestEventStreamContainerDefinition>();
 
         var act = () => Compose(services);
 
         act.Should().Throw<InvalidOperationException>()
-            .WithMessage("*Exactly one IViewContainerDefinition*WithViewContainer<TContainer>*");
+            .WithMessage("*No view projection persistence is registered*");
     }
 
     [Fact]
-    public void UsingProjection_WhenViewContainerRegistrationDoesNotExposeImplementationType_ThrowsBootstrappingException()
+    public void UsingProjection_WhenComposed_ProjectionStoreIsProviderNeutralOpenGeneric()
     {
-        var services = CreateCompositionServices(registerViewContainer: false);
-        services.AddTransient<IViewContainerDefinition>(_ => new TestContainerDefinition());
+        var services = CreateCompositionServices();
 
-        var act = () => Compose(services);
+        Compose(services);
 
-        act.Should().Throw<InvalidOperationException>()
-            .WithMessage("*must expose an implementation type*WithViewContainer<TContainer>*");
+        var descriptor = services.Should().ContainSingle(d =>
+            d.ServiceType == typeof(IViewProjectionStore<>)).Subject;
+        descriptor.ImplementationType.Should().Be(typeof(ViewProjectionStore<>));
+        descriptor.ImplementationType!.GetGenericArguments().Should().HaveCount(1);
     }
 
     [Fact]
@@ -316,7 +298,7 @@ public class ProjectionBuilderTests
         services.Should().Contain(descriptor =>
             descriptor.ServiceType == typeof(IViewSequenceStore<>) && descriptor.ImplementationType == typeof(SequenceStore<>));
         services.Should().Contain(descriptor =>
-            descriptor.ServiceType == typeof(IProjectionPartitionLocator<>) && descriptor.ImplementationType == typeof(ProjectionPartitionLocator<>));
+            descriptor.ServiceType == typeof(IProjectionScopeResolver<>) && descriptor.ImplementationType == typeof(ProjectionScopeResolver<>));
         services.Should().NotContain(descriptor =>
             descriptor.ServiceType == typeof(IViewProjector<>));
     }
@@ -414,13 +396,13 @@ public class ProjectionBuilderTests
     private static ServiceCollection CreateBuilderServices()
     {
         var services = new ServiceCollection();
-        services.AddTransient<IViewContainerDefinition, TestContainerDefinition>();
+        services.AddSingleton(typeof(IViewProjectionPersistence<>), typeof(TestProjectionPersistence<>));
         return services;
     }
 
     private static ServiceCollection CreateCompositionServices(
         bool registerNotificationService = true,
-        bool registerViewContainer = true,
+        bool registerProjectionPersistence = true,
         bool registerLoggerFactory = true)
     {
         var services = new ServiceCollection();
@@ -433,14 +415,33 @@ public class ProjectionBuilderTests
             services.AddSingleton(Substitute.For<IViewNotificationService>());
         }
 
-        if (registerViewContainer) {
-            services.AddTransient<IViewContainerDefinition, TestContainerDefinition>();
+        if (registerProjectionPersistence) {
+            services.AddSingleton(typeof(IViewProjectionPersistence<>), typeof(TestProjectionPersistence<>));
         }
 
         services.AddSingleton(Substitute.For<IDistributedLockProvider>());
         services.AddSingleton(Substitute.For<IPartitionedContainer<TestContainerDefinition>>());
         services.AddSingleton(Substitute.For<ITableStore<SequenceStore<ProjectionViewA>.SequenceEntity>>());
         return services;
+    }
+
+    private sealed class TestProjectionPersistence<TView> : IViewProjectionPersistence<TView>
+        where TView : IView
+    {
+        public Task<IReadOnlyList<TView>> GetRowsAsync(ProjectionRowQuery query, CancellationToken token = default)
+        {
+            return Task.FromResult<IReadOnlyList<TView>>(Array.Empty<TView>());
+        }
+
+        public Task<IReadOnlyList<TView>> DeleteRowsAsync(ProjectionRowQuery query, CancellationToken token = default)
+        {
+            return Task.FromResult<IReadOnlyList<TView>>(Array.Empty<TView>());
+        }
+
+        public Task SaveRowsAsync(IReadOnlyList<TView> rows, ProjectionWriteContext context, CancellationToken token = default)
+        {
+            return Task.CompletedTask;
+        }
     }
 
     public class DynamicViewBase : IView

@@ -49,7 +49,7 @@ public class SignalRViewNotifier : IViewNotificationService
         foreach (var projection in projections) {
             retVal.Add(projection.View.Id.ToString("n"));
 
-            retVal.Add(projection.Partition.AsNotificationGroup().Value);
+            retVal.Add(projection.NotificationGroup.Value);
         }
 
         return retVal.Distinct().ToList();

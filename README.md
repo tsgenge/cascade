@@ -42,7 +42,8 @@ Cascade removes those decisions. Engineers implement commands, emit events, add 
 
 | Package | Description |
 |---|---|
-| `CascadeEsdm.Storage.CosmosDb` | Azure Cosmos DB event stream and read model storage |
+| `CascadeEsdm.Storage.CosmosDb` | Azure Cosmos DB event stream and continuous-paging read model query storage |
+| `CascadeEsdm.Storage.SqlServer` | SQL Server 2025 indexed-paging read model query and projection persistence |
 | `CascadeEsdm.DistributedLocks` | Azure Storage distributed lock provider for aggregate-level concurrency |
 | `CascadeEsdm.Logging.OpenTelemetry` | OpenTelemetry-based structured logging and Application Insights integration |
 | `CascadeEsdm.SignalR` | Azure SignalR real-time view change notifications |
@@ -118,6 +119,7 @@ Packages are available on [NuGet](https://www.nuget.org/packages?q=cascadeesdm).
 - [docs/PolicyListener.md](docs/PolicyListener.md) — bridging a message bus to the policy dispatcher
 - [docs/EventStreamPublisher.md](docs/EventStreamPublisher.md) — publishing the event stream to a message bus topic
 - [docs/ProjectionListener.md](docs/ProjectionListener.md) — projecting a published event topic into read-model views
+- [docs/Querying.md](docs/Querying.md) — storage-neutral read-model querying and provider capabilities
 - [docs/CompositionUsage.md](docs/CompositionUsage.md) — composition and registration patterns
 - [docs/EventExtractor.md](docs/EventExtractor.md) — the event extractor in detail
 - [docs/Exceptions.md](docs/Exceptions.md) — exception handling conventions

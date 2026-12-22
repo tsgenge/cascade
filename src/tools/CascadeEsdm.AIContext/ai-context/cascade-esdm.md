@@ -23,7 +23,8 @@ Engineers **do not** wire up command handlers manually, manage event streams dir
 | `CascadeEsdm.WriteModel` | Command dispatch, aggregate hydration, event stream writing, concurrency, MSBuild integration |
 | `CascadeEsdm.ReadModel.Abstractions` | Read-side interfaces for projections and queries |
 | `CascadeEsdm.ReadModel` | Read model infrastructure |
-| `CascadeEsdm.Storage.CosmosDb` | Azure Cosmos DB event stream and read model storage |
+| `CascadeEsdm.Storage.CosmosDb` | Azure Cosmos DB event stream, projection persistence, and continuous-paging query storage |
+| `CascadeEsdm.Storage.SqlServer` | SQL Server 2025 projection persistence and indexed-paging query storage |
 | `CascadeEsdm.Storage.Azure` | Azure Table Storage implementation of `ITableStore<TEntity>` |
 | `CascadeEsdm.DistributedLocks` | Azure Storage distributed lock provider |
 | `CascadeEsdm.Logging.OpenTelemetry` | OpenTelemetry structured logging / Application Insights |
@@ -235,6 +236,23 @@ services.AddCascadeEsdm(cascade => cascade
 Use `UsingAzureServiceBusReceiverFactory(name, ...)` with `AddProjectionListener(name, ...)` when multiple keyed factories are needed to select a Service Bus connection or namespace. Only one projection listener may be registered per endpoint.
 
 Projection storage uses the view-qualified physical partition keys described below. The listener does not add another partition transformation; because partition-scoped notification groups derive from the physical partition key, those groups are view-specific.
+
+
+#### Register Read Model Queries
+
+Queries are configured after infrastructure through `UsingQuerying`. Use continuous result types for Cosmos and indexed result types for SQL Server; the two providers deliberately expose different paging capabilities:
+
+```csharp
+cascade.WithReadModel(read => read
+    .UsingQuerying(querying => querying
+        .AddViewQuery<OrderView, OrderFilter, OrderQuery,
+            IndexedPageResult<OrderView>, OrderQueryConfiguration>())))
+```
+
+- Cosmos DB supports `IContinuousPageFilter` and `PageResult<TView>`/`NotifyingPageResult<TView>`.
+- SQL Server 2025 supports `IIndexedPageFilter` and `IndexedPageResult<TView>`/`NotifyingIndexedPageResult<TView>`.
+- Opt into notification groups with `registration.WithNotifications()` and a result type implementing `INotifyingResult`.
+- The base `AddQuery` registration can be used for non-`IView` DTOs, custom storage models, custom translators, custom scope resolvers, and custom notification-group resolvers.
 
 ### Validation
 
@@ -1585,6 +1603,110 @@ internal class LineItemViewConfiguration : ViewProfileConfiguration<LineItemView
 - Use `.ConvertUsing` only when member-level mapping is insufficient (e.g. collection mutations)
 - The `EventEnvelope` is available as the second parameter in locator lambdas (`o` or `envelope`) — access `Subject`, `Time`, `SecurityContext` etc.
 - For explicit partitions, the partition identifier must be resolved **before** the row locator (`.UsingPartitionIdentifier` → `.AndRowLocator`)
+
+---
+
+## Read Model Querying
+
+### Overview
+
+Cascade querying is a storage-neutral read-side pipeline. Application code defines a filter and a `Guid` single-query type near the read model, configures logical model-property mappings fluently, and resolves a typed handler from DI. The framework compiles the filter into a typed provider-neutral query specification. Storage providers translate that specification at the provider edge.
+
+Consumers must not write Cosmos SQL, SQL Server T-SQL, JSON paths, column names, or provider-specific regular-expression syntax. Query keys are always `Guid` values; non-`Guid` keys are unsupported.
+
+### Filter and single-query contracts
+
+A paged filter implements exactly one paging contract:
+
+- `IContinuousPageFilter`: positive `PageSize` plus opaque `ContinuationToken`
+- `IIndexedPageFilter`: zero-based `PageIndex` plus positive `PageSize`
+
+A single-row query implements `ISingleQuery` with a `Guid Id`. Both shapes carry `AuthenticatedContext SecurityContext` and optional `Guid? ParentId` through `IQueryContext`. `SecurityContext` is required at execution time; `ParentId` is required when the view partition format contains `{partitionId}`.
+
+### Fluent query configuration
+
+Create one `QueryConfiguration<TModel, TFilter>` per model/filter pair and explicitly map the logical key:
+
+```csharp
+internal class OrderQueryConfiguration : QueryConfiguration<OrderView, OrderFilter>
+{
+    protected override void Configure(QueryConfigurationBuilder<OrderView, OrderFilter> query)
+    {
+        query.Key(x => x.Id)
+            .Filter(x => x.Search).StringContainsIn(x => x.Reference, x => x.Status)
+            .Filter(x => x.Status).EqualTo(x => x.Status)
+            .Filter(x => x.TotalRange).RangeOf(x => x.Total)
+            .Filter(x => x.ReferencePattern).PatternIn(x => x.Reference)
+            .Filter(x => x.Active).EqualTo(x => x.Active)
+            .OrderBy(x => x.Reference)
+            .ThenByDescending(x => x.Total);
+    }
+}
+```
+
+Configuration uses model-property expressions only. Physical document fields, columns, and JSON paths belong to the provider.
+
+### Filter semantics
+
+- Null filter values omit predicates.
+- Non-nullable defaults are real values: `0`, `false`, and empty string are not omitted.
+- Different filter properties combine with AND.
+- Multiple target properties for one filter property combine with OR.
+- String equality is case-sensitive; string containment is case-insensitive.
+- Array containment checks whether the target collection contains the single supplied value.
+- `QueryRange<T>` boundaries are inclusive; `From` and `UpTo` are open-ended; wholly open ranges are omitted; inverted ranges fail validation.
+- Supported scalar/array element types are string, boolean, `Guid`, and numeric `byte`, `short`, `int`, `long`, `float`, `double`, `decimal`.
+- `QueryPattern` supports a conservative cross-provider regex subset with case-sensitive or case-insensitive matching. Lookarounds, backreferences, named groups, inline options, atomic groups, comments, and conditional constructs are rejected before provider execution.
+- The logical key ascending is appended as a deterministic ordering tie-breaker unless already configured.
+
+### Provider capabilities
+
+| Provider | Paging | Requirement/behaviour |
+|---|---|---|
+| Cosmos DB | Continuous only | Uses provider continuation tokens, one `ReadNextAsync` per public page request, and the requested positive `MaxItemCount`; indexed paging throws `QueryCapabilityException` |
+| SQL Server 2025 | Indexed only | Provides filtered/scoped `TotalCount` and zero-based indexed pages; continuous paging throws `QueryCapabilityException`; requires compatibility level 170 for `REGEXP_LIKE` |
+
+A page size is a maximum, not a minimum. Null continuation means continuous paging is complete. Invalid or foreign tokens fail with `QueryValidationException`. Out-of-range indexed pages are empty while count metadata remains correct.
+
+### Executing view queries
+
+Resolve `IViewQueryHandler<TView,TFilter,TQuery,TPageResult>` and call `GetPageAsync` or `GetSingleAsync`:
+
+```csharp
+var handler = serviceProvider.GetRequiredService<
+    IViewQueryHandler<OrderView, OrderFilter, OrderQuery, IndexedPageResult<OrderView>>>();
+
+var page = await handler.GetPageAsync(new OrderFilter
+{
+    SecurityContext = authenticatedContext,
+    Search = "urgent",
+    PageIndex = 0,
+    PageSize = 25
+});
+
+var single = await handler.GetSingleAsync(new OrderQuery(orderId)
+{
+    SecurityContext = authenticatedContext
+});
+```
+
+A single-row miss returns `ISingleResult<T>.Result == null`; it is not an exception. Storage and runtime failures propagate rather than masquerading as misses.
+
+### Notifications and scope
+
+`IView` queries use the same `[PartitionFormat]`-derived logical scope as projection. With `WithNotifications()` and a notifying result type, both page and single results carry the corresponding `NotificationGroup`; a single miss retains the group so clients can observe a later add. Scope routing is not authorisation and does not evaluate claims or `ClientPermissions`.
+
+### Third-party/non-`IView` extension
+
+Use `AddQuery` rather than `AddViewQuery` for ordinary DTOs or custom storage rows. A custom provider implements `IQueryStorage<TStorageModel>` and receives only the compiled provider-neutral specification, a `Guid` key, exactly one `ViewScope`, and a page request. It never receives the consumer filter or single-query type. Use `WithTranslator<TStorageModel,TTranslator>()`, `WithScopeResolver<TResolver>()`, `WithNotificationGroupResolver<TResolver>()`, `WithPageResultFactory<...>()`, and `WithSingleResultFactory<TFactory>()` for custom adaptation. Non-`IView` notification enrichment requires a valid custom notification-group resolver.
+
+### Validation rules for AI agents
+
+- Do not invent non-`Guid` keys, cross-partition fan-out, provider query text, or consumer-filter reflection.
+- Do not implement both/neither paging filter interfaces on one filter type.
+- Do not use continuous result/filter shapes with SQL Server or indexed shapes with Cosmos.
+- Do not treat scope resolution as authorisation.
+- Invalid mappings, duplicate configuration, unsupported types/patterns, and provider capability mismatches must fail explicitly before execution.
 
 ---
 

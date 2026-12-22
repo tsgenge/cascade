@@ -1,7 +1,10 @@
+using CascadeEsdm.ReadModel.Projecting;
+using CascadeEsdm.ReadModel.Querying;
 using CascadeEsdm.SharedKernel.Composition;
 using CascadeEsdm.SharedKernel.Infrastructure.Storage;
 using Microsoft.Azure.Cosmos;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace CascadeEsdm.Storage.CosmosDb;
 
@@ -62,7 +65,9 @@ public class CosmosStorageBuilder
         if (_eventStreamContainerType == null)
             throw new InvalidOperationException("Set the Event Stream Container using WithEventStreamContainer()");
 
-        _infraBuilder.Services.AddSingleton<CosmosOptions>(_ => new CosmosOptions { DatabaseName = _databaseName });
+        var cosmosOptions = new CosmosOptions { DatabaseName = _databaseName };
+        _infraBuilder.Services.AddSingleton(cosmosOptions);
+        _infraBuilder.Services.AddSingleton<IOptions<CosmosOptions>>(Options.Create(cosmosOptions));
 
         _options = _options ?? new CosmosClientOptions
         {
@@ -70,12 +75,14 @@ public class CosmosStorageBuilder
             CosmosClientTelemetryOptions = new CosmosClientTelemetryOptions { DisableDistributedTracing = false }
         };
 
-        if (_options.Serializer is not CosmosJsonNetSerializer)
+        if (_options.Serializer == null)
             _options.Serializer = new CosmosJsonNetSerializer();
 
         _infraBuilder.Services.AddSingleton(_ => new CosmosClient(_connectionString, _options));
         _infraBuilder.Services.AddGeneric(typeof(IPartitionedContainer<>), typeof(CosmosDbContainer<>));
         _infraBuilder.Services.AddGeneric(typeof(IPagedContainer<>), typeof(CosmosDbContainer<>));
+        _infraBuilder.Services.AddGeneric(typeof(IQueryStorage<>), typeof(CosmosQueryStorage<>));
+        _infraBuilder.Services.AddGeneric(typeof(IViewProjectionPersistence<>), typeof(CosmosViewProjectionPersistence<>));
         _infraBuilder.Services.AddSingletonGeneric(typeof(IEventStreamFeed<>), typeof(CosmosEventStreamFeed<>));
         _infraBuilder.Services.AddTransient(typeof(IEventStreamContainer), _eventStreamContainerType);
         if (_viewContainerType != null)

@@ -19,7 +19,8 @@ public static class ReadModelBuilderExtensions
         builder.Services.AddGeneric(typeof(IEventCapabilityEvaluator<>), typeof(EventCapabilityEvaluator<>));
         builder.Services.AddGeneric(typeof(IViewCapabilityEvaluator<>), typeof(ViewCapabilityEvaluator<>));
         builder.Services.AddGeneric(typeof(IViewSequenceStore<>), typeof(SequenceStore<>));
-        builder.Services.AddGeneric(typeof(IProjectionPartitionLocator<>), typeof(ProjectionPartitionLocator<>));
+        builder.Services.AddGeneric(typeof(IProjectionScopeResolver<>), typeof(ProjectionScopeResolver<>));
+        builder.Services.AddGeneric(typeof(IViewProjectionStore<>), typeof(ViewProjectionStore<>));
 
         var projectionBuilder = new ProjectionBuilder(builder.Services);
         projectionConfiguration(projectionBuilder);

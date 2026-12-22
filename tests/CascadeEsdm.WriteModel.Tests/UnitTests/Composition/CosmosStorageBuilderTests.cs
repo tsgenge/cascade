@@ -132,6 +132,57 @@ public class CosmosStorageBuilderTests
         options.Serializer.Should().BeSameAs(serializer);
     }
 
+    [Fact]
+    public void UsingCosmosDbStorage_WhenOptionsHaveNoSerializer_UsesCosmosJsonNetSerializer()
+    {
+        var services = new ServiceCollection();
+        var options = new CosmosClientOptions();
+
+        services.AddCascadeEsdm(cascade => cascade
+            .WithInfrastructure(infra => infra
+                .UsingCosmosDbStorage(storage => storage
+                    .WithConnectionString("test-connection-string")
+                    .WithOptions(options)
+                    .WithEventStreamContainer<TestEventStreamContainer>())));
+
+        options.Serializer.Should().BeOfType<CosmosJsonNetSerializer>();
+    }
+
+    [Fact]
+    public void UsingCosmosDbStorage_WhenCustomSerializerSupplied_PreservesExplicitSerializer()
+    {
+        var services = new ServiceCollection();
+        var serializer = new CustomCosmosSerializer();
+        var options = new CosmosClientOptions { Serializer = serializer };
+
+        services.AddCascadeEsdm(cascade => cascade
+            .WithInfrastructure(infra => infra
+                .UsingCosmosDbStorage(storage => storage
+                    .WithConnectionString("test-connection-string")
+                    .WithOptions(options)
+                    .WithEventStreamContainer<TestEventStreamContainer>())));
+
+        options.Serializer.Should().BeSameAs(serializer);
+    }
+
+    private sealed class CustomCosmosSerializer : CosmosSerializer
+    {
+        public override T FromStream<T>(Stream stream)
+        {
+            using (stream) {
+                return System.Text.Json.JsonSerializer.Deserialize<T>(stream)!;
+            }
+        }
+
+        public override Stream ToStream<T>(T input)
+        {
+            var stream = new MemoryStream();
+            System.Text.Json.JsonSerializer.Serialize(stream, input);
+            stream.Position = 0;
+            return stream;
+        }
+    }
+
     public sealed class TestViewContainer : IViewContainerDefinition
     {
         public string Name => "test-views";

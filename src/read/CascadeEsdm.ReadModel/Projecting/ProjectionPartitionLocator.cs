@@ -5,23 +5,23 @@ using CascadeEsdm.Contracts.Events;
 
 namespace CascadeEsdm.ReadModel.Projecting;
 
-public interface IProjectionPartitionLocator<TView>
+internal interface IProjectionScopeResolver<TView>
 {
-    Partition GetPartition(EventEnvelope @event);
+    ViewScope GetScope(EventEnvelope @event);
 }
 
-internal class ProjectionPartitionLocator<TView> : ViewPartitionLocator<TView>, IProjectionPartitionLocator<TView>
+internal class ProjectionScopeResolver<TView> : ViewPartitionLocator<TView>, IProjectionScopeResolver<TView>
 {
     private readonly IMapper _mapper;
 
-    public ProjectionPartitionLocator(IMapper mapper)
+    public ProjectionScopeResolver(IMapper mapper)
     {
         _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
     }
 
-    public Partition GetPartition(EventEnvelope @event)
+    public ViewScope GetScope(EventEnvelope @event)
     {
-        return GetPartition(@event.SecurityContext, () =>
+        return GetScope(@event.SecurityContext, () =>
         {
             var partitionKey = GetKeyForEnvelope(@event);
             if (partitionKey.Key.Equals(Guid.Empty))

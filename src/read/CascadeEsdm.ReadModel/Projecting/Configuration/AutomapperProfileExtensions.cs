@@ -1,7 +1,6 @@
 using AutoMapper;
 using CascadeEsdm.Contracts.Events;
 using CascadeEsdm.ReadModel.Views;
-using CascadeEsdm.ReadModel.Querying;
 using System.Linq.Expressions;
 
 namespace CascadeEsdm.ReadModel.Projecting.Configuration;
@@ -25,13 +24,13 @@ internal static class AutomapperProfileExtensions
     }
 
     public static IMappingExpression<TEvent, TDestination> UsingRowLocator<TEvent, TDestination>(this IMappingExpression<TEvent, TDestination> map,
-        Profile profile, Func<TEvent, EventEnvelope?, KeyValuePair<string, Guid>> rowLocator, QueryOperation? operation = null)
+        Profile profile, Func<TEvent, EventEnvelope?, KeyValuePair<string, Guid>> rowLocator, ProjectionRowOperation? operation = null)
         where TEvent : IDomainEvent
         where TDestination : IView
     {
-        operation ??= QueryOperation.EqualsValue;
         profile.CreateMap<TEvent, RowLocator<TDestination>>()
-            .ConstructUsing((e, s) => new RowLocator<TDestination>(rowLocator(e, s.State as EventEnvelope), operation));
+            .ConstructUsing((e, s) => new RowLocator<TDestination>(rowLocator(e, s.State as EventEnvelope),
+                operation ?? ProjectionRowOperation.Equal));
 
         return map;
     }

@@ -121,10 +121,10 @@ internal class CosmosDbContainer<TContainer> : IPartitionedContainer<TContainer>
                        queryDefinition, pageQuery.ContinuationToken,
                        new QueryRequestOptions
                        {
-                           MaxItemCount = Math.Max(pageQuery.PageSize, 50),
+                           MaxItemCount = pageQuery.PageSize,
                            PartitionKey = new PartitionKey(pageQuery.PartitionKey)
                        })) {
-                while (resultSetIterator.HasMoreResults) {
+                if (resultSetIterator.HasMoreResults) {
                     var response = await resultSetIterator.ReadNextAsync();
                     _logger.LogInformation(RruKey, response.RequestCharge);
                     results.AddRange(response);
