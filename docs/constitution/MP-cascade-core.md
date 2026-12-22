@@ -49,6 +49,7 @@ Rules are tagged `[invariant]` (must hold) or `[preference]` (guides trade-offs)
 | R-8 | Changes to shipped public API, package/dependency graph, namespaces, or behavior described in `docs/` must update the relevant docs and `README.md` in the same change | [invariant] | WR-cascade-dotnet S-4 merge-readiness review |
 | R-9 | `CascadeEsdm.Contracts` is referenced explicitly only by `CascadeEsdm.SharedKernel.Abstractions`; downstream packages consume it transitively and MUST NOT add explicit Contracts references without a documented reason | [invariant] | WR-cascade-dotnet C-3 |
 | R-10 | Custom failure exception type names must communicate the function that failed rather than the host or endpoint that observed it, so telemetry and exception chains carry functional context (for example, use `ProjectionFailedException` rather than `ProjectionListenerException`) | [invariant] | WR-cascade-dotnet S-4 merge-readiness review |
+| R-11 | Do not place comments into code; they become stale and provide outdated guidance | [invariant] | WR-cascade-dotnet S-3 |
 
 ## 3. Operating playbook [core]
 
