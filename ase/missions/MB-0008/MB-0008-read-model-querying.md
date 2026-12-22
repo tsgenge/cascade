@@ -2,10 +2,10 @@
 id: MB-0008
 title: Read model querying — storage-neutral query handlers
 version: 2
-status: draft
+status: approved
 owner: Tim Genge
 approver: Tim Genge
-approved:
+approved: 2026-12-22
 risk_tier: high
 mentorship: ase/missions/MB-0008/mentorship/MP-MB-0008.md
 mentorship_packs:
@@ -215,3 +215,4 @@ created: 2026-12-22
 |---|---|---|---|
 | 1 | 2026-12-22 | Initial | — |
 | 2 | 2026-12-22 | Owner-directed draft revision after hostile review: corrected the greenfield baseline; fixed `Guid` keys; moved physical persistence/mapping to providers; added SQL Server 2025 and dual-provider integration tests; defined filter, paging, scope, and notification semantics; hardened public API, packaging, and evidence requirements | — |
+| 2 | 2026-12-22 | Status `draft` → `approved` on Tim Genge's explicit instruction "Please approve the mission brief and prepare (continuity pack) to execute under another agent." Mission mentorship pack activated; execution held for the receiving agent | — |
