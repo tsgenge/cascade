@@ -33,7 +33,7 @@ created: 2026-12-23
 - **Non-negotiable constraints:**
   - The in-scope production assemblies are exactly: `CascadeEsdm.Contracts`, `CascadeEsdm.SharedKernel.Abstractions`, `CascadeEsdm.SharedKernel`, `CascadeEsdm.WriteModel.Abstractions`, `CascadeEsdm.WriteModel`, `CascadeEsdm.ReadModel.Abstractions`, `CascadeEsdm.ReadModel`, `CascadeEsdm.DistributedLocks`, `CascadeEsdm.Logging.ApplicationInsights`, `CascadeEsdm.Logging.OpenTelemetry`, `CascadeEsdm.Messaging.AzureServiceBus`, `CascadeEsdm.SignalR`, `CascadeEsdm.Storage.Azure`, `CascadeEsdm.Storage.CosmosDb`, and `CascadeEsdm.Storage.SqlServer`.
   - Every in-scope assembly must appear in the merged coverage measurement; an absent assembly is a failing result, not an implicit pass.
-  - Line coverage is calculated as covered coverable lines divided by valid coverable lines for each assembly after merging coverage from the complete Release test run.
+  - Line coverage is calculated as covered coverable lines divided by valid coverable lines for each assembly after merging coverage from the complete Release test run. The comparison is exact (`covered / valid >= 0.95`); displayed percentages may be rounded for readability, but rounding must never make a below-target assembly pass.
   - Test projects and fixture domains under `tests/` remain excluded from the production denominator.
   - Production changes, if any are needed for testability, must be internal, behavior-preserving, and minimally scoped. Any public API, persisted/wire format, security-relevant, or behavioral change stops the mission for consultation.
   - Local measurement and PR validation must use the same scope list, target, and pass/fail semantics.
@@ -52,7 +52,6 @@ created: 2026-12-23
   - The measurement harness requires a new external dependency, a new coverage service, or a change to package/dependency shape.
   - An assembly is absent from measurement because it is never referenced or loaded by any test project and the remedy is not test-only.
   - Existing integration infrastructure cannot exercise a provider honestly, or would require new external cloud resources.
-  - The 95% target is mathematically or operationally unstable for very small assemblies and requires an explicit rounding/policy decision.
 
 ## 3. Success criteria [core]
 
@@ -61,7 +60,7 @@ created: 2026-12-23
   - Deterministic coverage measurement/merge/threshold tooling needed to evaluate the exact production scope.
   - PR validation enforcement of the 95% per-assembly line-coverage target.
   - Internal, behavior-preserving production testability corrections only where no honest test-only alternative exists.
-  - Documentation or AI-context updates required by invariant R-8 if shipped behavior or documented public workflows change.
+  - Documentation updates required by invariant R-8 if shipped behavior or documented public workflows change.
 - **Out of scope:**
   - Tooling assemblies: `CascadeEsdm.EventExtractor`, `CascadeEsdm.AIContext`, and `CascadeEsdm.Testing`.
   - Test projects, fixture domains, generated output, package publishing, release automation, and branch-coverage enforcement.
@@ -167,7 +166,7 @@ created: 2026-12-23
 - **Allowed decisions:**
   - Test placement, naming, data builders, assertion style, and mocking approach within existing neighboring conventions.
   - Coverage gap ordering and batching, provided mission checkpoints and evidence remain current.
-  - Whether to add test-only helper types/projects under `tests/`; any new project must satisfy repository project registration invariants and must not become a measured production assembly.
+  - Whether to add test-only helper types under existing `tests/` projects; test helpers must not become measured production assemblies.
   - Implementation shape of the deterministic coverage measurement and threshold harness, provided it uses already-available platform/tooling or a repo-owned script and remains identical locally and in PR validation.
   - Internal non-behavioral testability refactors only after documenting why a test-only approach is insufficient; stop if the change becomes behavioral or public.
 - **Must escalate** (decision → target role):
@@ -178,11 +177,12 @@ created: 2026-12-23
   - Any security-relevant change → repo owner (WR-cascade-dotnet T-5)
   - Any request to exclude production code from coverage, lower/round the target differently, count tooling/test code, or treat an absent assembly as passing → repo owner
   - Any need for new cloud resources, credentials, paid services, or replacement of existing local emulator/container strategy → repo owner
+  - Creation of a new test project or any project-registration/pack-list change whose treatment is ambiguous under MP-cascade-core R-6 → repo owner
 - **Forbidden actions:**
   - Adding `ExcludeFromCodeCoverage` or equivalent filters to production-scope code.
   - Deleting, skipping, weakening, or emptying meaningful tests to improve pass rate or runtime.
   - Adding assertionless or intentionally vacuous tests merely to touch lines.
-  - Changing production behavior, public API, namespaces, serialized/wire shapes, security behavior, package versions, or release configuration.
+  - Changing production behavior, public API, namespaces, serialized/wire shapes, security behavior, package versions, or package release/publish configuration.
   - Publishing packages, force-pushing/history rewrite, committing secrets, or committing `bin/`, `obj/`, `artifacts/`, or `local-feed/` output.
 - **Stop conditions:** any T-n trigger; the target cannot be reached without forbidden coverage gaming; the measurement cannot be made deterministic; Docker/Testcontainers infrastructure is unavailable for required evidence; production behavior must change; or required checks remain red after reasonable fix attempts.
 - **Consult triggers:** WR-cascade-dotnet T-1 through T-5 plus the mission-specific exclusion, rounding, absent-assembly, external-service, low-value-test, and measurement-instability escalations above.
