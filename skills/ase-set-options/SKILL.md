@@ -14,6 +14,7 @@ Options belong to the repo where the agent is working. Resolve each skill folder
 | Option | Declared by | Values |
 |---|---|---|
 | Commit after each stage / ASE action (`commitAfterAseAction`) | all artifact skills (same list as `missionsPath`) | `true` \| `false`; unset behaves as `false` |
+| Human self-approval (`selfApproval`) | MB + MRP + RR | `true` (default, solo-friendly) lets the same human hold approval roles; `false` requires separate humans. Never permits agent approval or changes challenge rules |
 | Path for core mentorship packs (`mentorshipPackPath`) | `ase-mission-brief`, `ase-mentorship-pack` | repo-relative path, e.g. `docs/constitution` |
 | Path for core workflow runbooks (`workflowRunbookPath`) | `ase-mission-brief`, `ase-workflow-runbook` | repo-relative path, e.g. `docs/runbooks` |
 | Mission artifact root (`missionsPath`) | all artifact skills: `ase-mission-brief`, `ase-mentorship-pack`, `ase-workflow-runbook`, `ase-merge-readiness`, `ase-continuity-pack`, `ase-consultation-request`, `ase-resolution-record` | repo-relative path, default `ase/missions` |
@@ -40,7 +41,7 @@ Path options are repo-level settings declared by more than one skill so each ski
 4. **Write options files.** For each skill, group its options into one `references/options.json` inside that skill's folder:
    - If the skill folder already exists, write `references/options.json` inside it, preserving any existing keys the human did not change.
    - If the skill folder does not exist in the repo, create it under the repo's skills directory (e.g. `skills/`) containing only `references/options.json`. Do not create `SKILL.md` or other skill files; the options file pre-seeds the skill for whenever it is installed. When installing the skill later, merge its folder contents without deleting `references/`.
-   - Option keys: `commitAfterAseAction` (all artifact skills); `mentorshipPackPath` (MB + mentorship-pack); `workflowRunbookPath` (MB + workflow-runbook); `missionsPath` (all seven artifact skills); `createPrAtMergeReadiness` and `mergePrOnAccept` (MRP).
+   - Option keys: `commitAfterAseAction` (all artifact skills); `selfApproval` (MB + MRP + RR, default `true`); `mentorshipPackPath` (MB + mentorship-pack); `workflowRunbookPath` (MB + workflow-runbook); `missionsPath` (all seven artifact skills); `createPrAtMergeReadiness` and `mergePrOnAccept` (MRP).
    - When writing a path option, ensure the directory exists in the repo; if it does not, create it (add a `.gitkeep` if it would otherwise be empty) so the configured path always resolves.
 5. **Confirm.** Show the human the final contents of every file written and list any options still unset.
 

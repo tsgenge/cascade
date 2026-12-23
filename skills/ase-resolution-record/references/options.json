@@ -1,4 +1,5 @@
 {
   "commitAfterAseAction": true,
+  "selfApproval": true,
   "missionsPath": "ase/missions"
 }

@@ -43,6 +43,7 @@ Create `WR-MB-NNNN` only when the mission needs gates, checks, triggers, or stag
 
 ## Rules
 
+- Define risk tiers by observable touch sets, change classes and consequences. The highest matching definition wins; provide an uncertainty rule that asks the human rather than defaulting to low.
 - Every escalation trigger has a condition, target role, risk tier, and urgency.
 - Every stage lists its required outputs (which packs, and which fields must be filled).
 - Define baseline readiness in section 8, including testable code-complete and merge-ready conditions. Higher levels build on earlier ones. Identify any reviewer condition separately from technical requirements. State whether an active RR can defer a partial or unverified AC. Use `incomplete` below code-complete.

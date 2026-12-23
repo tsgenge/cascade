@@ -1,5 +1,6 @@
 {
   "commitAfterAseAction": true,
+  "selfApproval": true,
   "createPrAtMergeReadiness": true,
   "mergePrOnAccept": true,
   "missionsPath": "ase/missions"
