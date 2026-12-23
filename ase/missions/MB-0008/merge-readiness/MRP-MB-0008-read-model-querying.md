@@ -10,32 +10,29 @@ mentorship_packs:
 resolutions:
   - RR-MB-0008-01
   - RR-MB-0008-02
-readiness: code-complete
+  - RR-MB-0008-03
+readiness: merge-ready
 branch: mb-0008-read-model-querying
 reviewed_commit: be42168a43bc6a21fd4714bd55d3f9dab682fc1a
 pr: https://github.com/tsgenge/cascade/pull/47
 risk_tier: high
 created: 2026-12-22
-review_outcome: pending
-review_resolution: none
+review_outcome: accepted
+review_resolution: RR-MB-0008-03
 ---
 
 # MRP-MB-0008: Read model querying — storage-neutral query handlers
 
 ## Summary [core]
 
-Code-complete after review rework: all 16 acceptance properties have fresh passing local evidence on implementation commit `be42168a43bc6a21fd4714bd55d3f9dab682fc1a`. The first review round was correctly judged `changes required`; RR-MB-0008-02 records that decision, and the resubmitted work corrects per-registration override isolation, Cosmos missing-item/infrastructure classification, nullable open range boundaries, decimal precision fidelity, and AC-3 execution-context evidence. A post-PR CI failure exposed a Cosmos emulator readiness race in the test harness; `be42168a43bc6a21fd4714bd55d3f9dab682fc1a` corrects the wait to probe the emulator HTTPS endpoint rather than the premature `Started` log line, with no production behavior change.
-
-Final gates are green: C-1 Release build has 0 warnings/0 errors; C-2 passes 816/816 tests (Contracts 127, EventExtractor 100, SharedKernel 13, ReadModel 283, WriteModel 293); high-risk C-4 `build-local.ps1 -Version 1.0.0-mb0008rr03` passes restore, the same 816 tests, and all 18 scripted package pack steps. PR #47 CI also passes on the reviewed head. Focused review evidence adds 74/74 unit regression tests, 44/44 real Cosmos/SQL Server query integration tests, 26/26 query-configuration tests, and 12/12 projection-persistence regressions.
-
-Decision needed: fresh repo-owner judgment of `accept`, `changes required`, or `reject` for commit `be42168a43bc6a21fd4714bd55d3f9dab682fc1a`. Particular review attention is requested for the deliberate POC public API removals, the RR-authorised additive Cosmos view payload correction, the new SQL Server package/dependency surface, the conservative cross-provider decimal digit contract, and the execution-enriched AST design used to satisfy AC-3 literally.
+Merge-ready and accepted: repo owner Tim Genge judged the resubmitted round `accept` ("Approve the MRP for MB-0008, and complete the PR. All good."), recorded in RR-MB-0008-03. All 16 acceptance properties have passing evidence; 0 fail, partial, or unverified. Final gates are green: C-1 Release build 0 warnings/0 errors, C-2 816/816 tests, high-risk C-4 package pipeline green, and PR validation green on accepted head `5bf6cb10f6f1f71a69e8ddaab864ec67d563c3ff`. No open risks beyond the deliberately accepted POC-surface residuals noted in section 9; no decisions remain outstanding. Mission artifacts are closed with this acceptance and PR #47 is completed through the normal repository merge.
 
 ## Review history [core]
 
 | Reviewed commit | Reviewer | Date | Judgment | Resolution Record | Blocker or disposition |
 |---|---|---|---|---|---|
 | f86585d1c83fd5388f442b9067cba5866cfdcd76 | Tim Genge / challenger review | 2026-12-23 | changes-required | RR-MB-0008-02 | rework completed in `76e012bbf0217b0926d602ae6c28cf008e4909c6`; final CI harness correction included in `be42168a43bc6a21fd4714bd55d3f9dab682fc1a` |
-| be42168a43bc6a21fd4714bd55d3f9dab682fc1a | pending | pending | pending | none | awaiting explicit repo-owner merge-readiness judgment on the corrected round |
+| be42168a43bc6a21fd4714bd55d3f9dab682fc1a | Tim Genge / repo owner | 2026-12-23 | accepted | RR-MB-0008-03 | final acceptance gates passed; acceptance covers PR head `5bf6cb10f6f1f71a69e8ddaab864ec67d563c3ff` (post-review delta limited to a zero-content file rename and the owner-directed MP-cascade-core invariant); mission closed and PR #47 completed per the acceptance direction |
 
 ## 1. Scope-to-proof map [core]
 
