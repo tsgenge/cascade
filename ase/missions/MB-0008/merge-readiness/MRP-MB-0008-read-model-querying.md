@@ -13,7 +13,7 @@ resolutions:
 readiness: code-complete
 branch: mb-0008-read-model-querying
 reviewed_commit: 76e012bbf0217b0926d602ae6c28cf008e4909c6
-pr: pending
+pr: https://github.com/tsgenge/cascade/pull/47
 risk_tier: high
 created: 2026-12-22
 review_outcome: pending
@@ -187,7 +187,7 @@ evidence:
 
 - **Blast radius:** broad read-query public surface replacement; Cosmos projection persistence/query execution; new SQL Server provider; projection composition row-location contracts; logical notification-group source; package graph.
 - **Backward compatibility:** external POC query-consumer compatibility is intentionally not preserved because the brief authorises replacement. Projection/event/message wire formats are unchanged. Cosmos stable document envelope semantics are preserved; concrete view properties are additive and old rows remain readable under RR-MB-0008-01. Existing notification-group deterministic values are preserved by scope equality tests. `ClientPermissions` remains an untouched stub.
-- **Rollout steps:** review the diff and this MRP; if accepted, record acceptance, close the mission artifacts, push/open PR if desired, allow PR validation to run, and merge through the normal repository process. No data migration or package publish is part of this mission.
+- **Rollout steps:** review the diff and this MRP in PR #47; if accepted, record acceptance, close the mission artifacts, push the closure commit to the PR branch, allow PR validation to run, and merge through the normal repository process. No data migration or package publish is part of this mission.
 - **Rollback plan:** revert implementation commits `f86585d1c83fd5388f442b9067cba5866cfdcd76` and `76e012bbf0217b0926d602ae6c28cf008e4909c6` plus the merge-readiness artifact commits if regression is discovered before merge. After merge, rollback requires owner direction because the POC query surface replacement is broad.
 - **Open risks:** no unresolved technical blockers. Residual review risk is deliberate: the owner must consciously accept the POC API removals, additive Cosmos payload correction, new production package/dependency surface, `Testcontainers.MsSql` package-name interpretation, conservative decimal digit contract, and execution-enriched AST design.
 
