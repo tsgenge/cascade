@@ -2,7 +2,7 @@
 id: MB-0008
 title: Read model querying — storage-neutral query handlers
 version: 2
-status: active
+status: done
 owner: Tim Genge
 approver: Tim Genge
 approved: 2026-12-22
@@ -15,6 +15,8 @@ mission_runbook: none
 continuity_pack: ase/missions/MB-0008/continuity/CP-MB-0008.md
 resolutions:
   - RR-MB-0008-01
+  - RR-MB-0008-02
+  - RR-MB-0008-03
 created: 2026-12-22
 ---
 
@@ -219,3 +221,4 @@ created: 2026-12-22
 | 2 | 2026-12-22 | Status `draft` → `approved` on Tim Genge's explicit instruction "Please approve the mission brief and prepare (continuity pack) to execute under another agent." Mission mentorship pack activated; execution held for the receiving agent | — |
 | 2 | 2026-12-22 | Status `approved` → `active` on Tim Genge's explicit instruction "Execute mission brief MB-0008." Execution started | — |
 | 2 | 2026-12-22 | CRP-MB-0008-01 resolved through RR-MB-0008-01: Cosmos typed additive view serialization correction authorised | RR-MB-0008-01 |
+| 2 | 2026-12-23 | Status `active` → `done` on final MRP acceptance. Tim Genge judged the resubmitted MRP-MB-0008 round `accept` ("Approve the MRP for MB-0008, and complete the PR. All good."). Delivery reference: PR https://github.com/tsgenge/cascade/pull/47 on branch `mb-0008-read-model-querying`, accepted head `5bf6cb10f6f1f71a69e8ddaab864ec67d563c3ff` plus closure commit | RR-MB-0008-03 |
