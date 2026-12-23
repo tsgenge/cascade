@@ -5,7 +5,7 @@ scope: cross-cutting
 applies_to: all
 summary: How the Cascade ESDM .NET solution is structured, built, tested, and packaged; global invariants for any change.
 parent: none
-version: 4
+version: 5
 status: active
 owner: Tim Genge
 ---
@@ -50,6 +50,7 @@ Rules are tagged `[invariant]` (must hold) or `[preference]` (guides trade-offs)
 | R-9 | `CascadeEsdm.Contracts` is referenced explicitly only by `CascadeEsdm.SharedKernel.Abstractions`; downstream packages consume it transitively and MUST NOT add explicit Contracts references without a documented reason | [invariant] | WR-cascade-dotnet C-3 |
 | R-10 | Custom failure exception type names must communicate the function that failed rather than the host or endpoint that observed it, so telemetry and exception chains carry functional context (for example, use `ProjectionFailedException` rather than `ProjectionListenerException`) | [invariant] | WR-cascade-dotnet S-4 merge-readiness review |
 | R-11 | Do not place comments into code; they become stale and provide outdated guidance | [invariant] | WR-cascade-dotnet S-3 |
+| R-12 | When a file is named for the interface, class, or interface/implementation pair it contains, renaming those types must include renaming the file so the filename continues to match the primary type name; for an interface/implementation pair, the implementation class name is primary | [invariant] | WR-cascade-dotnet S-4 merge-readiness review |
 
 ## 3. Operating playbook [core]
 
@@ -101,3 +102,4 @@ Rules are tagged `[invariant]` (must hold) or `[preference]` (guides trade-offs)
 | 2 | 2026-12-08 | Added `src/contracts/` to map; new R-9 (Contracts referenced only by SharedKernel.Abstractions, transitive flow downstream); updated stale patterns pointer | RR-0001 | Tim Genge |
 | 3 | 2026-12-08 | Tech-stack line notes `CascadeEsdm.ReadModel` `net10.0`-only exception (net8.0 target dropped) | MB-0004 | Tim Genge |
 | 4 | 2026-12-21 | Added R-10 requiring custom failure exception type names to identify the failed function rather than the observing host or endpoint, preserving functional context in telemetry and exception chains | [PR #44 review comment](https://github.com/tsgenge/cascade/pull/44#discussion_r5001766155) | Tim Genge |
+| 5 | 2026-12-23 | Added R-11 prohibiting code comments and R-12 requiring file renames when the primary contained interface/class or interface/implementation pair is renamed | Tim Genge direct instructions during MB-0008/PR #47 review | Tim Genge |
