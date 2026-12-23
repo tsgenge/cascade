@@ -6,7 +6,8 @@ status: draft            # draft | approved | active | paused | done | supersede
 owner: <accountable human>
 approver: <approving human>
 approved: <YYYY-MM-DD>
-risk_tier: low           # low | medium | high (as defined in the Workflow Runbook)
+risk_tier: <low | medium | high>  # highest matching runbook/MP definition; never default to low
+challenge_status: pending # not-required for low; pending | satisfied for medium/high
 mentorship: <missionsPath>/MB-0000/mentorship/MP-MB-0000.md   # focused pack the agent loads
 mentorship_packs:        # source packs it was derived from (its `sources`)
   - MP-<slug>@<version>
@@ -34,6 +35,15 @@ created: <YYYY-MM-DD>
 - **Checkpoints:**
   1.
 - **Slow-mode triggers / decision boundaries:**
+
+### Risk basis and challenge analysis [core]
+
+- **Risk-tier basis:** <!-- cite the highest matching runbook/MP definitions; do not default to low -->
+<!-- Low: optional (`not-required`). Medium: required; another model is recommended. High: requires a different model or a human other than the change author. Ask: “What is the strongest reason this brief is wrong? Which assumption or alternative could invalidate it? What evidence would change the recommendation?” -->
+
+| Version | Challenger | Model | Counterargument, assumptions and evidence checked | Disposition / residual risk |
+|---|---|---|---|---|
+| | | | | |
 
 ## 3. Success criteria [core]
 
@@ -93,9 +103,9 @@ created: <YYYY-MM-DD>
 
 Record approved decisions with version and RR, editorial corrections with version and reason, and status events with actor and date at the current version. Include the delivery reference on acceptance.
 
-| Version | Date | Change | Resolution Record |
-|---|---|---|---|
-| 1 | | Initial | — |
+| Version | Date | Change | Author | Model | Resolution Record |
+|---|---|---|---|---|---|
+| 1 | | Initial | | | — |
 
 <!-- If continuity_pack is "inline", append:
 ## Current State

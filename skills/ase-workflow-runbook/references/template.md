@@ -7,10 +7,10 @@ owner: <human>
 applies_to: <repos / paths / change classes>
 mission: none            # mission runbooks only: MB-NNNN
 parent: none             # mission runbooks only: WR-<slug>@<version> this deviates from
-risk_tiers:              # definitions used by Mission Briefs and packs
+risk_tiers:              # observable touch-set/change-class definitions; highest match wins
   low: <definition>
   medium: <definition>
-  high: <definition>
+  high: <definition>       # include how uncertainty is escalated, never silently lowered
 ---
 
 # WR-<slug>: <title>
@@ -31,7 +31,7 @@ risk_tiers:              # definitions used by Mission Briefs and packs
 
 ## 1. Entry gate [core]
 
-- [ ] Mission Brief active (`status: active`)
+- [ ] Mission Brief active (`status: active`) and current required challenge satisfied
 - [ ] Repo runbook active at the brief's version, mission delta active with matching parent if present
 - [ ] Active mission mentorship pack loaded and sources checked for version and status changes
 - [ ] Governing RRs active, affected path free of pending decisions

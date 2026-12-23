@@ -4,9 +4,10 @@ mission: MB-0000
 mission_version: 1
 status: open             # open | closed (final acceptance or mission supersession)
 updated: <YYYY-MM-DDThh:mm>
-reset_reason: handoff     # handoff | compaction | agent-swap | end-of-day | consult-pending | other
+reset_reason: handoff     # handoff | compaction | agent-swap | end-of-day | consult-pending | challenge-pending | other
 owner: <owner of the next action>
 pending_consults: []     # open and answered CRP IDs, including those awaiting RR approval
+pending_challenges: []   # MB/MRP IDs at the version or commit awaiting required challenge
 resolutions: []           # RR IDs relied on
 pending_execution: []    # active RR IDs with unfinished or unverified mission work
 ---
@@ -53,4 +54,4 @@ pending_execution: []    # active RR IDs with unfinished or unverified mission w
 - **Reset reason:**
 - **Owner of next action:**
 - **Risk notes:**
-- **Routing hints:** <!-- if consults are pending: CRP IDs, target roles, urgency -->
+- **Routing hints:** <!-- pending CRPs and challenges: ID@revision, target role/model, urgency -->

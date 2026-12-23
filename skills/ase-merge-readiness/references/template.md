@@ -12,7 +12,8 @@ readiness: incomplete    # incomplete | code-complete | merge-ready | integratio
 branch: <delivery branch>
 reviewed_commit: <implementation SHA>
 pr: pending              # pending | PR URL
-risk_tier: low
+risk_tier: <low | medium | high>  # current highest tier after checking the delivered diff
+challenge_status: pending # not-required for low; pending | satisfied for medium/high
 created: <YYYY-MM-DD>
 review_outcome: pending  # pending | accepted | changes-required | rejected
 review_resolution: none  # none | RR ID for this round
@@ -22,7 +23,7 @@ review_resolution: none  # none | RR ID for this round
 
 ## Summary [core]
 
-<!-- At most 5 lines: readiness, AC status counts, open risks, decisions needed. -->
+<!-- At most 5 lines: readiness, AC status counts, challenge status, open risks, decisions needed. -->
 
 ## Review history [core]
 
@@ -59,6 +60,14 @@ review_resolution: none  # none | RR ID for this round
 - **What was done:**
 - **Why this approach:**
 - **Alternatives considered and why rejected:**
+
+### Case Against Merge [core]
+
+<!-- Low: optional (`not-required`). Medium: required; another model is recommended. High: requires a different model or a human other than the change author. Ask: “What is the strongest reason this should not merge? Which AC or evidence could be wrong or missing? What failure remains untested?” -->
+
+| Reviewed commit | Challenger | Model | Counterargument, missing ACs and evidence checked | Disposition / residual risk |
+|---|---|---|---|---|
+| | | | | |
 
 ## 5. Plan ledger [extend]
 
@@ -113,3 +122,11 @@ evidence:
 - **Compatibility notes:**
 - **Recommended sequencing:**
 - **Flags:**
+
+## 12. Revision history [core]
+
+<!-- Record the pack author for each revision; use the exact model ID or unknown. -->
+
+| Reviewed commit | Date | Pack change | Author | Model |
+|---|---|---|---|---|
+| | | | | |

@@ -14,6 +14,7 @@ On first invoke in a repo, read this skill's own `references/options.json` (the 
 Once set, apply the options throughout:
 
 - `commitAfterAseAction: true` — commit after each completed workflow step and each ASE action (draft saved, pack formed, approval recorded, stage gate passed), with a message naming the artifact. `false` or unset (`null`) — leave changes uncommitted unless the human asks. Every ASE skill reads this option from its own `references/options.json`; `ase-set-options` keeps the values in sync.
+- `selfApproval: true` or unset — the same human may be owner and approver; `false` requires different humans. This never permits agent approval and does not change the risk-tier challenge rules. Stricter Mentorship Pack governance still wins.
 - `mentorshipPackPath` — the directory holding source Mentorship Packs; replaces `docs/constitution` everywhere below.
 - `workflowRunbookPath` — the directory holding repo Workflow Runbooks; replaces `docs/runbooks` everywhere below.
 - `missionsPath` — the directory holding mission folders (`MB-NNNN/`); replaces `ase/missions` everywhere below. Default `ase/missions`.
@@ -54,7 +55,16 @@ On explicit owner supersession, hold execution and identify the successor. Obtai
    - No `OPEN:` items remain, unless the human explicitly accepts them.
    - The mission pack exists, the Touch set field names the files/modules, domains, and change classes used for selection, every touch-set path was matched against source pack `applies_to`, and every excluded invariant has a reason.
    - `runbook:` names an active repo runbook at `ID@version`; `mission_runbook:` is either `none` or a WR-MB-NNNN file whose deviations are listed for approval.
-6. **Approval.** Show the objective, ACs, envelope, open items, mentorship selection (included sources, excluded invariants, load-on-demand conditions) and any mission runbook deviations. Require explicit approval naming this brief. For “looks good”, “go”, or ambiguous ACs, ask before changing status. Record `approver` and `approved` date, set the brief to `approved` and activate the mission pack and any approved mission runbook. Record the approval in section 8. Wait for an explicit execution order unless given together.
+   - The risk-tier basis is recorded and the challenge gate below is satisfied or not required.
+6. **Approval.** Show the objective, ACs, envelope, open items, mentorship selection (included sources, excluded invariants, load-on-demand conditions), mission runbook deviations, risk-tier basis and challenge disposition. Check the approver against `selfApproval`. Require explicit approval naming this brief. For “looks good”, “go”, or ambiguous ACs, ask before changing status. Record `approver` and `approved` date, set the brief to `approved` and activate the mission pack and any approved mission runbook. Record the approval in section 8. Wait for an explicit execution order unless given together.
+
+## Risk-tier challenge
+
+- Derive the tier from the active runbook and Mentorship Packs using the touch set and change classes. Record the matching definitions; the highest applicable tier wins. If the match is unclear, hold and ask rather than defaulting to `low`.
+- **Low:** set `challenge_status: not-required`; challenge is optional. **Medium:** require a challenge row for the current version and recommend a different model with: “You should use a different model to perform challenge analysis.” The same model may complete it. **High:** require a challenge model different from the challenged change row's model, or a human other than that row's author. Unknown model identity cannot prove a different-model challenge; ask for it and never guess.
+- A challenge asks for the strongest counterargument, a viable alternative, questionable assumptions and evidence that would change the recommendation. It may find no objection, but must name what it checked. Record objections, dispositions and residual risk; route decision-bearing changes through CRP/RR. When using another model, provide the template prompt and retain its returned analysis; never claim a challenge that was not obtained.
+- Record challenger, exact model (`n/a` for a human, `unknown` only when unavailable) and brief version in the challenge row. Add author/model to every section 8 change row. Keep initial medium/high briefs `draft` while challenge is `pending`; after approval, hold the affected execution or acceptance instead of rewinding lifecycle status.
+- On a decision-bearing revision or tier increase, preserve prior challenge rows and reset the current gate to `pending`. Mirror outstanding challenges in an active CP. Legacy medium/high briefs without challenge metadata must satisfy the gate before approval, resume or acceptance; closed briefs stay frozen.
 
 ## Changing an approved brief
 
@@ -66,7 +76,7 @@ On explicit owner supersession, hold execution and identify the successor. Obtai
 
 ## Executing against a brief (agent)
 
-**Activation.** When the human orders execution of an `approved` brief, set `status: active` and add a non-decision row to section 8 (`Execution started`) before starting work. Do not start work while the brief is still `approved`.
+**Activation.** When the human orders execution of an `approved` brief, first require its current challenge to be `satisfied` or `not-required`. Set `status: active` and add a non-decision row to section 8 (`Execution started`) before starting work. Do not start work while the brief is still `approved` or required challenge is pending.
 
 1. Read the brief, mission mentorship pack, repo runbook and any mission runbook. On resume follow `ase-continuity-pack` before acting. A pending RR requires explicit authority for that decision even when the mission is active.
 2. Pass the runbook entry gate (repo runbook, then mission runbook if present).

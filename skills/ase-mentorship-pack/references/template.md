@@ -35,7 +35,7 @@ Rules are tagged `[invariant]` (must hold) or `[preference]` (guides trade-offs)
 
 | ID | Rule | Priority | Enforced via |
 |---|---|---|---|
-| R-1 | | [invariant|preference] | WR-<slug> T-# / check / none |
+| R-1 | | [invariant] | WR-<slug> T-# / check / none |
 
 ## 3. Operating playbook [core]
 
