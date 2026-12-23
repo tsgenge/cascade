@@ -37,6 +37,17 @@ public class SharedInfrastructureTests
         operation.Should().NotBeNull();
     }
 
+
+    [Fact]
+    public void NoopTelemetryLogger_AddCustomEvent_DoesNotThrow()
+    {
+        var logger = new NoopTelemetryLogger(NullLogger<NoopTelemetryLogger>.Instance);
+
+        var act = () => logger.AddCustomEvent("coverage", new Dictionary<string, string> { ["assembly"] = "shared" });
+
+        act.Should().NotThrow();
+    }
+
     [Fact]
     public void NoopDisposable_Dispose_DoesNotThrow()
     {
