@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CascadeEsdm.SharedKernel.Infrastructure.Storage;
 using CascadeEsdm.Storage.CosmosDb;
+using DotNet.Testcontainers.Builders;
 using Microsoft.Azure.Cosmos;
 using Testcontainers.CosmosDb;
 using CascadeEsdm.ReadModel.Tests.FunctionalTests.Querying;
@@ -11,7 +12,19 @@ public sealed class CosmosContainerFixture : IAsyncLifetime
 {
     public const string DatabaseName = "cascade";
 
-    private readonly CosmosDbContainer _container = new CosmosDbBuilder("mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:latest").Build();
+    private readonly CosmosDbContainer _container = new CosmosDbBuilder("mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:latest")
+        .WithWaitStrategy(Wait.ForUnixContainer()
+            .UntilHttpRequestIsSucceeded(
+                request => request
+                    .ForPort(8081)
+                    .ForPath("/_explorer/emulator.pem")
+                    .UsingTls()
+                    .UsingHttpMessageHandler(new HttpClientHandler
+                    {
+                        ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+                    }),
+                strategy => strategy.WithTimeout(TimeSpan.FromMinutes(3))))
+        .Build();
     public CosmosClient Client { get; private set; } = null!;
     public string ConnectionString { get; private set; } = string.Empty;
     public CosmosClientOptions ClientOptions { get; private set; } = null!;

@@ -28,7 +28,16 @@ public sealed class SharedContainerFixture : IAsyncLifetime
 
         _cosmosContainer = new CosmosDbBuilder("mcr.microsoft.com/cosmosdb/linux/azure-cosmos-emulator:latest")
             .WithWaitStrategy(Wait.ForUnixContainer()
-                .UntilMessageIsLogged("Started", strategy => strategy.WithTimeout(TimeSpan.FromMinutes(1))))
+                .UntilHttpRequestIsSucceeded(
+                    request => request
+                        .ForPort(8081)
+                        .ForPath("/_explorer/emulator.pem")
+                        .UsingTls()
+                        .UsingHttpMessageHandler(new HttpClientHandler
+                        {
+                            ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+                        }),
+                    strategy => strategy.WithTimeout(TimeSpan.FromMinutes(3))))
             .Build();
 
         _serviceBusContainer = new ServiceBusBuilder("mcr.microsoft.com/azure-messaging/servicebus-emulator:latest")
