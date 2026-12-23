@@ -61,18 +61,18 @@ public sealed record QueryPattern
 
 public sealed record QueryRange<T> : IEmptyQueryRange
 {
-    private QueryRange(T? lower, T? upper, bool hasLower, bool hasUpper)
+    private QueryRange(T? lower, T? upper, bool includeLower, bool includeUpper)
     {
-        if (hasLower && hasUpper && Comparer<T>.Default.Compare(lower!, upper!) > 0)
+        HasLower = includeLower && lower is not null;
+        HasUpper = includeUpper && upper is not null;
+        if (HasLower && HasUpper && Comparer<T>.Default.Compare(lower!, upper!) > 0)
             throw new ArgumentException("The lower range boundary cannot be greater than the upper boundary.");
 
         Lower = lower;
         Upper = upper;
-        HasLower = hasLower;
-        HasUpper = hasUpper;
     }
 
-    public QueryRange(T lower, T upper)
+    public QueryRange(T? lower, T? upper)
         : this(lower, upper, true, true)
     {
     }
@@ -88,17 +88,17 @@ public sealed record QueryRange<T> : IEmptyQueryRange
         return new QueryRange<T>(default, default, false, false);
     }
 
-    public static QueryRange<T> From(T lower)
+    public static QueryRange<T> From(T? lower)
     {
         return new QueryRange<T>(lower, default, true, false);
     }
 
-    public static QueryRange<T> UpTo(T upper)
+    public static QueryRange<T> UpTo(T? upper)
     {
         return new QueryRange<T>(default, upper, false, true);
     }
 
-    public static QueryRange<T> Between(T lower, T upper)
+    public static QueryRange<T> Between(T? lower, T? upper)
     {
         return new QueryRange<T>(lower, upper);
     }

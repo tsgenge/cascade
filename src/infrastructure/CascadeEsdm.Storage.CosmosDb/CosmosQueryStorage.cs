@@ -51,7 +51,10 @@ internal sealed class CosmosQueryStorage<TStorageModel> : IQueryStorage<TStorage
                 return DeserializeView(response.Resource.View);
             }
             catch (CosmosException ex) when (ex.StatusCode == HttpStatusCode.NotFound) {
-                return default;
+                if (await ContainerExistsAsync(token))
+                    return default;
+
+                throw;
             }
         }
 
@@ -119,6 +122,17 @@ internal sealed class CosmosQueryStorage<TStorageModel> : IQueryStorage<TStorage
         IndexedQueryPageRequest page, CancellationToken token = default)
     {
         throw new QueryCapabilityException("Cosmos query storage does not support indexed paging.");
+    }
+
+    private async Task<bool> ContainerExistsAsync(CancellationToken token)
+    {
+        try {
+            await _container.ReadContainerAsync(cancellationToken: token);
+            return true;
+        }
+        catch (CosmosException ex) when (ex.StatusCode == HttpStatusCode.NotFound) {
+            return false;
+        }
     }
 
     private static QueryDefinition CreateQueryDefinition(CosmosParameterisedQuery query)

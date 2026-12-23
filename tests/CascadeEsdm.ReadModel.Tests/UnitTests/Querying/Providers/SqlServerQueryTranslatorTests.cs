@@ -1,3 +1,4 @@
+using System.Data;
 using CascadeEsdm.ReadModel.Querying;
 using CascadeEsdm.ReadModel.ValueObjects;
 using CascadeEsdm.Storage.SqlServer;
@@ -127,6 +128,84 @@ public class SqlServerQueryTranslatorTests
 
         sql.Text.Should().Contain("N'$.urlValue'");
         sql.Text.Should().NotContain("N'$.uRLValue'");
+    }
+
+    [Fact]
+    public void CreateIndexedPage_WhenDecimalUsesDocumentedPrecision_PreservesItInTypedParametersAndOrdering()
+    {
+        var equality = 99999.0000000001m;
+        var lower = 1.0000000001m;
+        var upper = 2.0000000001m;
+        var predicate = new AndQueryPredicate([
+            new QueryComparison("Amount", QueryPredicateOperator.Equal, equality, typeof(decimal)),
+            new QueryComparison("Amount", QueryPredicateOperator.Range,
+                QueryRange<decimal>.Between(lower, upper), typeof(QueryRange<decimal>))
+        ]);
+        var query = CreateQuery(predicate, [
+            new QuerySortField("Amount", QuerySortDirection.Ascending, typeof(decimal)),
+            new QuerySortField("Id", QuerySortDirection.Ascending, typeof(Guid))
+        ]);
+
+        var sql = SqlServerQueryTranslator.CreateIndexedPage(query, new ViewScope("scope"), new IndexedQueryPageRequest(0, 10), out var count);
+
+        sql.Text.Should().Contain("TRY_CONVERT(decimal(38, 10), JSON_VALUE([Payload], N'$.amount'))");
+        var decimalParameters = sql.Parameters.Where(p => p.DbType == SqlDbType.Decimal).ToArray();
+        decimalParameters.Should().HaveCount(3);
+        decimalParameters.Should().OnlyContain(p => p.Precision == 38 && p.Scale == 10);
+        decimalParameters.Select(p => p.Value).Should().Equal(equality, lower, upper);
+        count.Parameters.Where(p => p.DbType == SqlDbType.Decimal).Should().HaveCount(3);
+    }
+
+    [Fact]
+    public void CreateIndexedPage_WhenDecimalHasMoreThanTenFractionalDigits_ThrowsValidationException()
+    {
+        var query = CreateQuery(new QueryComparison("Amount", QueryPredicateOperator.Equal,
+            1.00000000001m, typeof(decimal)));
+
+        var act = () => SqlServerQueryTranslator.CreateIndexedPage(query, new ViewScope("scope"), new IndexedQueryPageRequest(0, 10), out _);
+
+        act.Should().Throw<QueryValidationException>().WithMessage("*at most 10 fractional digits*");
+    }
+
+    [Fact]
+    public void CreateIndexedPage_WhenDecimalExceedsDocumentedDigitLimit_ThrowsValidationException()
+    {
+        var query = CreateQuery(new QueryComparison("Amount", QueryPredicateOperator.Equal,
+            999999.0000000001m, typeof(decimal)));
+
+        var act = () => SqlServerQueryTranslator.CreateIndexedPage(query, new ViewScope("scope"), new IndexedQueryPageRequest(0, 10), out _);
+
+        act.Should().Throw<QueryValidationException>().WithMessage("*15 total integer and fractional digits*");
+    }
+
+    [Fact]
+    public void CreateIndexedPage_WhenDecimalRangeBoundaryHasMoreThanTenFractionalDigits_ThrowsValidationException()
+    {
+        var query = CreateQuery(new QueryComparison("Amount", QueryPredicateOperator.Range,
+            QueryRange<decimal>.Between(1.00000000001m, 2m), typeof(QueryRange<decimal>)));
+
+        var act = () => SqlServerQueryTranslator.CreateIndexedPage(query, new ViewScope("scope"), new IndexedQueryPageRequest(0, 10), out _);
+
+        act.Should().Throw<QueryValidationException>().WithMessage("*at most 10 fractional digits*");
+    }
+
+    [Fact]
+    public void CreateIndexedPage_WhenNullableRangeBoundaryIsNull_OmitsThatComparison()
+    {
+        var upperOnly = CreateQuery(new QueryComparison("OptionalCount", QueryPredicateOperator.Range,
+            QueryRange<int?>.Between(null, 5), typeof(QueryRange<int?>)));
+        var lowerOnly = CreateQuery(new QueryComparison("OptionalCount", QueryPredicateOperator.Range,
+            QueryRange<int?>.Between(5, null), typeof(QueryRange<int?>)));
+
+        var upperSql = SqlServerQueryTranslator.CreateIndexedPage(upperOnly, new ViewScope("scope"), new IndexedQueryPageRequest(0, 10), out _);
+        var lowerSql = SqlServerQueryTranslator.CreateIndexedPage(lowerOnly, new ViewScope("scope"), new IndexedQueryPageRequest(0, 10), out _);
+
+        upperSql.Text.Should().NotContain(">= @__lower");
+        upperSql.Text.Should().Contain("<= @__upper");
+        upperSql.Parameters.Select(p => p.Value).Should().Contain(5);
+        lowerSql.Text.Should().Contain(">= @__lower");
+        lowerSql.Text.Should().NotContain("<= @__upper");
+        lowerSql.Parameters.Select(p => p.Value).Should().Contain(5);
     }
 
     [Fact]

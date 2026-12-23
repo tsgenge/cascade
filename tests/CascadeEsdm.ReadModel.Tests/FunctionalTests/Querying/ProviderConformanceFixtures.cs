@@ -17,6 +17,8 @@ public class ProviderConformanceView : IView
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public int Count { get; set; }
+    public int? OptionalCount { get; set; }
+    public decimal Amount { get; set; }
     public bool Active { get; set; }
     public Guid RelatedId { get; set; }
     public Guid AlternateKey { get; set; }
@@ -29,6 +31,8 @@ public sealed record ProviderConformanceItemAdded(
     string Name,
     string Description,
     int Count,
+    int? OptionalCount,
+    decimal Amount,
     bool Active,
     Guid RelatedId,
     string[] Tags) : IDomainEvent;
@@ -55,6 +59,7 @@ public class ProviderConformanceFilter : IIndexedPageFilter
     public string? Search { get; set; }
     public string? Tag { get; set; }
     public QueryRange<int>? CountRange { get; set; }
+    public QueryRange<int?>? OptionalCountRange { get; set; }
     public QueryPattern? NamePattern { get; set; }
     public bool? Active { get; set; }
 }
@@ -69,6 +74,7 @@ public class ProviderConformanceContinuousFilter : IContinuousPageFilter
     public string? Search { get; set; }
     public string? Tag { get; set; }
     public QueryRange<int>? CountRange { get; set; }
+    public QueryRange<int?>? OptionalCountRange { get; set; }
     public QueryPattern? NamePattern { get; set; }
     public bool? Active { get; set; }
 }
@@ -95,6 +101,7 @@ public sealed class ProviderConformanceQueryConfiguration
             .Filter(x => x.Search).StringContainsIn(x => x.Description, x => x.Name)
             .Filter(x => x.Tag).ArrayContainsIn(x => x.Tags)
             .Filter(x => x.CountRange).RangeOf(x => x.Count)
+            .Filter(x => x.OptionalCountRange).RangeOf(x => x.OptionalCount)
             .Filter(x => x.NamePattern).PatternIn(x => x.Name)
             .Filter(x => x.Active).EqualTo(x => x.Active)
             .OrderBy(x => x.Name);
@@ -111,6 +118,7 @@ public sealed class ProviderConformanceContinuousQueryConfiguration
             .Filter(x => x.Search).StringContainsIn(x => x.Description, x => x.Name)
             .Filter(x => x.Tag).ArrayContainsIn(x => x.Tags)
             .Filter(x => x.CountRange).RangeOf(x => x.Count)
+            .Filter(x => x.OptionalCountRange).RangeOf(x => x.OptionalCount)
             .Filter(x => x.NamePattern).PatternIn(x => x.Name)
             .Filter(x => x.Active).EqualTo(x => x.Active)
             .OrderBy(x => x.Name);
@@ -132,6 +140,8 @@ public static class ProviderConformanceRows
                 Name = "Alpha",
                 Description = "The MixedCase Alpha description",
                 Count = 1,
+                OptionalCount = 1,
+                Amount = 99999.0000000001m,
                 Active = true,
                 RelatedId = SharedRelatedId,
                 Tags = ["red", "small"]
@@ -143,6 +153,8 @@ public static class ProviderConformanceRows
                 Name = "alpha",
                 Description = "lower alpha description",
                 Count = 2,
+                OptionalCount = 2,
+                Amount = 99999.0000000002m,
                 Active = false,
                 RelatedId = Guid.Parse("58d6899f-d86a-4cd6-88dd-6a4b21111111"),
                 Tags = ["blue", "small"]
@@ -154,6 +166,8 @@ public static class ProviderConformanceRows
                 Name = "Beta",
                 Description = "contains MIXEDCASE inside",
                 Count = 5,
+                OptionalCount = 5,
+                Amount = 5.5m,
                 Active = true,
                 RelatedId = SharedRelatedId,
                 Tags = ["red", "large"]
@@ -165,6 +179,8 @@ public static class ProviderConformanceRows
                 Name = "Gamma",
                 Description = "plain description",
                 Count = 9,
+                OptionalCount = 9,
+                Amount = 9.75m,
                 Active = false,
                 RelatedId = Guid.Parse("58d6899f-d86a-4cd6-88dd-6a4b22222222"),
                 Tags = ["green"]

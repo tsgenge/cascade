@@ -125,6 +125,46 @@ public class QueryConfigurationTests
     }
 
     [Fact]
+    public void QueryRange_WhenNullableBoundariesAreNull_TreatsThemAsOpen()
+    {
+        var upperOnly = QueryRange<int?>.Between(null, 5);
+        var lowerOnly = QueryRange<int?>.Between(5, null);
+        var empty = QueryRange<int?>.Between(null, null);
+
+        upperOnly.HasLower.Should().BeFalse();
+        upperOnly.HasUpper.Should().BeTrue();
+        lowerOnly.HasLower.Should().BeTrue();
+        lowerOnly.HasUpper.Should().BeFalse();
+        empty.IsEmpty.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Compile_WhenNullableRangeHasOneNullBoundary_PreservesOnlyTheSuppliedBoundary()
+    {
+        var template = new TestQueryConfiguration().Build();
+        var range = QueryRange<int?>.Between(null, 5);
+
+        var compiled = template.Compile(new TestQueryFilter { OptionalCountRange = range });
+
+        var comparison = compiled.Predicate.Should().BeOfType<AndQueryPredicate>().Subject
+            .Predicates.Cast<QueryComparison>().Single(c => c.Operator == QueryPredicateOperator.Range);
+        comparison.Value.Should().BeSameAs(range);
+        range.HasLower.Should().BeFalse();
+        range.HasUpper.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Compile_WhenBothNullableRangeBoundariesAreNull_OmitsRangePredicate()
+    {
+        var template = new TestQueryConfiguration().Build();
+
+        var compiled = template.Compile(new TestQueryFilter { OptionalCountRange = QueryRange<int?>.Between(null, null) });
+
+        compiled.Predicate.Should().BeOfType<QueryComparison>()
+            .Which.Operator.Should().Be(QueryPredicateOperator.Equal);
+    }
+
+    [Fact]
     public void Compile_WhenStringContainmentIsEmpty_ThrowsValidationException()
     {
         var template = new TestQueryConfiguration().Build();
@@ -209,6 +249,7 @@ public class QueryConfigurationTests
         public string Name { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public int Count { get; set; }
+        public int? OptionalCount { get; set; }
         public bool Active { get; set; }
         public string[] Tags { get; set; } = [];
     }
@@ -223,6 +264,7 @@ public class QueryConfigurationTests
         public string? Search { get; set; }
         public string? Tag { get; set; }
         public QueryRange<int>? CountRange { get; set; }
+        public QueryRange<int?>? OptionalCountRange { get; set; }
         public QueryPattern? NamePattern { get; set; }
         public bool Active { get; set; }
         public object? UntypedName { get; set; }
@@ -237,6 +279,7 @@ public class QueryConfigurationTests
                 .Filter(x => x.Search).StringContainsIn(x => x.Name, x => x.Description)
                 .Filter(x => x.Tag).ArrayContainsIn(x => x.Tags)
                 .Filter(x => x.CountRange).RangeOf(x => x.Count)
+                .Filter(x => x.OptionalCountRange).RangeOf(x => x.OptionalCount)
                 .Filter(x => x.NamePattern).PatternIn(x => x.Name)
                 .Filter(x => x.Active).EqualTo(x => x.Active)
                 .OrderBy(x => x.Name)

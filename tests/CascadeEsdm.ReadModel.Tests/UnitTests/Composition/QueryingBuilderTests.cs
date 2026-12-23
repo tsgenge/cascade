@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using CascadeEsdm.Contracts.Security;
 using CascadeEsdm.Contracts.ValueObjects;
 using CascadeEsdm.ReadModel.Composition;
@@ -126,6 +127,71 @@ public class QueryingBuilderTests
     }
 
     [Fact]
+    public async Task AddQuery_WhenMultipleRegistrationsUseSameModel_KeepsOverridesIsolatedPerFilter()
+    {
+        CompositionStorage<CompositionModel>.ResetCapturedScopes();
+        FirstIsolatedScopeResolver.ResolveCalls = 0;
+        SecondIsolatedScopeResolver.ResolveCalls = 0;
+        FirstIsolatedPageResultFactory.CreateCalls = 0;
+        SecondIsolatedPageResultFactory.CreateCalls = 0;
+        FirstIsolatedSingleResultFactory.CreateCalls = 0;
+        SecondIsolatedSingleResultFactory.CreateCalls = 0;
+        FirstIsolatedTranslator.TranslateCalls = 0;
+        SecondIsolatedTranslator.TranslateCalls = 0;
+        var services = CreateServices();
+        services.AddCascadeEsdm(cascade => cascade
+            .WithInfrastructure(_ => { })
+            .WithReadModel(read => read
+                .UsingQuerying(querying => querying
+                    .AddQuery<CompositionModel, CompositionFilter, CompositionSingleQuery,
+                        NotifyingPageResult<CompositionModel>, CompositionModel, CompositionQueryConfiguration>(
+                        registration => registration
+                            .WithNotifications()
+                            .WithScopeResolver<FirstIsolatedScopeResolver>()
+                            .WithNotificationGroupResolver<FirstIsolatedNotificationGroupResolver>()
+                            .WithPageResultFactory<FirstIsolatedPageResultFactory, NotifyingPageResult<CompositionModel>>()
+                            .WithSingleResultFactory<FirstIsolatedSingleResultFactory>()
+                            .WithTranslator<CompositionModel, FirstIsolatedTranslator>())
+                    .AddQuery<CompositionModel, AlternateCompositionFilter, CompositionSingleQuery,
+                        NotifyingPageResult<CompositionModel>, CompositionModel, AlternateCompositionQueryConfiguration>(
+                        registration => registration
+                            .WithNotifications()
+                            .WithScopeResolver<SecondIsolatedScopeResolver>()
+                            .WithNotificationGroupResolver<SecondIsolatedNotificationGroupResolver>()
+                            .WithPageResultFactory<SecondIsolatedPageResultFactory, NotifyingPageResult<CompositionModel>>()
+                            .WithSingleResultFactory<SecondIsolatedSingleResultFactory>()
+                            .WithTranslator<CompositionModel, SecondIsolatedTranslator>()))));
+        using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+        var firstHandler = scope.ServiceProvider.GetRequiredService<IQueryHandler<CompositionModel, CompositionFilter,
+            CompositionSingleQuery, NotifyingPageResult<CompositionModel>>>();
+        var secondHandler = scope.ServiceProvider.GetRequiredService<IQueryHandler<CompositionModel, AlternateCompositionFilter,
+            CompositionSingleQuery, NotifyingPageResult<CompositionModel>>>();
+
+        var firstPage = await firstHandler.GetPageAsync(new CompositionFilter());
+        var secondPage = await secondHandler.GetPageAsync(new AlternateCompositionFilter());
+        var firstSingle = await firstHandler.GetSingleAsync(new CompositionSingleQuery());
+        var secondSingle = await secondHandler.GetSingleAsync(new CompositionSingleQuery());
+
+        CompositionStorage<CompositionModel>.CapturedScopes.Should().Equal(
+            "first-scope", "second-scope", "first-scope", "second-scope");
+        FirstIsolatedScopeResolver.ResolveCalls.Should().Be(2);
+        SecondIsolatedScopeResolver.ResolveCalls.Should().Be(2);
+        firstPage.NotificationGroup.Should().Be(FirstIsolatedNotificationGroupResolver.Group);
+        secondPage.NotificationGroup.Should().Be(SecondIsolatedNotificationGroupResolver.Group);
+        firstSingle.Should().BeOfType<NotifyingSingleResult<CompositionModel>>()
+            .Which.NotificationGroup.Should().Be(FirstIsolatedNotificationGroupResolver.Group);
+        secondSingle.Should().BeOfType<NotifyingSingleResult<CompositionModel>>()
+            .Which.NotificationGroup.Should().Be(SecondIsolatedNotificationGroupResolver.Group);
+        FirstIsolatedPageResultFactory.CreateCalls.Should().Be(1);
+        SecondIsolatedPageResultFactory.CreateCalls.Should().Be(1);
+        FirstIsolatedSingleResultFactory.CreateCalls.Should().Be(1);
+        SecondIsolatedSingleResultFactory.CreateCalls.Should().Be(1);
+        FirstIsolatedTranslator.TranslateCalls.Should().Be(1);
+        SecondIsolatedTranslator.TranslateCalls.Should().Be(1);
+    }
+
+    [Fact]
     public void AddViewQuery_WhenValidViewRegistration_RegistersViewSpecialisation()
     {
         var services = CreateServices();
@@ -178,6 +244,10 @@ public class QueryingBuilderTests
         public string? Name { get; set; }
     }
 
+    public class AlternateCompositionFilter : CompositionFilter
+    {
+    }
+
     public class NonPagingFilter : IQueryContext
     {
         public AuthenticatedContext SecurityContext { get; set; } = AuthenticatedContext.Empty;
@@ -201,6 +271,15 @@ public class QueryingBuilderTests
         }
     }
 
+    private class AlternateCompositionQueryConfiguration : QueryConfiguration<CompositionModel, AlternateCompositionFilter>
+    {
+        protected override void Configure(QueryConfigurationBuilder<CompositionModel, AlternateCompositionFilter> query)
+        {
+            query.Key(x => x.Id)
+                .Filter(x => x.Name).EqualTo(x => x.Name);
+        }
+    }
+
     private class NonPagingQueryConfiguration : QueryConfiguration<CompositionModel, NonPagingFilter>
     {
         protected override void Configure(QueryConfigurationBuilder<CompositionModel, NonPagingFilter> query)
@@ -212,17 +291,27 @@ public class QueryingBuilderTests
 
     private class CompositionStorage<TModel> : IQueryStorage<TModel>
     {
+        public static ConcurrentQueue<string> CapturedScopes { get; } = new();
+
         public QueryStorageCapabilities Capabilities { get; } = new(true, false);
+
+        public static void ResetCapturedScopes()
+        {
+            while (CapturedScopes.TryDequeue(out _)) {
+            }
+        }
 
         public Task<TModel?> GetSingleAsync(CompiledQuery query, Guid key, ViewScope scope,
             CancellationToken token = default)
         {
-            return Task.FromResult<TModel?>(default);
+            CapturedScopes.Enqueue(scope.Value);
+            return Task.FromResult<TModel?>(Activator.CreateInstance<TModel>());
         }
 
         public Task<ContinuousStoragePage<TModel>> GetContinuousPageAsync(CompiledQuery query, ViewScope scope,
             ContinuousQueryPageRequest page, CancellationToken token = default)
         {
+            CapturedScopes.Enqueue(scope.Value);
             return Task.FromResult(new ContinuousStoragePage<TModel>([], null));
         }
 
@@ -267,6 +356,128 @@ public class QueryingBuilderTests
             int pageIndex, int pageSize, NotificationGroup? notificationGroup)
         {
             throw new QueryCapabilityException("Unsupported.");
+        }
+    }
+
+    private class FirstIsolatedScopeResolver : IModelScopeResolver<CompositionModel>
+    {
+        public static int ResolveCalls { get; set; }
+
+        public ViewScope Resolve(AuthenticatedContext securityContext, Guid? parentId)
+        {
+            ResolveCalls++;
+            return new ViewScope("first-scope");
+        }
+    }
+
+    private class SecondIsolatedScopeResolver : IModelScopeResolver<CompositionModel>
+    {
+        public static int ResolveCalls { get; set; }
+
+        public ViewScope Resolve(AuthenticatedContext securityContext, Guid? parentId)
+        {
+            ResolveCalls++;
+            return new ViewScope("second-scope");
+        }
+    }
+
+    private class FirstIsolatedNotificationGroupResolver : IModelNotificationGroupResolver<CompositionModel>
+    {
+        public static readonly NotificationGroup Group = new(Guid.Parse("00000000-0000-0000-0000-000000000101"));
+
+        public NotificationGroup Resolve(ViewScope scope)
+        {
+            return Group;
+        }
+    }
+
+    private class SecondIsolatedNotificationGroupResolver : IModelNotificationGroupResolver<CompositionModel>
+    {
+        public static readonly NotificationGroup Group = new(Guid.Parse("00000000-0000-0000-0000-000000000102"));
+
+        public NotificationGroup Resolve(ViewScope scope)
+        {
+            return Group;
+        }
+    }
+
+    private class FirstIsolatedPageResultFactory : IPageResultFactory<CompositionModel, NotifyingPageResult<CompositionModel>>
+    {
+        public static int CreateCalls { get; set; }
+
+        public NotifyingPageResult<CompositionModel> CreateContinuousPage(IReadOnlyList<CompositionModel> page,
+            string? continuationToken, NotificationGroup? notificationGroup)
+        {
+            CreateCalls++;
+            return new NotifyingPageResult<CompositionModel>(page, new PageContinuationToken(continuationToken), notificationGroup!);
+        }
+
+        public NotifyingPageResult<CompositionModel> CreateIndexedPage(IReadOnlyList<CompositionModel> page,
+            int totalCount, int pageIndex, int pageSize, NotificationGroup? notificationGroup)
+        {
+            throw new QueryCapabilityException("Unsupported.");
+        }
+    }
+
+    private class SecondIsolatedPageResultFactory : IPageResultFactory<CompositionModel, NotifyingPageResult<CompositionModel>>
+    {
+        public static int CreateCalls { get; set; }
+
+        public NotifyingPageResult<CompositionModel> CreateContinuousPage(IReadOnlyList<CompositionModel> page,
+            string? continuationToken, NotificationGroup? notificationGroup)
+        {
+            CreateCalls++;
+            return new NotifyingPageResult<CompositionModel>(page, new PageContinuationToken(continuationToken), notificationGroup!);
+        }
+
+        public NotifyingPageResult<CompositionModel> CreateIndexedPage(IReadOnlyList<CompositionModel> page,
+            int totalCount, int pageIndex, int pageSize, NotificationGroup? notificationGroup)
+        {
+            throw new QueryCapabilityException("Unsupported.");
+        }
+    }
+
+    private class FirstIsolatedSingleResultFactory : ISingleResultFactory<CompositionModel>
+    {
+        public static int CreateCalls { get; set; }
+
+        public ISingleResult<CompositionModel> Create(CompositionModel? result, NotificationGroup? notificationGroup)
+        {
+            CreateCalls++;
+            return new NotifyingSingleResult<CompositionModel>(result, notificationGroup!);
+        }
+    }
+
+    private class SecondIsolatedSingleResultFactory : ISingleResultFactory<CompositionModel>
+    {
+        public static int CreateCalls { get; set; }
+
+        public ISingleResult<CompositionModel> Create(CompositionModel? result, NotificationGroup? notificationGroup)
+        {
+            CreateCalls++;
+            return new NotifyingSingleResult<CompositionModel>(result, notificationGroup!);
+        }
+    }
+
+    private class FirstIsolatedTranslator : IQueryModelTranslator<CompositionModel, CompositionModel>
+    {
+        public static int TranslateCalls { get; set; }
+
+        public CompositionModel Translate(CompositionModel storageModel)
+        {
+            TranslateCalls++;
+            return storageModel;
+        }
+    }
+
+    private class SecondIsolatedTranslator : IQueryModelTranslator<CompositionModel, CompositionModel>
+    {
+        public static int TranslateCalls { get; set; }
+
+        public CompositionModel Translate(CompositionModel storageModel)
+        {
+            TranslateCalls++;
+            return storageModel;
         }
     }
 

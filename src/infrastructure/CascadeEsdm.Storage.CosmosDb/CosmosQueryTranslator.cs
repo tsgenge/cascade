@@ -245,9 +245,32 @@ internal static class CosmosQueryTranslator
 
     private static object? NormaliseParameterValue(object? value)
     {
+        if (value is decimal decimalValue)
+            ValidateDecimalValue(decimalValue);
+
         if (value is Enum enumValue)
             return Convert.ChangeType(enumValue, Enum.GetUnderlyingType(enumValue.GetType()));
 
         return value;
+    }
+
+    private static void ValidateDecimalValue(decimal value)
+    {
+        var fractionalDigits = (decimal.GetBits(value)[3] >> 16) & 0x7f;
+        if (fractionalDigits > 10 || CountIntegerDigits(value) + fractionalDigits > 15)
+            throw new QueryValidationException(
+                "Cosmos decimal querying supports at most 15 total integer and fractional digits, with at most 10 fractional digits.");
+    }
+
+    private static int CountIntegerDigits(decimal value)
+    {
+        var integer = decimal.Truncate(value < 0 ? -value : value);
+        var digits = 0;
+        while (integer >= 1m) {
+            integer = decimal.Floor(integer / 10m);
+            digits++;
+        }
+
+        return digits;
     }
 }

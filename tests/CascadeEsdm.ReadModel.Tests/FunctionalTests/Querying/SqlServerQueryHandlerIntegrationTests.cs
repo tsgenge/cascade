@@ -41,6 +41,36 @@ public class SqlServerQueryHandlerIntegrationTests : IClassFixture<SqlServer2025
     }
 
     [Fact]
+    public async Task QueryHandler_WhenNullableRangeBoundariesAreNull_TreatsThemAsOpenAndOmitsEmptyRanges()
+    {
+        await using var provider = CreateProvider();
+        using var scope = provider.CreateScope();
+        var handler = scope.ServiceProvider.GetRequiredService<IViewQueryHandler<ProviderConformanceView,
+            ProviderConformanceFilter, ProviderConformanceSingleQuery, NotifyingIndexedPageResult<ProviderConformanceView>>>();
+
+        var upperOnly = await handler.GetPageAsync(new ProviderConformanceFilter
+        {
+            OptionalCountRange = QueryRange<int?>.Between(null, 2),
+            PageSize = 10
+        });
+        var lowerOnly = await handler.GetPageAsync(new ProviderConformanceFilter
+        {
+            OptionalCountRange = QueryRange<int?>.Between(5, null),
+            PageSize = 10
+        });
+        var emptyRange = await handler.GetPageAsync(new ProviderConformanceFilter
+        {
+            OptionalCountRange = QueryRange<int?>.Between(null, null),
+            PageSize = 10
+        });
+
+        upperOnly.Page.Select(row => row.Name).Should().Equal("Alpha", "alpha");
+        lowerOnly.Page.Select(row => row.Name).Should().Equal("Beta", "Gamma");
+        emptyRange.TotalCount.Should().Be(4);
+        emptyRange.Page.Select(row => row.Name).Should().Equal("Alpha", "Beta", "Gamma", "alpha");
+    }
+
+    [Fact]
     public async Task QueryHandler_WhenSingleMisses_ReturnsNullPayloadAndNotificationGroup()
     {
         await using var provider = CreateProvider();

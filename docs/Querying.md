@@ -94,9 +94,10 @@ internal class OrderQueryConfiguration : QueryConfiguration<OrderView, OrderFilt
 - String equality is case-sensitive.
 - String containment is case-insensitive.
 - Array containment means the target collection contains the single supplied filter value.
-- `QueryRange<T>` boundaries are inclusive. `From` and `UpTo` create open-ended ranges; an entirely open range is omitted; inverted boundaries fail validation.
+- `QueryRange<T>` boundaries are inclusive. A null boundary is open, whether the range is created with `From`, `UpTo`, or `Between`; two null boundaries omit the predicate. Inverted non-null boundaries fail validation.
 - Supported range boundary types are the common numeric types: `byte`, `short`, `int`, `long`, `float`, `double`, and `decimal`.
-- Supported scalar equality and array-element types are string, boolean, `Guid`, and those numeric types.
+- Decimal equality, array values, ordering, and range boundaries support at most 15 total integer and fractional digits, with at most 10 fractional digits. This conservative contract keeps values distinct across Cosmos numeric querying and SQL Server `decimal(38, 10)` representation. Rows and query values outside that common cross-provider contract are unsupported; unsupported query values fail with `QueryValidationException` before execution rather than being rounded or collapsed.
+- Supported scalar equality and array-element types are string, boolean, `Guid`, and those numeric types, subject to the decimal contract above.
 - `QueryPattern` supports case-sensitive or case-insensitive matching. Use the conservative common subset: literals, anchors, character classes, ordinary or non-capturing groups, alternation, quantifiers, and standard escapes. Lookarounds, backreferences, named groups, inline options, atomic groups, comments, and conditional constructs are rejected before provider execution.
 - If no ordering is configured, the logical key ascending is used. Otherwise the logical key ascending is appended as the unique tie-breaker unless already present.
 
@@ -176,10 +177,10 @@ The base `AddQuery` registration does not require `IView`. It can use a custom s
 
 A custom provider implements `IQueryStorage<TStorageModel>`. It receives only:
 
-- the compiled provider-neutral query specification;
+- the compiled provider-neutral query specification, which the handler populates with the resolved execution scope and page request as well as typed predicates and ordering;
 - the `Guid` key for single-row lookup;
-- exactly one logical `ViewScope`;
-- a continuous or indexed page request.
+- exactly one logical `ViewScope` as a separate storage argument;
+- a continuous or indexed page request as a separate storage argument.
 
 It does not receive the consumer filter or single-query type. A custom `IQueryModelTranslator<TStorageModel, TModel>` converts storage rows into the returned model. When the storage model and returned model are the same type, the identity translator is used automatically.
 
@@ -192,6 +193,8 @@ Other optional extension points are:
 | `WithPageResultFactory<TFactory, TPageResult>()` | Custom page result construction |
 | `WithSingleResultFactory<TFactory>()` | Custom single result construction |
 | `WithTranslator<TStorageModel, TTranslator>()` | Custom storage-model translation |
+
+These overrides are isolated to the model/filter registration on which they are declared. Two filters over the same model can therefore use different scope resolvers, notification resolvers, translators, and result factories without inheriting each other's overrides.
 
 ---
 

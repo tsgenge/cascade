@@ -65,7 +65,17 @@ internal sealed class SqlServerQueryStorage<TStorageModel> : IQueryStorage<TStor
     {
         var command = new SqlCommand(sql.Text, connection, transaction);
         foreach (var parameter in sql.Parameters) {
-            command.Parameters.AddWithValue(parameter.Name, parameter.Value ?? DBNull.Value);
+            if (!parameter.DbType.HasValue) {
+                command.Parameters.AddWithValue(parameter.Name, parameter.Value ?? DBNull.Value);
+                continue;
+            }
+
+            var sqlParameter = command.Parameters.Add(parameter.Name, parameter.DbType.Value);
+            if (parameter.Precision.HasValue)
+                sqlParameter.Precision = parameter.Precision.Value;
+            if (parameter.Scale.HasValue)
+                sqlParameter.Scale = parameter.Scale.Value;
+            sqlParameter.Value = parameter.Value ?? DBNull.Value;
         }
 
         return command;

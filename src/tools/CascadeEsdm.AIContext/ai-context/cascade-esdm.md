@@ -1654,8 +1654,8 @@ Configuration uses model-property expressions only. Physical document fields, co
 - Multiple target properties for one filter property combine with OR.
 - String equality is case-sensitive; string containment is case-insensitive.
 - Array containment checks whether the target collection contains the single supplied value.
-- `QueryRange<T>` boundaries are inclusive; `From` and `UpTo` are open-ended; wholly open ranges are omitted; inverted ranges fail validation.
-- Supported scalar/array element types are string, boolean, `Guid`, and numeric `byte`, `short`, `int`, `long`, `float`, `double`, `decimal`.
+- `QueryRange<T>` boundaries are inclusive; a null boundary is open in `From`, `UpTo`, or `Between`; two null boundaries omit the predicate; inverted non-null ranges fail validation.
+- Supported scalar/array element types are string, boolean, `Guid`, and numeric `byte`, `short`, `int`, `long`, `float`, `double`, `decimal`. Decimal querying supports at most 15 total integer and fractional digits, with at most 10 fractional digits, a conservative contract that keeps values distinct across Cosmos numeric querying and SQL Server decimal(38, 10); outside values fail validation rather than rounding.
 - `QueryPattern` supports a conservative cross-provider regex subset with case-sensitive or case-insensitive matching. Lookarounds, backreferences, named groups, inline options, atomic groups, comments, and conditional constructs are rejected before provider execution.
 - The logical key ascending is appended as a deterministic ordering tie-breaker unless already configured.
 
@@ -1698,7 +1698,7 @@ A single-row miss returns `ISingleResult<T>.Result == null`; it is not an except
 
 ### Third-party/non-`IView` extension
 
-Use `AddQuery` rather than `AddViewQuery` for ordinary DTOs or custom storage rows. A custom provider implements `IQueryStorage<TStorageModel>` and receives only the compiled provider-neutral specification, a `Guid` key, exactly one `ViewScope`, and a page request. It never receives the consumer filter or single-query type. Use `WithTranslator<TStorageModel,TTranslator>()`, `WithScopeResolver<TResolver>()`, `WithNotificationGroupResolver<TResolver>()`, `WithPageResultFactory<...>()`, and `WithSingleResultFactory<TFactory>()` for custom adaptation. Non-`IView` notification enrichment requires a valid custom notification-group resolver.
+Use `AddQuery` rather than `AddViewQuery` for ordinary DTOs or custom storage rows. A custom provider implements `IQueryStorage<TStorageModel>` and receives only the compiled provider-neutral specification, a `Guid` key, exactly one `ViewScope`, and a page request. Handler-produced specifications also carry the resolved scope and page request as provider-neutral execution metadata. The provider never receives the consumer filter or single-query type. Use `WithTranslator<TStorageModel,TTranslator>()`, `WithScopeResolver<TResolver>()`, `WithNotificationGroupResolver<TResolver>()`, `WithPageResultFactory<...>()`, and `WithSingleResultFactory<TFactory>()` for custom adaptation; these overrides are isolated per model/filter registration. Non-`IView` notification enrichment requires a valid custom notification-group resolver.
 
 ### Validation rules for AI agents
 

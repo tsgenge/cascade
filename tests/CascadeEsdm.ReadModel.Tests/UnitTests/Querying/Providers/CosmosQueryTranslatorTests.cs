@@ -110,6 +110,60 @@ public class CosmosQueryTranslatorTests
     }
 
     [Fact]
+    public void CreateContinuousPage_WhenDecimalUsesDocumentedPrecision_PreservesTypedParameterValues()
+    {
+        var equality = 99999.0000000001m;
+        var lower = 1.0000000001m;
+        var upper = 2.0000000001m;
+        var predicate = new AndQueryPredicate([
+            new QueryComparison("Amount", QueryPredicateOperator.Equal, equality, typeof(decimal)),
+            new QueryComparison("Amount", QueryPredicateOperator.Range,
+                QueryRange<decimal>.Between(lower, upper), typeof(QueryRange<decimal>))
+        ]);
+        var query = CreateQuery(predicate);
+
+        var sql = CosmosQueryTranslator.CreateContinuousPage(query, new ViewScope("scope"));
+
+        sql.Parameters.Select(p => p.Value).Should().Contain(equality);
+        sql.Parameters.Select(p => p.Value).Should().Contain(lower);
+        sql.Parameters.Select(p => p.Value).Should().Contain(upper);
+    }
+
+    [Fact]
+    public void CreateContinuousPage_WhenDecimalIsOutsideDocumentedPrecisionOrRange_ThrowsValidationException()
+    {
+        var excessiveScale = CreateQuery(new QueryComparison("Amount", QueryPredicateOperator.Equal,
+            1.00000000001m, typeof(decimal)));
+        var excessiveMagnitude = CreateQuery(new QueryComparison("Amount", QueryPredicateOperator.Equal,
+            999999.0000000001m, typeof(decimal)));
+
+        var scaleAct = () => CosmosQueryTranslator.CreateContinuousPage(excessiveScale, new ViewScope("scope"));
+        var magnitudeAct = () => CosmosQueryTranslator.CreateContinuousPage(excessiveMagnitude, new ViewScope("scope"));
+
+        scaleAct.Should().Throw<QueryValidationException>().WithMessage("*at most 10 fractional digits*");
+        magnitudeAct.Should().Throw<QueryValidationException>().WithMessage("*15 total integer and fractional digits*");
+    }
+
+    [Fact]
+    public void CreateContinuousPage_WhenNullableRangeBoundaryIsNull_OmitsThatComparison()
+    {
+        var upperOnly = CreateQuery(new QueryComparison("OptionalCount", QueryPredicateOperator.Range,
+            QueryRange<int?>.Between(null, 5), typeof(QueryRange<int?>)));
+        var lowerOnly = CreateQuery(new QueryComparison("OptionalCount", QueryPredicateOperator.Range,
+            QueryRange<int?>.Between(5, null), typeof(QueryRange<int?>)));
+
+        var upperSql = CosmosQueryTranslator.CreateContinuousPage(upperOnly, new ViewScope("scope"));
+        var lowerSql = CosmosQueryTranslator.CreateContinuousPage(lowerOnly, new ViewScope("scope"));
+
+        upperSql.Text.Should().NotContain("c.view.optionalCount >=");
+        upperSql.Text.Should().Contain("c.view.optionalCount <=");
+        upperSql.Parameters.Select(p => p.Value).Should().Contain(5);
+        lowerSql.Text.Should().Contain("c.view.optionalCount >=");
+        lowerSql.Text.Should().NotContain("c.view.optionalCount <=");
+        lowerSql.Parameters.Select(p => p.Value).Should().Contain(5);
+    }
+
+    [Fact]
     public void CreateContinuousPage_WhenRangeBoundaryTypeIsNotCommonNumeric_ThrowsValidationException()
     {
         var query = CreateQuery(new QueryComparison("Occurred", QueryPredicateOperator.Range,

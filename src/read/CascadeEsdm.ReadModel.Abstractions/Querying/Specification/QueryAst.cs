@@ -1,3 +1,5 @@
+using CascadeEsdm.ReadModel.ValueObjects;
+
 namespace CascadeEsdm.ReadModel.Querying;
 
 public enum QueryPredicateOperator
@@ -75,18 +77,30 @@ public sealed record QuerySortField
 public sealed record CompiledQuery
 {
     public CompiledQuery(Type modelType, string keyPropertyPath, QueryPredicate? predicate,
-        IReadOnlyList<QuerySortField> ordering)
+        IReadOnlyList<QuerySortField> ordering, ViewScope? scope = null, QueryPageRequest? page = null)
     {
         ModelType = modelType ?? throw new ArgumentNullException(nameof(modelType));
         KeyPropertyPath = keyPropertyPath ?? throw new ArgumentNullException(nameof(keyPropertyPath));
         Predicate = predicate;
         Ordering = ordering ?? throw new ArgumentNullException(nameof(ordering));
+        Scope = scope;
+        Page = page;
     }
 
     public Type ModelType { get; }
     public string KeyPropertyPath { get; }
     public QueryPredicate? Predicate { get; }
     public IReadOnlyList<QuerySortField> Ordering { get; }
+    public ViewScope? Scope { get; }
+    public QueryPageRequest? Page { get; }
+
+    public CompiledQuery WithExecutionContext(ViewScope scope, QueryPageRequest? page)
+    {
+        if (scope == null)
+            throw new ArgumentNullException(nameof(scope));
+
+        return new CompiledQuery(ModelType, KeyPropertyPath, Predicate, Ordering, scope, page);
+    }
 }
 
 public abstract record QueryPageRequest

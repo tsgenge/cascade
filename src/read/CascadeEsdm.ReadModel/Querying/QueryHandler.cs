@@ -60,7 +60,7 @@ internal sealed class QueryHandler<TModel, TFilter, TQuery, TStorageModel, TPage
 
             var pageFilter = (IContinuousPageFilter)filter!;
             var request = new ContinuousQueryPageRequest(pageFilter.PageSize, pageFilter.ContinuationToken);
-            var page = await _storage.GetContinuousPageAsync(compiledQuery, scope, request, token);
+            var page = await _storage.GetContinuousPageAsync(compiledQuery.WithExecutionContext(scope, request), scope, request, token);
             var items = page.Items.Select(item => _translator.Translate(item)).ToArray();
             return _pageResultFactory.CreateContinuousPage(items, page.ContinuationToken, notificationGroup);
         }
@@ -71,7 +71,7 @@ internal sealed class QueryHandler<TModel, TFilter, TQuery, TStorageModel, TPage
 
         var indexedFilter = (IIndexedPageFilter)filter!;
         var indexedRequest = new IndexedQueryPageRequest(indexedFilter.PageIndex, indexedFilter.PageSize);
-        var indexedPage = await _storage.GetIndexedPageAsync(compiledQuery, scope, indexedRequest, token);
+        var indexedPage = await _storage.GetIndexedPageAsync(compiledQuery.WithExecutionContext(scope, indexedRequest), scope, indexedRequest, token);
         var indexedItems = indexedPage.Items.Select(item => _translator.Translate(item)).ToArray();
         return _pageResultFactory.CreateIndexedPage(indexedItems, indexedPage.TotalCount,
             indexedFilter.PageIndex, indexedFilter.PageSize, notificationGroup);
@@ -85,7 +85,7 @@ internal sealed class QueryHandler<TModel, TFilter, TQuery, TStorageModel, TPage
         var scope = ResolveScope(query);
         var notificationGroup = ResolveNotificationGroup(scope);
         var compiledQuery = _compiledQueryTemplate.CompileSingle();
-        var stored = await _storage.GetSingleAsync(compiledQuery, query.Id, scope, token);
+        var stored = await _storage.GetSingleAsync(compiledQuery.WithExecutionContext(scope, null), query.Id, scope, token);
         var translated = stored == null ? default : _translator.Translate(stored);
         return _singleResultFactory.Create(translated, notificationGroup);
     }

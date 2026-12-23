@@ -90,6 +90,58 @@ public abstract class ProviderQueryConformanceTests
     }
 
     [Fact]
+    public async Task Provider_DecimalEqualityAndRangeRemainDistinctAtDocumentedPrecision()
+    {
+        var storage = await CreateStorageAsync();
+        var first = CreateQuery(new QueryComparison(nameof(ProviderConformanceView.Amount),
+            QueryPredicateOperator.Equal, 99999.0000000001m, typeof(decimal)));
+        var second = CreateQuery(new QueryComparison(nameof(ProviderConformanceView.Amount),
+            QueryPredicateOperator.Equal, 99999.0000000002m, typeof(decimal)));
+        var range = CreateQuery(new QueryComparison(nameof(ProviderConformanceView.Amount),
+            QueryPredicateOperator.Range, QueryRange<decimal>.Between(99999.0000000001m, 99999.0000000002m),
+            typeof(QueryRange<decimal>)));
+
+        var firstPage = await GetPageAsync(storage, first, 0, 10);
+        var secondPage = await GetPageAsync(storage, second, 0, 10);
+        var rangePage = await GetPageAsync(storage, range, 0, 10);
+
+        firstPage.Items.Select(row => row.Name).Should().Equal("Alpha");
+        secondPage.Items.Select(row => row.Name).Should().Equal("alpha");
+        rangePage.Items.Select(row => row.Name).Should().Equal("Alpha", "alpha");
+    }
+
+    [Fact]
+    public async Task Provider_DecimalOrderingRemainsDistinctAtDocumentedPrecision()
+    {
+        var storage = await CreateStorageAsync();
+        var query = CreateQuery(null, ordering:
+        [
+            new QuerySortField(nameof(ProviderConformanceView.Amount), QuerySortDirection.Ascending, typeof(decimal))
+        ]);
+
+        var page = await GetPageAsync(storage, query, 0, 10);
+
+        page.Items.Select(row => row.Name).Should().Equal("Beta", "Gamma", "Alpha", "alpha");
+        page.Items.Select(row => row.Amount).Should().Equal(5.5m, 9.75m, 99999.0000000001m, 99999.0000000002m);
+    }
+
+    [Fact]
+    public async Task Provider_WhenDecimalIsOutsideCommonQueryPrecision_ThrowsValidationBeforeExecution()
+    {
+        var storage = await CreateStorageAsync();
+        var excessiveScale = CreateQuery(new QueryComparison(nameof(ProviderConformanceView.Amount),
+            QueryPredicateOperator.Equal, 1.00000000001m, typeof(decimal)));
+        var excessiveDigits = CreateQuery(new QueryComparison(nameof(ProviderConformanceView.Amount),
+            QueryPredicateOperator.Equal, 999999.0000000001m, typeof(decimal)));
+
+        var scaleAct = () => GetPageAsync(storage, excessiveScale, 0, 10);
+        var digitsAct = () => GetPageAsync(storage, excessiveDigits, 0, 10);
+
+        await scaleAct.Should().ThrowAsync<QueryValidationException>().WithMessage("*at most 10 fractional digits*");
+        await digitsAct.Should().ThrowAsync<QueryValidationException>().WithMessage("*15 total integer and fractional digits*");
+    }
+
+    [Fact]
     public async Task Provider_DefaultValuesArePredicatesRatherThanOmissions()
     {
         var storage = await CreateStorageAsync();
@@ -272,9 +324,11 @@ public abstract class ProviderQueryConformanceTests
         ]);
     }
 
-    private static CompiledQuery CreateQuery(QueryPredicate? predicate, string? keyPropertyPath = null)
+    private static CompiledQuery CreateQuery(QueryPredicate? predicate, string? keyPropertyPath = null,
+        IReadOnlyList<QuerySortField>? ordering = null)
     {
         return new CompiledQuery(typeof(ProviderConformanceView), keyPropertyPath ?? nameof(ProviderConformanceView.Id), predicate,
+            ordering ??
             [
                 new QuerySortField(nameof(ProviderConformanceView.Name), QuerySortDirection.Ascending, typeof(string)),
                 new QuerySortField(nameof(ProviderConformanceView.Id), QuerySortDirection.Ascending, typeof(Guid))

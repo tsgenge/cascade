@@ -1,3 +1,4 @@
+using System.Data;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using CascadeEsdm.ReadModel.Querying;
@@ -21,14 +22,21 @@ internal sealed class ParameterisedSql
 
 internal sealed record SqlQueryParameter
 {
-    public SqlQueryParameter(string name, object? value)
+    public SqlQueryParameter(string name, object? value, SqlDbType? dbType = null, byte? precision = null,
+        byte? scale = null)
     {
         Name = name;
         Value = value;
+        DbType = dbType;
+        Precision = precision;
+        Scale = scale;
     }
 
     public string Name { get; }
     public object? Value { get; }
+    public SqlDbType? DbType { get; }
+    public byte? Precision { get; }
+    public byte? Scale { get; }
 }
 
 internal static class SqlServerModelNames
@@ -64,7 +72,7 @@ internal static class SqlServerQueryTranslator
         var where = CreateWhere(query.Predicate, parameters);
         countQuery = new ParameterisedSql(
             $"SELECT COUNT_BIG(1) FROM {SqlServerSchemaInitializer.QualifiedTableName} WHERE {where}",
-            parameters.Select(p => new SqlQueryParameter(p.Name, p.Value)));
+            parameters.Select(p => new SqlQueryParameter(p.Name, p.Value, p.DbType, p.Precision, p.Scale)));
 
         var offsetParameter = AddParameter(parameters, (long)page.PageIndex * page.PageSize, "offset");
         var pageSizeParameter = AddParameter(parameters, page.PageSize, "pageSize");
@@ -305,12 +313,38 @@ internal static class SqlServerQueryTranslator
     private static string AddParameter(List<SqlQueryParameter> parameters, object? value, string prefix)
     {
         var name = $"@__{prefix}{parameters.Count}";
-        parameters.Add(new SqlQueryParameter(name, NormaliseParameterValue(value)));
+        var normalised = NormaliseParameterValue(value);
+        parameters.Add(normalised is decimal
+            ? new SqlQueryParameter(name, normalised, SqlDbType.Decimal, 38, 10)
+            : new SqlQueryParameter(name, normalised));
         return name;
     }
 
     private static object? NormaliseParameterValue(object? value)
     {
+        if (value is decimal decimalValue)
+            ValidateDecimalValue(decimalValue);
+
         return value;
+    }
+
+    private static void ValidateDecimalValue(decimal value)
+    {
+        var fractionalDigits = (decimal.GetBits(value)[3] >> 16) & 0x7f;
+        if (fractionalDigits > 10 || CountIntegerDigits(value) + fractionalDigits > 15)
+            throw new QueryValidationException(
+                "SQL Server decimal querying supports at most 15 total integer and fractional digits, with at most 10 fractional digits.");
+    }
+
+    private static int CountIntegerDigits(decimal value)
+    {
+        var integer = decimal.Truncate(value < 0 ? -value : value);
+        var digits = 0;
+        while (integer >= 1m) {
+            integer = decimal.Floor(integer / 10m);
+            digits++;
+        }
+
+        return digits;
     }
 }

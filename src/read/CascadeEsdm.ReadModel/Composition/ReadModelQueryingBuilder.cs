@@ -24,8 +24,8 @@ public sealed class ReadModelQueryingBuilder
         where TConfiguration : QueryConfiguration<TView, TFilter>, new()
     {
         var registration = BeginRegistration<TView, TFilter, TPageResult>(configure);
-        _services.AddScoped<IModelScopeResolver<TView>, ViewModelScopeResolver<TView>>();
-        _services.AddScoped<IModelNotificationGroupResolver<TView>, DefaultNotificationGroupResolver<TView>>();
+        _services.AddKeyedScoped<IModelScopeResolver<TView>, ViewModelScopeResolver<TView>>(registration.Key);
+        _services.AddKeyedScoped<IModelNotificationGroupResolver<TView>, DefaultNotificationGroupResolver<TView>>(registration.Key);
 
         RegisterHandler<TView, TFilter, TQuery, TView, TPageResult, TConfiguration>(registration);
         _services.AddScoped<IViewQueryHandler<TView, TFilter, TQuery, TPageResult>>(sp =>
@@ -42,8 +42,8 @@ public sealed class ReadModelQueryingBuilder
     {
         var registration = BeginRegistration<TModel, TFilter, TPageResult>(configure);
         ValidateNonViewNotificationResolver<TModel, TFilter, TPageResult>(registration);
-        _services.AddScoped<IModelScopeResolver<TModel>, StaticModelScopeResolver<TModel>>();
-        _services.AddScoped<IModelNotificationGroupResolver<TModel>, DefaultNotificationGroupResolver<TModel>>();
+        _services.AddKeyedScoped<IModelScopeResolver<TModel>, StaticModelScopeResolver<TModel>>(registration.Key);
+        _services.AddKeyedScoped<IModelNotificationGroupResolver<TModel>, DefaultNotificationGroupResolver<TModel>>(registration.Key);
 
         RegisterHandler<TModel, TFilter, TQuery, TStorageModel, TPageResult, TConfiguration>(registration);
         return this;
@@ -79,7 +79,7 @@ public sealed class ReadModelQueryingBuilder
             throw new QueryConfigurationException(
                 $"The filter {typeof(TFilter).Name} must implement exactly one of IContinuousPageFilter or IIndexedPageFilter.");
 
-        var registration = new QueryRegistrationBuilder<TModel, TFilter>(_services);
+        var registration = new QueryRegistrationBuilder<TModel, TFilter>(_services, new object());
         configure?.Invoke(registration);
 
         var resultNotifies = typeof(INotifyingResult).IsAssignableFrom(typeof(TPageResult));
@@ -111,26 +111,23 @@ public sealed class ReadModelQueryingBuilder
     {
         var template = new TConfiguration().Build();
         _services.AddSingleton(template);
-        _services.AddScoped<IPageResultFactory<TModel, TPageResult>, DefaultPageResultFactory<TModel, TPageResult>>();
-        _services.AddScoped<ISingleResultFactory<TModel>, DefaultSingleResultFactory<TModel>>();
+        _services.AddKeyedScoped<IPageResultFactory<TModel, TPageResult>, DefaultPageResultFactory<TModel, TPageResult>>(registration.Key);
+        _services.AddKeyedScoped<ISingleResultFactory<TModel>, DefaultSingleResultFactory<TModel>>(registration.Key);
         registration.ApplyRegistrations();
 
         _services.AddScoped<IQueryHandler<TModel, TFilter, TQuery, TPageResult>>(sp =>
         {
-            var translator = sp.GetServices<IQueryModelTranslator<TStorageModel, TModel>>().LastOrDefault() ??
+            var translator = sp.GetKeyedService<IQueryModelTranslator<TStorageModel, TModel>>(registration.GetTranslatorKey<TStorageModel>()) ??
                              CreateDefaultTranslator<TStorageModel, TModel>();
-            var notificationGroupResolver = sp.GetServices<IModelNotificationGroupResolver<TModel>>().LastOrDefault();
+            var notificationGroupResolver = sp.GetKeyedService<IModelNotificationGroupResolver<TModel>>(registration.Key);
             return new QueryHandler<TModel, TFilter, TQuery, TStorageModel, TPageResult>(
                 sp.GetRequiredService<CompiledQueryTemplate<TModel, TFilter>>(),
                 sp.GetRequiredService<IQueryStorage<TStorageModel>>(),
                 translator,
-                sp.GetServices<IModelScopeResolver<TModel>>().LastOrDefault() ??
-                throw new QueryConfigurationException($"No scope resolver is registered for {typeof(TModel).Name}."),
+                sp.GetRequiredKeyedService<IModelScopeResolver<TModel>>(registration.Key),
                 notificationGroupResolver,
-                sp.GetServices<IPageResultFactory<TModel, TPageResult>>().LastOrDefault() ??
-                throw new QueryConfigurationException($"No page result factory is registered for {typeof(TModel).Name}."),
-                sp.GetServices<ISingleResultFactory<TModel>>().LastOrDefault() ??
-                throw new QueryConfigurationException($"No single result factory is registered for {typeof(TModel).Name}."),
+                sp.GetRequiredKeyedService<IPageResultFactory<TModel, TPageResult>>(registration.Key),
+                sp.GetRequiredKeyedService<ISingleResultFactory<TModel>>(registration.Key),
                 registration.NotificationsEnabled);
         });
 

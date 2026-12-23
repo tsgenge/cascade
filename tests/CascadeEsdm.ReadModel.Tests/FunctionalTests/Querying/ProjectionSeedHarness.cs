@@ -74,7 +74,7 @@ internal static class ProjectionSeedHarness
                 AuthenticatedContext.Empty,
                 ClientChannel.Empty,
                 new ProviderConformanceItemAdded(row.Id, row.AlternateKey, row.Name, row.Description, row.Count,
-                    row.Active, row.RelatedId, row.Tags),
+                    row.OptionalCount, row.Amount, row.Active, row.RelatedId, row.Tags),
                 1);
 
             var result = await projector.ProjectAsync(envelope);

@@ -50,6 +50,8 @@ public class QueryHandlerTests
         capturedQuery!.KeyPropertyPath.Should().Be(nameof(HandlerModel.Id));
         capturedScope!.Value.Should().Be("handler-scope");
         capturedRequest.Should().Be(new ContinuousQueryPageRequest(17, "incoming"));
+        capturedQuery.Scope.Should().Be(capturedScope);
+        capturedQuery.Page.Should().Be(capturedRequest);
         result.Page.Should().BeEquivalentTo(rows);
         result.ContinuationToken.Value.Should().Be("next");
     }
@@ -60,13 +62,25 @@ public class QueryHandlerTests
         var template = new IndexedHandlerQueryConfiguration().Build();
         var filter = new IndexedHandlerFilter { PageIndex = 2, PageSize = 25 };
         var rows = new[] { new HandlerModel { Id = Guid.NewGuid() } };
+        CompiledQuery? capturedQuery = null;
+        ViewScope? capturedScope = null;
+        IndexedQueryPageRequest? capturedRequest = null;
         _storage.GetIndexedPageAsync(Arg.Any<CompiledQuery>(), Arg.Any<ViewScope>(),
                 Arg.Any<IndexedQueryPageRequest>(), Arg.Any<CancellationToken>())
-            .Returns(new IndexedStoragePage<HandlerModel>(rows, 123));
+            .Returns(ci =>
+            {
+                capturedQuery = (CompiledQuery)ci[0];
+                capturedScope = (ViewScope)ci[1];
+                capturedRequest = (IndexedQueryPageRequest)ci[2];
+                return new IndexedStoragePage<HandlerModel>(rows, 123);
+            });
         var sut = CreateIndexedSut(template);
 
         var result = await sut.GetPageAsync(filter);
 
+        capturedQuery.Should().NotBeNull();
+        capturedQuery!.Scope.Should().Be(capturedScope);
+        capturedQuery.Page.Should().Be(capturedRequest);
         result.Page.Should().BeEquivalentTo(rows);
         result.TotalCount.Should().Be(123);
         result.PageIndex.Should().Be(2);
@@ -158,7 +172,8 @@ public class QueryHandlerTests
 
         _scopeResolver.Received(1).Resolve(query.SecurityContext, parentId);
         await _storage.Received(1).GetSingleAsync(
-            Arg.Is<CompiledQuery>(q => q.KeyPropertyPath == nameof(HandlerModel.Id)),
+            Arg.Is<CompiledQuery>(q => q.KeyPropertyPath == nameof(HandlerModel.Id) &&
+                                       q.Scope != null && q.Scope.Value == "handler-scope" && q.Page == null),
             id,
             Arg.Is<ViewScope>(s => s.Value == "handler-scope"),
             Arg.Any<CancellationToken>());
