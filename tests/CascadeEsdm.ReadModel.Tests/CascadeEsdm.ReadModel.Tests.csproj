@@ -9,6 +9,10 @@
     <ProjectReference Include="..\..\src\infrastructure\CascadeEsdm.Messaging.AzureServiceBus\CascadeEsdm.Messaging.AzureServiceBus.csproj" />
     <ProjectReference Include="..\..\src\infrastructure\CascadeEsdm.Storage.SqlServer\CascadeEsdm.Storage.SqlServer.csproj" />
     <ProjectReference Include="..\..\src\infrastructure\CascadeEsdm.Storage.CosmosDb\CascadeEsdm.Storage.CosmosDb.csproj" />
+    <ProjectReference Include="..\..\src\infrastructure\CascadeEsdm.Logging.ApplicationInsights\CascadeEsdm.Logging.ApplicationInsights.csproj" />
+    <ProjectReference Include="..\..\src\infrastructure\CascadeEsdm.Logging.OpenTelemetry\CascadeEsdm.Logging.OpenTelemetry.csproj" />
+    <ProjectReference Include="..\..\src\infrastructure\CascadeEsdm.SignalR\CascadeEsdm.SignalR.csproj" />
+    <ProjectReference Include="..\..\src\infrastructure\CascadeEsdm.Storage.Azure\CascadeEsdm.Storage.Azure.csproj" />
     <ProjectReference Include="..\CascadeEsdm.OtherTestDomain.Schema\CascadeEsdm.OtherTestDomain.Schema.csproj" />
     <ProjectReference Include="..\CascadeEsdm.OtherTestDomain\CascadeEsdm.OtherTestDomain.csproj" />
   </ItemGroup>

@@ -19,4 +19,7 @@
         <ProjectReference Include="..\..\shared\CascadeEsdm.SharedKernel\CascadeEsdm.SharedKernel.csproj"/>
     </ItemGroup>
 
+    <ItemGroup>
+        <InternalsVisibleTo Include="CascadeEsdm.ReadModel.Tests" />
+    </ItemGroup>
 </Project>
