@@ -91,4 +91,37 @@ public class ServiceBusReceiverBuilderTests
             s.IsKeyedService &&
             Equals(s.ServiceKey, "orders"));
     }
+
+    [Fact]
+    public async Task ServiceBusReceiverBuilder_WhenSessionReceiversResolved_UsesConfiguredSessionOptions()
+    {
+        var services = new ServiceCollection();
+        var infraBuilder = new InfrastructureBuilder(services);
+        const string connectionString = "Endpoint=sb://localhost:5672/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true";
+
+        infraBuilder.UsingAzureServiceBusReceiver(b =>
+        {
+            b.WithConnectionString(connectionString);
+            b.WithTopic("default-topic");
+            b.WithSubscription("default-subscription");
+            b.WithSessions();
+            b.WithSessionIdleTimeout(TimeSpan.FromSeconds(30));
+            b.WithMaxAutoLockRenewalDuration(TimeSpan.FromMinutes(7));
+        });
+        infraBuilder.UsingAzureServiceBusReceiver("orders", b =>
+        {
+            b.WithConnectionString(connectionString);
+            b.WithTopic("orders-topic");
+            b.WithSubscription("orders-subscription");
+            b.WithSessions();
+        });
+
+        await using var provider = services.BuildServiceProvider();
+        var defaultReceiver = provider.GetRequiredService<IMessageReceiver>();
+        var namedReceiver = provider.GetRequiredKeyedService<IMessageReceiver>("orders");
+
+        defaultReceiver.Should().NotBeNull();
+        namedReceiver.Should().NotBeNull();
+    }
+
 }

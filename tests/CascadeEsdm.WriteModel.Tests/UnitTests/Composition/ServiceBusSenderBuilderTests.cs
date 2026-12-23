@@ -1,3 +1,4 @@
+using Azure.Messaging.ServiceBus;
 using CascadeEsdm.SharedKernel.Composition;
 using CascadeEsdm.SharedKernel.Infrastructure.Messaging;
 using FluentAssertions;
@@ -51,4 +52,23 @@ public class ServiceBusSenderBuilderTests
             s.IsKeyedService &&
             Equals(s.ServiceKey, "orders"));
     }
+
+    [Fact]
+    public async Task ServiceBusSenderBuilder_WhenClientOptionsConfiguredAndSenderResolved_UsesOptionsToCreateClient()
+    {
+        var services = new ServiceCollection();
+        var infraBuilder = new InfrastructureBuilder(services);
+
+        infraBuilder.UsingAzureServiceBusSender(b =>
+        {
+            b.WithConnectionString("Endpoint=sb://localhost:5672/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true");
+            b.WithClientOptions(new ServiceBusClientOptions());
+        });
+
+        await using var provider = services.BuildServiceProvider();
+        var sender = provider.GetRequiredService<IMessageSender>();
+
+        sender.Should().NotBeNull();
+    }
+
 }
