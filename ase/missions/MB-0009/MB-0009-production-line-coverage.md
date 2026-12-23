@@ -2,10 +2,10 @@
 id: MB-0009
 title: Production assembly line coverage to 95%
 version: 1
-status: draft
+status: approved
 owner: Tim Genge
 approver: Tim Genge
-approved:
+approved: 2026-12-23
 risk_tier: medium
 mentorship: ase/missions/MB-0009/mentorship/MP-MB-0009.md
 mentorship_packs:
@@ -193,3 +193,4 @@ created: 2026-12-23
 | Version | Date | Change | Resolution Record |
 |---|---|---|---|
 | 1 | 2026-12-23 | Initial | — |
+| 1 | 2026-12-23 | Status `draft` → `approved` on Tim Genge's explicit selection "Approve MB-0009". Mission mentorship pack activated; execution held pending explicit execution order | — |
