@@ -1,5 +1,6 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
+        <UseProjectReferences Condition="'$(UseProjectReferences)' == ''">true</UseProjectReferences>
         <PackageId>CascadeEsdm.Storage.CosmosDb</PackageId>
         <Description>Provides a CosmosDb implementation of the IPartitionedContainer interface for EventStream hydration and writing.</Description>
         <PackageIcon>icon.jpg</PackageIcon>
@@ -14,10 +15,20 @@
     <ItemGroup>
         <PackageReference Include="Microsoft.Azure.Cosmos" Version="3.64.0"/>
         <PackageReference Include="Newtonsoft.Json" Version="13.0.4"/>
+        <PackageReference Include="System.Text.Json" Version="11.0.1"/>
         <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1"/>
         <PackageReference Include="Microsoft.Extensions.Options" Version="11.0.1"/>
     </ItemGroup>
+    <ItemGroup Condition="'$(UseProjectReferences)' == 'true'">
+        <ProjectReference Include="..\\..\\read\\CascadeEsdm.ReadModel.Abstractions\\CascadeEsdm.ReadModel.Abstractions.csproj"/>
+        <ProjectReference Include="..\\..\\shared\\CascadeEsdm.SharedKernel\\CascadeEsdm.SharedKernel.csproj"/>
+    </ItemGroup>
+    <ItemGroup Condition="'$(UseProjectReferences)' != 'true'">
+        <PackageReference Include="CascadeEsdm.SharedKernel" Version="$(CascadeVersion)"/>
+        <PackageReference Include="CascadeEsdm.ReadModel.Abstractions" Version="$(CascadeVersion)"/>
+    </ItemGroup>
     <ItemGroup>
-        <ProjectReference Include="..\..\shared\CascadeEsdm.SharedKernel\CascadeEsdm.SharedKernel.csproj"/>
+        <InternalsVisibleTo Include="CascadeEsdm.ReadModel.Tests"/>
+        <InternalsVisibleTo Include="DynamicProxyGenAssembly2"/>
     </ItemGroup>
 </Project>

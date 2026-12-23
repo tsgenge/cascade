@@ -19,6 +19,7 @@
     <Project Path="src/infrastructure/CascadeEsdm.Logging.ApplicationInsights/CascadeEsdm.Logging.ApplicationInsights.csproj" />
     <Project Path="src/infrastructure/CascadeEsdm.Logging.OpenTelemetry/CascadeEsdm.Logging.OpenTelemetry.csproj" />
     <Project Path="src/infrastructure/CascadeEsdm.Storage.CosmosDb/CascadeEsdm.Storage.CosmosDb.csproj" />
+    <Project Path="src/infrastructure/CascadeEsdm.Storage.SqlServer/CascadeEsdm.Storage.SqlServer.csproj" />
     <Project Path="src/infrastructure/CascadeEsdm.SignalR/CascadeEsdm.SignalR.csproj" />
     <Project Path="src/infrastructure/CascadeEsdm.Storage.Azure/CascadeEsdm.Storage.Azure.csproj" />
     <Project Path="src/infrastructure/CascadeEsdm.Messaging.AzureServiceBus/CascadeEsdm.Messaging.AzureServiceBus.csproj" />

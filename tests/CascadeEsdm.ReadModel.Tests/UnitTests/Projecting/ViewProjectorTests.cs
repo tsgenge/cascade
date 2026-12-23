@@ -95,7 +95,7 @@ public class ViewProjectorTests
     {
         var subject = CreateSubject();
         var envelope = CreateEnvelope(subject, 1);
-        var partition = new Partition("test-partition");
+        var partition = new ViewScope("test-partition");
         var newRowId = Guid.NewGuid();
 
         _sequenceStore.GetLastSequenceAsync(subject)
@@ -112,7 +112,7 @@ public class ViewProjectorTests
         result.Effected.Should().HaveCount(1);
         result.Effected[0].Effect.Should().Be(ProjectionEffect.Added);
         result.Effected[0].View.Id.Should().Be(newRowId);
-        result.Effected[0].Partition.Should().Be(partition);
+        result.Effected[0].Scope.Should().Be(partition);
 
         _mapper.Received(1).Map(Arg.Is<TestView>(v => v.Id == newRowId), envelope);
         await _store.Received(1).SaveAsync(Arg.Any<IEnumerable<TestView>>(), envelope);
@@ -125,7 +125,7 @@ public class ViewProjectorTests
         var parentId = Guid.NewGuid();
         var subject = new Subject(Guid.NewGuid(), "TestAggregate", parentId);
         var envelope = CreateEnvelope(subject, 1);
-        var partition = new Partition("test-partition");
+        var partition = new ViewScope("test-partition");
 
         _sequenceStore.GetLastSequenceAsync(subject)
             .Returns(Sequence.Initial(subject));
@@ -145,7 +145,7 @@ public class ViewProjectorTests
     {
         var subject = CreateSubject();
         var envelope = CreateEnvelope(subject, 1);
-        var partition = new Partition("test-partition");
+        var partition = new ViewScope("test-partition");
         var existingView = new TestView { Id = Guid.NewGuid() };
 
         _sequenceStore.GetLastSequenceAsync(subject)
@@ -170,7 +170,7 @@ public class ViewProjectorTests
     {
         var subject = CreateSubject();
         var envelope = CreateEnvelope(subject, 1);
-        var partition = new Partition("test-partition");
+        var partition = new ViewScope("test-partition");
 
         _sequenceStore.GetLastSequenceAsync(subject)
             .Returns(Sequence.Initial(subject));
@@ -190,7 +190,7 @@ public class ViewProjectorTests
     {
         var subject = CreateSubject();
         var envelope = CreateEnvelope(subject, 1);
-        var partition = new Partition("test-partition");
+        var partition = new ViewScope("test-partition");
         var removedView = new TestView { Id = Guid.NewGuid() };
         var deletedProjections = new List<Projection<TestView>>
         {
@@ -218,7 +218,7 @@ public class ViewProjectorTests
     {
         var subject = CreateSubject();
         var envelope = CreateEnvelope(subject, 1);
-        var partition = new Partition("test-partition");
+        var partition = new ViewScope("test-partition");
         var authorId = new UserIdentity(Guid.NewGuid());
 
         var evaluator = Substitute.For<IEventCapabilityEvaluator<AuthoredTestView>>();
@@ -249,7 +249,7 @@ public class ViewProjectorTests
     {
         var subject = CreateSubject();
         var envelope = CreateEnvelope(subject, 4);
-        var partition = new Partition("test-partition");
+        var partition = new ViewScope("test-partition");
 
         _sequenceStore.GetLastSequenceAsync(subject)
             .Returns(new Sequence(subject, DateTimeOffset.UtcNow, 3));
@@ -269,7 +269,7 @@ public class ViewProjectorTests
     {
         var subject = CreateSubject();
         var envelope = CreateEnvelope(subject, 1);
-        var partition = new Partition("test-partition");
+        var partition = new ViewScope("test-partition");
 
         var evaluator = Substitute.For<IEventCapabilityEvaluator<AuthoredTestView>>();
         var mapper = Substitute.For<IViewEventMapper<AuthoredTestView>>();

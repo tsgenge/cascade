@@ -1,12 +1,8 @@
 using AutoMapper;
 using CascadeEsdm.ReadModel.Projecting.Configuration;
-using CascadeEsdm.ReadModel.Querying;
-using CascadeEsdm.ReadModel.Utilities;
 using CascadeEsdm.ReadModel.ValueObjects;
 using CascadeEsdm.ReadModel.Views;
 using CascadeEsdm.Contracts.Events;
-using CascadeEsdm.SharedKernel.Infrastructure.Storage;
-using CascadeEsdm.SharedKernel.Querying;
 
 namespace CascadeEsdm.ReadModel.Projecting;
 
@@ -17,104 +13,71 @@ namespace CascadeEsdm.ReadModel.Projecting;
 internal interface IViewProjectionStore<TView>
     where TView : IView
 {
-    Task<(IList<TView> Rows, Partition Partition)> GetRowsAsync(EventEnvelope @event);
+    Task<(IList<TView> Rows, ViewScope Scope)> GetRowsAsync(EventEnvelope @event);
     Task<IReadOnlyList<Projection<TView>>> DeleteAsync(EventEnvelope @event);
     Task SaveAsync(IEnumerable<TView> rows, EventEnvelope @event);
 }
 
-internal class ViewProjectionStore<TView, TContainer> : IViewProjectionStore<TView>
-    where TContainer : IViewContainerDefinition
+internal class ViewProjectionStore<TView> : IViewProjectionStore<TView>
     where TView : IView
 {
-    private readonly IDictionary<Guid, ViewDocument> _cache = new Dictionary<Guid, ViewDocument>();
     private readonly IMapper _mapper;
-    private readonly IProjectionPartitionLocator<TView> _partitionLocator;
-    private readonly IPartitionedContainer<TContainer> _store;
+    private readonly IViewProjectionPersistence<TView> _persistence;
+    private readonly IProjectionScopeResolver<TView> _scopeResolver;
 
-    public ViewProjectionStore(IPartitionedContainer<TContainer> store, IMapper mapper,
-        IProjectionPartitionLocator<TView> partitionLocator)
+    public ViewProjectionStore(IViewProjectionPersistence<TView> persistence, IMapper mapper,
+        IProjectionScopeResolver<TView> scopeResolver)
     {
-        _store = store ?? throw new ArgumentNullException(nameof(store));
+        _persistence = persistence ?? throw new ArgumentNullException(nameof(persistence));
         _mapper = mapper ?? throw new ArgumentNullException(nameof(mapper));
-        _partitionLocator = partitionLocator ?? throw new ArgumentNullException(nameof(partitionLocator));
+        _scopeResolver = scopeResolver ?? throw new ArgumentNullException(nameof(scopeResolver));
     }
 
-    public async Task<(IList<TView> Rows, Partition Partition)> GetRowsAsync(EventEnvelope @event)
+    public async Task<(IList<TView> Rows, ViewScope Scope)> GetRowsAsync(EventEnvelope @event)
     {
-        var queryInfo = GetQueryInfo(@event);
-        var partition = _partitionLocator.GetPartition(@event);
+        var scope = _scopeResolver.GetScope(@event);
+        var rows = await _persistence.GetRowsAsync(new ProjectionRowQuery(
+            typeof(TView), typeof(TView).Name, scope, GetSelection(@event)));
 
-        var page = await _store.GetPageAsync<ViewDocument>(new PartitionedPageQuery(
-            new PageQuery(queryInfo.Query, 1000),
-            partition.Value,
-            queryInfo.Parameters));
-
-        foreach (var doc in page.Page) {
-            _cache.TryAdd(doc.View!.Id, doc);
-        }
-
-        return (page.Page.Select(p => p.View).OfType<TView>().ToList(), partition);
+        return (rows.ToList(), scope);
     }
 
     public async Task<IReadOnlyList<Projection<TView>>> DeleteAsync(EventEnvelope @event)
     {
-        var queryInfo = GetDeleteInfo(@event);
-        var partition = _partitionLocator.GetPartition(@event);
+        var scope = _scopeResolver.GetScope(@event);
+        var rows = await _persistence.DeleteRowsAsync(new ProjectionRowQuery(
+            typeof(TView), typeof(TView).Name, scope, GetDeleteSelection(@event)));
 
-        var page = await _store.GetPageAsync<ViewDocument>(new PartitionedPageQuery(
-            new PageQuery(queryInfo.Query, 1000),
-            partition.Value,
-            queryInfo.Parameters));
-
-        foreach (var doc in page.Page) {
-            await _store.DeleteAsync<ViewDocument>(doc.Id, doc.PartitionKey);
-        }
-
-        return page.Page
-            .Where(v => v.View != null)
-            .Select(v => new Projection<TView>(ProjectionEffect.Removed, (TView)v.View!, partition))
+        return rows
+            .Select(view => new Projection<TView>(ProjectionEffect.Removed, view, scope))
             .ToList();
     }
 
     public async Task SaveAsync(IEnumerable<TView> rows, EventEnvelope @event)
     {
-        await _store.UpsertBatchAsync(ConvertToDocuments(rows, @event));
+        var scope = _scopeResolver.GetScope(@event);
+        await _persistence.SaveRowsAsync(rows.ToArray(), new ProjectionWriteContext(
+            typeof(TView), typeof(TView).Name, scope, @event.Subject.Value));
     }
 
-    private QueryDefinition GetQueryInfo(EventEnvelope @event)
+    private ProjectionRowSelection GetSelection(EventEnvelope @event)
     {
         var rowLocator = GetRowLocator(@event);
-        var queryParams = new Dictionary<string, string>
-        {
-            { "@subject", @event.Subject.Value }, { "@type", typeof(TView).Name }
-        };
-        var query = "select * from c where c.type = @type and ";
+        if (rowLocator == null)
+            return new ProjectionSourceSelection(@event.Subject.Value);
 
-        if (rowLocator != null) {
-            query +=
-                $"({rowLocator.Operation.ToQueryString($"c.view.{rowLocator.PropertySelector.Key.ToCamelCase()}", "@selectValue")})";
-            queryParams.Add("@selectValue", rowLocator.PropertySelector.Value.ToString());
-        }
-        else {
-            query += "(array_contains(c.sources, @subject))";
-        }
-
-        return new QueryDefinition(query, queryParams);
+        return new ProjectionPropertySelection(rowLocator.PropertySelector.Key,
+            rowLocator.PropertySelector.Value, rowLocator.Operation);
     }
 
-    private QueryDefinition GetDeleteInfo(EventEnvelope @event)
+    private ProjectionRowSelection GetDeleteSelection(EventEnvelope @event)
     {
         var rowLocator = GetRowLocator(@event)
                          ?? throw new ArgumentNullException(nameof(@event),
                              $"The delete mapping for event {@event.Event.GetType().Name} did not have a RowLocator defined.");
 
-        var queryParams = new Dictionary<string, string> { { "@type", typeof(TView).Name } };
-
-        var query =
-            $"select * from c where c.type = @type and {rowLocator.Operation.ToQueryString($"c.view.{rowLocator.PropertySelector.Key.ToCamelCase()}", "@selectValue")}";
-        queryParams.Add("@selectValue", rowLocator.PropertySelector.Value.ToString());
-
-        return new QueryDefinition(query, queryParams);
+        return new ProjectionPropertySelection(rowLocator.PropertySelector.Key,
+            rowLocator.PropertySelector.Value, rowLocator.Operation);
     }
 
     private RowLocator<TView>? GetRowLocator(EventEnvelope @event)
@@ -125,33 +88,5 @@ internal class ViewProjectionStore<TView, TContainer> : IViewProjectionStore<TVi
         catch (AutoMapperMappingException) {
             return null;
         }
-    }
-
-    private IList<ViewDocument> ConvertToDocuments(IEnumerable<TView> rows, EventEnvelope @event)
-    {
-        var partition = _partitionLocator.GetPartition(@event);
-        return rows.Select(p =>
-        {
-            _cache.TryGetValue(p.Id, out var existing);
-
-            if (existing != null) {
-                existing.View = p;
-
-                if (existing.Sources.All(s => !s.Equals(@event.Subject.Value)))
-                    existing.Sources.Add(@event.Subject.Value);
-
-                return existing;
-            }
-
-            return new ViewDocument
-            {
-                Id = p.Id,
-                PartitionKey = partition.Value,
-                Created = DateTime.UtcNow,
-                View = p,
-                Type = typeof(TView).Name,
-                Sources = new List<string> { @event.Subject.Value }
-            };
-        }).ToList();
     }
 }

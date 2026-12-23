@@ -10,11 +10,11 @@ using NSubstitute;
 
 namespace CascadeEsdm.ReadModel.UnitTests.UnitTests.Projecting;
 
-public class ProjectionPartitionLocatorTests
+public class ProjectionScopeResolverTests
 {
-    private static ProjectionPartitionLocator<TView> CreateSut<TView>(IMapper? mapper = null)
+    private static ProjectionScopeResolver<TView> CreateSut<TView>(IMapper? mapper = null)
     {
-        return new ProjectionPartitionLocator<TView>(mapper ?? Substitute.For<IMapper>());
+        return new ProjectionScopeResolver<TView>(mapper ?? Substitute.For<IMapper>());
     }
 
     private static EventEnvelope CreateEnvelope(
@@ -48,20 +48,20 @@ public class ProjectionPartitionLocatorTests
     }
 
     [Fact]
-    public void GetPartition_WhenStaticPartition_AlwaysAppendsInvariantLowercaseViewTypeName()
+    public void GetScope_WhenStaticPartition_AlwaysAppendsInvariantLowercaseViewTypeName()
     {
-        var result = CreateSut<StaticPartitionView>().GetPartition(CreateEnvelope());
+        var result = CreateSut<StaticPartitionView>().GetScope(CreateEnvelope());
 
         result.Value.Should().Be("shared-staticpartitionview");
     }
 
     [Fact]
-    public void GetPartition_WhenTwoViewsUseSameAuthoredPartition_ProducesViewSpecificPartitions()
+    public void GetScope_WhenTwoViewsUseSameAuthoredPartition_ProducesViewSpecificPartitions()
     {
         var envelope = CreateEnvelope();
 
-        var first = CreateSut<FirstCollisionView>().GetPartition(envelope);
-        var second = CreateSut<SecondCollisionView>().GetPartition(envelope);
+        var first = CreateSut<FirstCollisionView>().GetScope(envelope);
+        var second = CreateSut<SecondCollisionView>().GetScope(envelope);
 
         first.Value.Should().Be("shared-firstcollisionview");
         second.Value.Should().Be("shared-secondcollisionview");
@@ -69,41 +69,41 @@ public class ProjectionPartitionLocatorTests
     }
 
     [Fact]
-    public void GetPartition_WhenAuthoredPartitionAlreadyContainsViewName_StillAppendsViewTypeName()
+    public void GetScope_WhenAuthoredPartitionAlreadyContainsViewName_StillAppendsViewTypeName()
     {
-        var result = CreateSut<AlreadyQualifiedView>().GetPartition(CreateEnvelope());
+        var result = CreateSut<AlreadyQualifiedView>().GetScope(CreateEnvelope());
 
         result.Value.Should().Be("orders-alreadyqualifiedview-alreadyqualifiedview");
     }
 
     [Fact]
-    public void GetPartition_WhenExplicitPartitionToken_MapsKeyBeforeAppendingViewTypeName()
+    public void GetScope_WhenExplicitPartitionToken_MapsKeyBeforeAppendingViewTypeName()
     {
         var key = Guid.NewGuid();
         var envelope = CreateEnvelope(new TestPartitionEvent(key));
         var mapper = CreateExplicitKeyMapper<ExplicitPartitionView>(envelope, key);
 
-        var result = CreateSut<ExplicitPartitionView>(mapper).GetPartition(envelope);
+        var result = CreateSut<ExplicitPartitionView>(mapper).GetScope(envelope);
 
         result.Value.Should().Be($"items-{key:n}-explicitpartitionview");
     }
 
     [Fact]
-    public void GetPartition_WhenTenantToken_SubstitutesTenantBeforeAppendingViewTypeName()
+    public void GetScope_WhenTenantToken_SubstitutesTenantBeforeAppendingViewTypeName()
     {
         var envelope = CreateEnvelope();
 
-        var result = CreateSut<TenantPartitionView>().GetPartition(envelope);
+        var result = CreateSut<TenantPartitionView>().GetScope(envelope);
 
         result.Value.Should().Be($"tenants-{envelope.SecurityContext.Tenant}-tenantpartitionview");
     }
 
     [Fact]
-    public void GetPartition_WhenUserToken_SubstitutesUserBeforeAppendingViewTypeName()
+    public void GetScope_WhenUserToken_SubstitutesUserBeforeAppendingViewTypeName()
     {
         var envelope = CreateEnvelope();
 
-        var result = CreateSut<UserPartitionView>().GetPartition(envelope);
+        var result = CreateSut<UserPartitionView>().GetScope(envelope);
 
         result.Value.Should().Be($"users-{envelope.SecurityContext.User}-userpartitionview");
     }

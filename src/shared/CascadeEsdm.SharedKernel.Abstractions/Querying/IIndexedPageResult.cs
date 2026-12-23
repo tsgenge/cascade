@@ -7,3 +7,5 @@ public interface IIndexedPageResult
     int PageIndex { get; }
     int PageSize { get; }
 }
+
+public interface IIndexedPageResult<out TModel> : IPageResult<TModel>, IIndexedPageResult { }

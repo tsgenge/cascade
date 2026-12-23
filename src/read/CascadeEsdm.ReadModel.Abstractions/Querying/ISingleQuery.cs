@@ -1,7 +1,6 @@
 namespace CascadeEsdm.ReadModel.Querying;
 
-public interface ISingleQuery<out TKey>
-    where TKey : IEquatable<TKey>
+public interface ISingleQuery : IQueryContext
 {
-    TKey Id { get; }
+    Guid Id { get; }
 }
