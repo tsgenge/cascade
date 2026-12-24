@@ -5,7 +5,7 @@ status: active
 risk_tier: medium
 triggered_by:
   - MRP-MB-0009
-mission: MB-0009@1
+mission: MB-0009@2
 decided_by: Tim Genge, Repo owner
 approved_by: Tim Genge, Repo owner
 decided: 2026-12-24

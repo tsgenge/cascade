@@ -15,7 +15,7 @@ mission_runbook: none
 continuity_pack: ase/missions/MB-0009/continuity/CP-MB-0009.md
 resolutions:
   - RR-MB-0009-01
-challenge_status: changes-required-rework-in-progress
+challenge_status: changes-required-addressed-pending-owner-review
 challenge_record: RR-MB-0009-01
 created: 2026-12-23
 ---
