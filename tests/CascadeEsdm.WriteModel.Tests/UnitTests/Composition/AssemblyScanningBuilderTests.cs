@@ -30,9 +30,11 @@ public class AssemblyScanningBuilderTests
         services.Should().Contain(s =>
             s.ServiceType == typeof(ICommandExecutor<AddPerson, PersonAggregate>) &&
             s.ImplementationType != null);
+#pragma warning disable CS0618
         services.Should().Contain(s =>
             s.ServiceType == typeof(ICommandExecutor<PersonAggregate>) &&
             s.ImplementationFactory != null);
+#pragma warning restore CS0618
     }
 
     [Fact]
