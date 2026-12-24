@@ -35,3 +35,6 @@ if ([string]::IsNullOrWhiteSpace($OutputJsonPath)) {
 }
 
 & (Join-Path $PSScriptRoot "Test-ProductionCoverage.ps1") -CoverageRoot $preparedCoverageRoot -OutputJsonPath $OutputJsonPath
+if ($LASTEXITCODE -ne 0) {
+    exit $LASTEXITCODE
+}
