@@ -9,29 +9,30 @@ mentorship_packs:
   - MP-cascade-core@5
 resolutions:
   - RR-MB-0009-01
-challenge_status: changes-required-addressed-pending-owner-review
-readiness: code-complete
+  - RR-MB-0009-02
+challenge_status: changes-required-addressed-accepted
+readiness: merge-ready
 branch: mb-0009-code-coverage
 reviewed_commit: aeb196425b803961e99b67b43e2ef3e8ef1aaaf2
 pr: https://github.com/tsgenge/cascade/pull/50
 risk_tier: medium
 created: 2026-12-24
-review_outcome: pending
-review_resolution: none
+review_outcome: accepted
+review_resolution: RR-MB-0009-02
 ---
 
 # MRP-MB-0009: Production assembly line coverage to 95%
 
 ## Summary [core]
 
-Code-complete resubmission after RR-MB-0009-01: all 8 acceptance properties have passing evidence on reviewed implementation commit `aeb196425b803961e99b67b43e2ef3e8ef1aaaf2`. The local/CI coverage measurement now requires a prepared empty or unique run root, rejects missing manifests and stale Cobertura reports, and passes all fifteen scoped assemblies from a fresh complete Release run. Application Insights tests now capture emitted metric/event/exception/operation telemetry, and Service Bus composition tests assert configured client/session options. Final gates are green: C-1 Release build 0 warnings/0 errors, C-2 1037/1037 tests, fresh-run production coverage gate green, medium-risk C-4 green with 18 packages packed, and implementation-head PR validation green. No production `.cs` file changed. Decision needed: repo-owner judgment of `accept`, `changes required`, or `reject` on https://github.com/tsgenge/cascade/pull/50.
+Merge-ready and accepted through RR-MB-0009-02: all 8 acceptance properties have passing evidence on reviewed implementation commit `aeb196425b803961e99b67b43e2ef3e8ef1aaaf2`. The local/CI coverage measurement requires a prepared empty or unique run root, rejects missing manifests and stale Cobertura reports, and passes all fifteen scoped assemblies from a fresh complete Release run. Application Insights tests capture emitted metric/event/exception/operation telemetry, and Service Bus composition tests assert configured client/session options. Final gates are green: C-1 Release build 0 warnings/0 errors, C-2 1037/1037 tests, fresh-run production coverage gate green, medium-risk C-4 green with 18 packages packed, implementation-head PR validation green, and artifact-head PR validation green. No production `.cs` file changed. No open merge blocker remains; closure and merge of https://github.com/tsgenge/cascade/pull/50 are authorized.
 
 ## Review history [core]
 
 | Reviewed commit | Reviewer | Date | Judgment | Resolution Record | Blocker or disposition |
 |---|---|---|---|---|---|
 | 8522944c4e4cb843d64d9b87ca643c4d724fb0e6 | Tim Genge / challenger review | 2026-12-24 | changes-required | RR-MB-0009-01 | rework completed in `aeb196425b803961e99b67b43e2ef3e8ef1aaaf2`; findings and dispositions recorded in “Case Against Merge” |
-| aeb196425b803961e99b67b43e2ef3e8ef1aaaf2 | pending | pending | pending | none | awaiting explicit repo-owner merge-readiness judgment |
+| aeb196425b803961e99b67b43e2ef3e8ef1aaaf2 | Tim Genge | 2026-12-24 | accepted | RR-MB-0009-02 | final acceptance gate passed; closure and PR #50 merge authorized |
 
 ## Case Against Merge [core]
 
@@ -44,7 +45,7 @@ RR-MB-0009-01 records the challenger review that supplied the case against merge
 | Formal challenge/governance metadata incomplete | The medium-risk brief and MRP lacked challenge metadata/analysis, and CP queues were stale after artifact push/validation completed | MB-0009@2 records challenge metadata; this MRP carries `challenge_status`, this analysis, and both review rounds; CP-MB-0009 records RR-MB-0009-01 and reconciles `pending_execution` for completed rework | addressed |
 | Minor evidence inaccuracies | `git diff --check` was not clean and PR #50 reported stale 1033/1033 evidence | Trailing whitespace is removed; `artifacts/mb-0009-review-diff-check.txt` exits 0. PR evidence is refreshed to 1037/1037 with implementation-head validation green | addressed |
 
-The residual concern is inherent rather than a merge blocker: exact 95% coverage means future production-line additions can fail unless accompanied by meaningful behavioral tests. That is the intended maintenance effect of the mission. No challenge finding remains open; owner acceptance is pending.
+The residual concern is inherent rather than a merge blocker: exact 95% coverage means future production-line additions can fail unless accompanied by meaningful behavioral tests. That is the intended maintenance effect of the mission. No challenge finding remains open; RR-MB-0009-02 records owner acceptance.
 
 ## 1. Scope-to-proof map [core]
 
@@ -76,6 +77,7 @@ The residual concern is inherent rather than a merge blocker: exact 95% coverage
 | PR validation, initial implementation head | GitHub Actions run `51478428901` | Failed closed as designed: Service Bus coverage 247/263 was below exact threshold | https://github.com/tsgenge/cascade/actions/runs/51478428901 |
 | PR validation, corrected implementation head | GitHub Actions run `51482959293` | Pass: build green; 1037/1037 tests; coverage gate green; Service Bus 259/263 | https://github.com/tsgenge/cascade/actions/runs/51482959293 |
 | PR validation, rework implementation head | GitHub Actions run `51636692769` | Pass: build green; 1037/1037 tests; fresh-root coverage gate green | https://github.com/tsgenge/cascade/actions/runs/51636692769 |
+| PR validation, pre-closure artifact head | GitHub Actions run `51639326827` | Pass: build green; 1037/1037 tests; fresh-root coverage gate green on ASE-only artifact head `064e85b` | https://github.com/tsgenge/cascade/actions/runs/51639326827 |
 | Local/CI coverage reproducibility | Compare local and downloaded CI summaries | Pass: all fifteen assembly metrics exactly match locally and in CI | `artifacts/mb-0009-final-local-ci-coverage-comparison.txt` |
 | Downloaded CI artifact gate rerun | `scripts/Test-ProductionCoverage.ps1` against `artifacts/pr50-ci-artifact-final/artifacts/pr-validation-coverage` | Pass: exit 0; uploaded hidden manifest present and all fifteen assemblies pass | `artifacts/mb-0009-final-ci-artifact-gate.txt` |
 | Orchestrator failure propagation | nested PowerShell exit/throw controls | Pass: local orchestrator cannot silently convert gate failure/throw into exit 0 | `artifacts/mb-0009-final-orchestrator-exit-propagation.txt` |
@@ -83,6 +85,7 @@ The residual concern is inherent rather than a merge blocker: exact 95% coverage
 ## 3. Engineering hygiene evidence [core]
 
 - **Lint / static analysis:** final Release build reports 0 warnings/0 errors; `git diff --check` exits 0 (`artifacts/mb-0009-review-diff-check.txt`).
+- **Docs currency:** MP-cascade-core R-8 is satisfied without docs edits because no shipped public API, package/dependency graph, namespace, or behavior described in docs changed.
 - **Complexity signals:** production implementation is unchanged; the mission adds tests plus repo-owned coverage preparation, orchestration, and gate scripts and one workflow enforcement path.
 - **Change coherence:** touch set remains within approved mission scope: tests, coverage script, PR workflow, mission artifacts, and three internal-testability csproj metadata changes.
 - **Style adherence:** tests use xUnit + FluentAssertions with NSubstitute/Moq consistent with neighboring tests; no code comments were added; file-scoped namespaces and existing composition/test layout conventions are preserved.
@@ -207,6 +210,14 @@ evidence:
     type: orchestrator-exit-control
     pointer: artifacts/mb-0009-final-orchestrator-exit-propagation.txt
     access: internal
+  - id: E-21
+    type: ci-run
+    pointer: https://github.com/tsgenge/cascade/actions/runs/51639326827
+    access: github
+  - id: E-22
+    type: review-resolution
+    pointer: ase/missions/MB-0009/resolutions/RR-MB-0009-02-merge-review-accept.md
+    access: repo
 ```
 
 ## 8. Audit trail [extend]
@@ -215,7 +226,7 @@ evidence:
 - **Workflow Runbook:** WR-cascade-dotnet@4
 - **Mission Runbook:** none
 - **Mentorship Packs:** MP-MB-0009@1, derived from MP-cascade-core@5
-- **Resolution Records:** RR-MB-0009-01
+- **Resolution Records:** RR-MB-0009-01, RR-MB-0009-02
 - **Consultation Request Packs raised:** none
 - **Implementation commits:** `98b2497` through `aeb1964`; continuity checkpoint `b2356be`; review records `082e441` and `98c1c40`
 - **Key tool outputs / logs / traces:** final C-1/C-2/C-4 logs, fresh coverage validation output, positive/missing/stale/absent/below gate logs, downloaded-CI-artifact rerun, orchestrator propagation control, production diff, test inventory, and whitespace check under ignored `artifacts/`
@@ -226,7 +237,7 @@ evidence:
 - **Backward compatibility:** fully preserved. No public API, package dependency, namespace, persisted format, wire format, security behavior, or runtime behavior changes.
 - **Rollout steps:** independent PR validation is captured and green; review the diff and this MRP, then merge through the normal repository process after owner judgment. No migration, package publish, or consumer action is part of this mission.
 - **Rollback plan:** revert implementation commits `98b2497` through `aeb1964` and the workflow enforcement commit if regression is discovered before merge. Generated local packages must not be published.
-- **Open risks:** independent rework implementation validation is green; the remaining gate is explicit repo-owner judgment. Coverage margins are intentionally exact rather than inflated; `Messaging.AzureServiceBus` passes at 259/263, so future production line additions require corresponding behavioral tests. This is a maintenance consequence of the mission, not a correctness defect.
+- **Open risks:** no acceptance or merge blocker remains. Coverage margins are intentionally exact rather than inflated; `Messaging.AzureServiceBus` passes at 259/263, so future production line additions require corresponding behavioral tests. This is a maintenance consequence of the mission, not a correctness defect.
 
 ## 10. Compliance, access, and retention notes [extend]
 
