@@ -12,7 +12,7 @@ resolutions:
 challenge_status: changes-required-addressed-pending-owner-review
 readiness: code-complete
 branch: mb-0009-code-coverage
-reviewed_commit: 23c80ef67b03da62ac3259ad06ce52d153d94e87
+reviewed_commit: aeb196425b803961e99b67b43e2ef3e8ef1aaaf2
 pr: https://github.com/tsgenge/cascade/pull/50
 risk_tier: medium
 created: 2026-12-24
@@ -24,14 +24,14 @@ review_resolution: none
 
 ## Summary [core]
 
-Code-complete resubmission after RR-MB-0009-01: all 8 acceptance properties have passing evidence on reviewed implementation commit `23c80ef67b03da62ac3259ad06ce52d153d94e87`. The local/CI coverage measurement now requires a prepared empty or unique run root, rejects missing manifests and stale Cobertura reports, and passes all fifteen scoped assemblies from a fresh complete Release run. Application Insights tests now capture emitted metric/event/exception/operation telemetry, and Service Bus composition tests assert configured client/session options. Final gates are green: C-1 Release build 0 warnings/0 errors, C-2 1037/1037 tests, fresh-run production coverage gate green, medium-risk C-4 green with 18 packages packed, and implementation-head PR validation green. No production `.cs` file changed. Decision needed: repo-owner judgment of `accept`, `changes required`, or `reject` on https://github.com/tsgenge/cascade/pull/50.
+Code-complete resubmission after RR-MB-0009-01: all 8 acceptance properties have passing evidence on reviewed implementation commit `aeb196425b803961e99b67b43e2ef3e8ef1aaaf2`. The local/CI coverage measurement now requires a prepared empty or unique run root, rejects missing manifests and stale Cobertura reports, and passes all fifteen scoped assemblies from a fresh complete Release run. Application Insights tests now capture emitted metric/event/exception/operation telemetry, and Service Bus composition tests assert configured client/session options. Final gates are green: C-1 Release build 0 warnings/0 errors, C-2 1037/1037 tests, fresh-run production coverage gate green, medium-risk C-4 green with 18 packages packed, and implementation-head PR validation green. No production `.cs` file changed. Decision needed: repo-owner judgment of `accept`, `changes required`, or `reject` on https://github.com/tsgenge/cascade/pull/50.
 
 ## Review history [core]
 
 | Reviewed commit | Reviewer | Date | Judgment | Resolution Record | Blocker or disposition |
 |---|---|---|---|---|---|
-| 8522944c4e4cb843d64d9b87ca643c4d724fb0e6 | Tim Genge / challenger review | 2026-12-24 | changes-required | RR-MB-0009-01 | rework completed in `23c80ef67b03da62ac3259ad06ce52d153d94e87`; findings and dispositions recorded in “Case Against Merge” |
-| 23c80ef67b03da62ac3259ad06ce52d153d94e87 | pending | pending | pending | none | awaiting explicit repo-owner merge-readiness judgment |
+| 8522944c4e4cb843d64d9b87ca643c4d724fb0e6 | Tim Genge / challenger review | 2026-12-24 | changes-required | RR-MB-0009-01 | rework completed in `aeb196425b803961e99b67b43e2ef3e8ef1aaaf2`; findings and dispositions recorded in “Case Against Merge” |
+| aeb196425b803961e99b67b43e2ef3e8ef1aaaf2 | pending | pending | pending | none | awaiting explicit repo-owner merge-readiness judgment |
 
 ## Case Against Merge [core]
 
@@ -50,33 +50,35 @@ The residual concern is inherent rather than a merge blocker: exact 95% coverage
 
 | Acceptance property | Check | Evidence | Status |
 |---|---|---|---|
-| AC-1: coverage measurement uses the exact fifteen-assembly production scope and excludes test projects, fixture domains, and tooling assemblies from the measured denominator | Inspect script scope/filtering and final merged-report inventory | `scripts/Test-ProductionCoverage.ps1` hard-codes exactly the fifteen scoped assembly names, merges only those assemblies into denominators, marks test assemblies/fixture domains as invalid input if present, and reports tooling assemblies as ignored. Fresh-run `artifacts/mb-0009-review-production-coverage-summary.json` and `artifacts/mb-0009-review-production-coverage-gate.txt` list all fifteen scoped assemblies, report no test-side assemblies, and ignore only `CascadeEsdm.EventExtractor` and `CascadeEsdm.Testing` | pass |
-| AC-2: every scoped assembly is present in merged Release coverage and has line coverage >=95% | Run complete Release coverage measurement and gate | `artifacts/mb-0009-review-production-coverage-summary.json` / gate output from run `0f15bf19a2cc43d084f2b52603432f65`: Contracts 359/368 (97.55%), SharedKernel.Abstractions 135/136 (99.26%), SharedKernel 112/112, WriteModel.Abstractions 102/102, WriteModel 622/632 (98.42%), ReadModel.Abstractions 411/414 (99.28%), ReadModel 816/853 (95.66%), DistributedLocks 31/31, Logging.ApplicationInsights 33/33, Logging.OpenTelemetry 44/44, Messaging.AzureServiceBus 259/263 (98.48%), SignalR 64/64, Storage.Azure 58/58, Storage.CosmosDb 473/490 (96.53%), Storage.SqlServer 339/349 (97.13%). Exact integer comparison passes; no assembly is absent | pass |
-| AC-3: measurement is deterministic and reproducible locally and in PR validation with same scope, merge, rounding, target, and absent-assembly semantics | Compare script and workflow; execute positive and negative gate paths | The same committed scripts are used locally and by `.github/workflows/pr-validation.yml`; no separate CI implementation exists. `New-ProductionCoverageRun.ps1` refuses a non-empty root and writes `.production-coverage-run.json`; `Invoke-ProductionCoverageValidation.ps1` creates a unique root by default for local measurement; the gate requires a valid manifest and rejects stale Cobertura timestamps before merging by assembly/file/line with exact integer comparison `(covered * 100) >= (valid * 95)`. Fresh local run `0f15bf19a2cc43d084f2b52603432f65` passed. Missing-manifest, stale-report, absent-assembly, and below-threshold controls all exit 1 (`artifacts/mb-0009-review-coverage-{missing,stale,absent,below}-negative.txt`). `artifacts/mb-0009-review-local-ci-coverage-comparison.txt` shows exact local/CI agreement for every scoped assembly on implementation-head run `51634571828` | pass |
+| AC-1: coverage measurement uses the exact fifteen-assembly production scope and excludes test projects, fixture domains, and tooling assemblies from the measured denominator | Inspect script scope/filtering and final merged-report inventory | `scripts/Test-ProductionCoverage.ps1` hard-codes exactly the fifteen scoped assembly names, merges only those assemblies into denominators, marks test assemblies/fixture domains as invalid input if present, and reports tooling assemblies as ignored. Fresh-run `artifacts/mb-0009-final-production-coverage-summary.json` and `artifacts/mb-0009-final-production-coverage-gate.txt` list all fifteen scoped assemblies, report no test-side assemblies, and ignore only `CascadeEsdm.EventExtractor` and `CascadeEsdm.Testing` | pass |
+| AC-2: every scoped assembly is present in merged Release coverage and has line coverage >=95% | Run complete Release coverage measurement and gate | `artifacts/mb-0009-final-production-coverage-summary.json` / gate output from run `0df90d0f299044a880c7b6784148f2d7`: Contracts 359/368 (97.55%), SharedKernel.Abstractions 135/136 (99.26%), SharedKernel 112/112, WriteModel.Abstractions 102/102, WriteModel 622/632 (98.42%), ReadModel.Abstractions 411/414 (99.28%), ReadModel 816/853 (95.66%), DistributedLocks 31/31, Logging.ApplicationInsights 33/33, Logging.OpenTelemetry 44/44, Messaging.AzureServiceBus 259/263 (98.48%), SignalR 64/64, Storage.Azure 58/58, Storage.CosmosDb 473/490 (96.53%), Storage.SqlServer 339/349 (97.13%). Exact integer comparison passes; no assembly is absent | pass |
+| AC-3: measurement is deterministic and reproducible locally and in PR validation with same scope, merge, rounding, target, and absent-assembly semantics | Compare script and workflow; execute positive and negative gate paths | The same committed scripts are used locally and by `.github/workflows/pr-validation.yml`; no separate CI implementation exists. `New-ProductionCoverageRun.ps1` refuses a non-empty root and writes `.production-coverage-run.json`; `Invoke-ProductionCoverageValidation.ps1` creates a unique root by default for local measurement; the gate requires a valid manifest and rejects stale Cobertura timestamps before merging by assembly/file/line with exact integer comparison `(covered * 100) >= (valid * 95)`. Fresh local run `0df90d0f299044a880c7b6784148f2d7` passed. Missing-manifest, stale-report, absent-assembly, and below-threshold controls all exit 1 (`artifacts/mb-0009-final-coverage-{missing,stale,absent,below}-negative.txt`). `artifacts/mb-0009-final-local-ci-coverage-comparison.txt` shows exact local/CI agreement for every scoped assembly on implementation-head run `51636692769` | pass |
 | AC-4: new/changed tests exercise observable behavior with meaningful assertions and do not delete, skip, weaken, or add assertionless tests | Review test diff/inventory and run full suite | `artifacts/mb-0009-review-test-inventory.txt`: 30 test-side files changed; 27 added, 3 modified, 0 deleted; 3519 insertions and no test deletion. Significant behavior mapping includes serialization defaults; shared/write exception and value-object contracts; service validation and reflection helpers; command response/action behavior; assembly scanning; event-stream publisher options; keyed/unkeyed Service Bus sender/receiver composition; deterministic Service Bus Complete/Abandon/DeadLetter settlement dispatch and unsupported-action guards; distributed lock behavior; query configuration/handler validation and Cosmos/SQL translation guards; projection decorators; Cosmos storage/container document behavior; Azure Table operations; Application Insights/OpenTelemetry telemetry behavior; SignalR registration/grouped notification payload behavior. Rework specifically strengthened Application Insights tests to capture emitted OpenTelemetry metric/event/exception/operation telemetry including on-dispose behavior, and Service Bus tests to assert configured transport/session/lock-renewal options. Full Release suite passes 1037/1037 | pass |
 | AC-5: production behavior, public APIs, namespaces, persisted formats, wire formats, and security behavior remain unchanged; internal production testability changes are behavior-preserving and mapped | Inspect production diff/project metadata and run behavior suite | `artifacts/mb-0009-review-production-diff.txt`: zero production `.cs` files changed. Only three production csproj files gained `InternalsVisibleTo` metadata: OpenTelemetry and SignalR expose internal composition/logging types to `CascadeEsdm.ReadModel.Tests`; Azure Storage additionally exposes internals to strong-named `DynamicProxyGenAssembly2` so NSubstitute can proxy Azure SDK response types. These attributes do not change runtime behavior, public API, package dependencies, namespaces, serialization, wire shape, or security decisions. Full behavioral suite and package pipeline pass | pass |
-| AC-6: PR validation fails when any scoped assembly is absent or below 95% and passes when all meet target | Inspect workflow; execute positive/negative gate logic; capture PR run | `.github/workflows/pr-validation.yml` prepares a fresh root with `New-ProductionCoverageRun.ps1`, writes complete-suite coverage there, and invokes the same gate before artifact upload. Fresh local positive gate exits 0 with all fifteen passing. Missing-manifest, stale-report, absent, and below-threshold inputs all exit 1. Historical run `51478428901` failed closed as designed at 247/263 Service Bus lines; corrected run `51482959293` passed; rework implementation run `51634571828` passed build, all 1037 tests, and the fresh-root coverage gate | pass |
-| AC-7: `dotnet build --configuration Release` and `dotnet test --configuration Release --no-build` pass | C-1/C-2 | `artifacts/mb-0009-review-c1-build.log`: build succeeded, 0 warnings, 0 errors. `artifacts/mb-0009-review-c2-tests.log`: Contracts 129/129, EventExtractor 100/100, SharedKernel 56/56, ReadModel 422/422, WriteModel 330/330; total 1037/1037 | pass |
+| AC-6: PR validation fails when any scoped assembly is absent or below 95% and passes when all meet target | Inspect workflow; execute positive/negative gate logic; capture PR run | `.github/workflows/pr-validation.yml` prepares a fresh root with `New-ProductionCoverageRun.ps1`, writes complete-suite coverage there, invokes the same gate before artifact upload, and includes the hidden run manifest in uploaded evidence. Fresh local positive gate exits 0 with all fifteen passing. Missing-manifest, stale-report, absent, and below-threshold inputs all exit 1. Historical run `51478428901` failed closed as designed at 247/263 Service Bus lines; corrected run `51482959293` passed; rework implementation run `51636692769` passed build, all 1037 tests, and the fresh-root coverage gate. The downloaded CI artifact retained `.production-coverage-run.json` and independently passed the same gate locally (`artifacts/mb-0009-final-ci-artifact-gate.txt`) | pass |
+| AC-7: `dotnet build --configuration Release` and `dotnet test --configuration Release --no-build` pass | C-1/C-2 | `artifacts/mb-0009-final-c1-build.log`: build succeeded, 0 warnings, 0 errors. `artifacts/mb-0009-final-c2-tests.log`: Contracts 129/129, EventExtractor 100/100, SharedKernel 56/56, ReadModel 422/422, WriteModel 330/330; total 1037/1037 | pass |
 | AC-8: medium-risk full local pipeline `./build-local.ps1` passes, including package-graph sanity where project files changed | C-4 plus package-order inspection | `artifacts/mb-0009-review-c4-build-local.log`: `powershell -NoProfile -ExecutionPolicy Bypass -File build-local.ps1 -Version 1.0.0-mb0009-review` exited 0 after restore, tests, and packing. All 18 scripted projects report packed successfully. The package-reference pack path exercises the csproj/package-graph sanity required for touched project files | pass |
 
 ## 2. Verification bundle [core]
 
 | Check | Command | Result | Output |
 |---|---|---|---|
-| C-1 | `dotnet build --configuration Release` | Pass: 0 warnings, 0 errors | `artifacts/mb-0009-review-c1-build.log` |
-| C-2 | `dotnet test --configuration Release --no-build` | Pass: 1037/1037 | `artifacts/mb-0009-review-c2-tests.log` |
-| Fresh local coverage validation | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Invoke-ProductionCoverageValidation.ps1` | Pass: exit 0; 1037/1037 tests; seven Cobertura reports discovered; all fifteen assemblies pass | `artifacts/mb-0009-review-coverage-validation.log` |
-| Positive coverage gate output | `scripts/Test-ProductionCoverage.ps1` against the fresh prepared run root | Pass: exit 0; coverage run `0f15bf19a2cc43d084f2b52603432f65`; exact per-assembly comparison green | `artifacts/mb-0009-review-production-coverage-gate.txt` |
-| Negative missing-manifest gate | same script against `artifacts/mb-0009-negative-control-missing` | Pass as negative control: exit 1 because the run manifest is absent | `artifacts/mb-0009-review-coverage-missing-negative.txt` |
-| Negative stale-report gate | same script against `artifacts/mb-0009-negative-control-stale` | Pass as negative control: exit 1 because the Cobertura timestamp predates the prepared run | `artifacts/mb-0009-review-coverage-stale-negative.txt` |
-| Negative absent-assembly gate | same script against `artifacts/mb-0009-negative-control-absent` | Pass as negative control: exit 1; absent and low assemblies fail | `artifacts/mb-0009-review-coverage-absent-negative.txt` |
-| Negative below-threshold gate | same script against `artifacts/mb-0009-negative-control-below` | Pass as negative control: exit 1; complete fresh input with SignalR hits deliberately zeroed measures SignalR 0/64 | `artifacts/mb-0009-review-coverage-below-negative.txt` |
+| C-1 | `dotnet build --configuration Release` | Pass: 0 warnings, 0 errors | `artifacts/mb-0009-final-c1-build.log` |
+| C-2 | `dotnet test --configuration Release --no-build` | Pass: 1037/1037 | `artifacts/mb-0009-final-c2-tests.log` |
+| Fresh local coverage validation | `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Invoke-ProductionCoverageValidation.ps1` | Pass: exit 0; 1037/1037 tests; seven Cobertura reports discovered; all fifteen assemblies pass | `artifacts/mb-0009-final-coverage-validation.log` |
+| Positive coverage gate output | `scripts/Test-ProductionCoverage.ps1` against the fresh prepared run root | Pass: exit 0; coverage run `0df90d0f299044a880c7b6784148f2d7`; exact per-assembly comparison green | `artifacts/mb-0009-final-production-coverage-gate.txt` |
+| Negative missing-manifest gate | same script against `artifacts/mb-0009-negative-control-missing` | Pass as negative control: exit 1 because the run manifest is absent | `artifacts/mb-0009-final-coverage-missing-negative.txt` |
+| Negative stale-report gate | same script against `artifacts/mb-0009-negative-control-stale` | Pass as negative control: exit 1 because the Cobertura timestamp predates the prepared run | `artifacts/mb-0009-final-coverage-stale-negative.txt` |
+| Negative absent-assembly gate | same script against `artifacts/mb-0009-negative-control-absent` | Pass as negative control: exit 1; absent and low assemblies fail | `artifacts/mb-0009-final-coverage-absent-negative.txt` |
+| Negative below-threshold gate | same script against `artifacts/mb-0009-negative-control-below` | Pass as negative control: exit 1; complete fresh input with SignalR hits deliberately zeroed measures SignalR 0/64 | `artifacts/mb-0009-final-coverage-below-negative.txt` |
 | C-3/C-4 | `powershell -NoProfile -ExecutionPolicy Bypass -File build-local.ps1 -Version 1.0.0-mb0009-review` | Pass: exit 0; tests green; all 18 projects packed through package-reference path | `artifacts/mb-0009-review-c4-build-local.log` |
 | Whitespace hygiene | `git diff --check` | Pass: exit 0 | `artifacts/mb-0009-review-diff-check.txt` |
 | PR validation, initial implementation head | GitHub Actions run `51478428901` | Failed closed as designed: Service Bus coverage 247/263 was below exact threshold | https://github.com/tsgenge/cascade/actions/runs/51478428901 |
 | PR validation, corrected implementation head | GitHub Actions run `51482959293` | Pass: build green; 1037/1037 tests; coverage gate green; Service Bus 259/263 | https://github.com/tsgenge/cascade/actions/runs/51482959293 |
-| PR validation, rework implementation head | GitHub Actions run `51634571828` | Pass: build green; 1037/1037 tests; fresh-root coverage gate green | https://github.com/tsgenge/cascade/actions/runs/51634571828 |
-| Local/CI coverage reproducibility | Compare local and downloaded CI summaries | Pass: all fifteen assembly metrics exactly match locally and in CI | `artifacts/mb-0009-review-local-ci-coverage-comparison.txt` |
+| PR validation, rework implementation head | GitHub Actions run `51636692769` | Pass: build green; 1037/1037 tests; fresh-root coverage gate green | https://github.com/tsgenge/cascade/actions/runs/51636692769 |
+| Local/CI coverage reproducibility | Compare local and downloaded CI summaries | Pass: all fifteen assembly metrics exactly match locally and in CI | `artifacts/mb-0009-final-local-ci-coverage-comparison.txt` |
+| Downloaded CI artifact gate rerun | `scripts/Test-ProductionCoverage.ps1` against `artifacts/pr50-ci-artifact-final/artifacts/pr-validation-coverage` | Pass: exit 0; uploaded hidden manifest present and all fifteen assemblies pass | `artifacts/mb-0009-final-ci-artifact-gate.txt` |
+| Orchestrator failure propagation | nested PowerShell exit/throw controls | Pass: local orchestrator cannot silently convert gate failure/throw into exit 0 | `artifacts/mb-0009-final-orchestrator-exit-propagation.txt` |
 
 ## 3. Engineering hygiene evidence [core]
 
@@ -102,7 +104,7 @@ The residual concern is inherent rather than a merge blocker: exact 95% coverage
 | 1. Reproducible baseline and measurement harness agreed from evidence | yes | review required freshness hardening | `scripts/New-ProductionCoverageRun.ps1`, `scripts/Invoke-ProductionCoverageValidation.ps1`, and `scripts/Test-ProductionCoverage.ps1`; RR-MB-0009-01; baseline and positive/negative evidence in CP |
 | 2. Contracts, shared kernel, write-model, and read-model assemblies meet target without production behavior changes | yes | none | coverage table and full suite evidence |
 | 3. Infrastructure provider assemblies meet target, including previously unmeasured logging, SignalR, and Azure Storage assemblies | yes | used existing ReadModel test project rather than a new test project | explicitly allowed/preferred to avoid R-6 ambiguity |
-| 4. PR validation enforces same per-assembly target; Release build/tests/full local pipeline green | yes | first CI run exposed nondeterministic Service Bus coverage; deterministic settlement tests added; review then required fresh-run protection and stronger behavior assertions | rework run `51634571828` passed and is recorded in verification evidence |
+| 4. PR validation enforces same per-assembly target; Release build/tests/full local pipeline green | yes | first CI run exposed nondeterministic Service Bus coverage; deterministic settlement tests added; review then required fresh-run protection and stronger behavior assertions | rework run `51636692769` passed and is recorded in verification evidence |
 
 ## 6. Exploration archive [extend]
 
@@ -112,12 +114,12 @@ The residual concern is inherent rather than a merge blocker: exact 95% coverage
 | Coverage measurement through external tooling | Rejected before implementation | would create T-3 external-tool dependency | CP dead-end table |
 | New infrastructure test project | Rejected before implementation | project-registration ambiguity under R-6; existing test projects sufficient | CP dead-end table |
 | NSubstitute proxying Azure `NullableResponse<EmbeddedEntity>` | Initially failed because the entity is internal and Azure.Core is strong-named | proxy generation required strong-named friend access | fixed by `InternalsVisibleTo DynamicProxyGenAssembly2` with public key in Storage.Azure csproj |
-| Test batching through per-project coverage unions | Passed | final exact CI-shaped gate all fifteen pass | `artifacts/mb-0009-review-production-coverage-summary.json` |
+| Test batching through per-project coverage unions | Passed | final exact CI-shaped gate all fifteen pass | `artifacts/mb-0009-final-production-coverage-summary.json` |
 | Absent and low-threshold negative inputs | Both fail closed | exit 1 in both controls | negative evidence logs |
 | Initial GitHub PR validation | Failed closed as designed | Service Bus measured 247/263 (93.92%) in Ubuntu CI because local dead-letter coverage depended on emulator behavior | run `51478428901`; downloaded artifact under `artifacts/pr50-ci-artifact` |
 | Deterministic Service Bus settlement tests | Passed locally | filtered coverage shows receiver Complete/Abandon/DeadLetter lines hit without emulator timing; final union 259/263 | `artifacts/mb-0009-coverage-asb-check`; commit `8522944` |
 | Reused-root stale coverage reproduction | Confirmed as a real local-gate hazard before rework | a partial Contracts-only input could inherit prior reports when the root was reused | reviewer reproduction; RR-MB-0009-01 |
-| Freshness manifest plus stale-report control | Passed after rework | missing manifest and predated Cobertura input both exit 1 | `artifacts/mb-0009-review-coverage-missing-negative.txt`; `artifacts/mb-0009-review-coverage-stale-negative.txt` |
+| Freshness manifest plus stale-report control | Passed after rework | missing manifest and predated Cobertura input both exit 1 | `artifacts/mb-0009-final-coverage-missing-negative.txt`; `artifacts/mb-0009-final-coverage-stale-negative.txt` |
 | Classic Application Insights `ITelemetryChannel` capture | Rejected as unavailable in Microsoft.ApplicationInsights 3.2.0 | package is an OpenTelemetry shim and does not expose the classic channel extensibility point | CP dead-end/exploration notes |
 | OpenTelemetry exporter telemetry capture | Passed | metrics, custom events, exceptions, and operation activities are captured and asserted including dispose behavior | `tests/CascadeEsdm.ReadModel.Tests/UnitTests/Logging/ApplicationInsightsLoggerTests.cs` |
 
@@ -127,31 +129,31 @@ The residual concern is inherent rather than a merge blocker: exact 95% coverage
 evidence:
   - id: E-1
     type: build-log
-    pointer: artifacts/mb-0009-review-c1-build.log
+    pointer: artifacts/mb-0009-final-c1-build.log
     access: internal
   - id: E-2
     type: test-run
-    pointer: artifacts/mb-0009-review-c2-tests.log
+    pointer: artifacts/mb-0009-final-c2-tests.log
     access: internal
   - id: E-3
     type: coverage-test-run
-    pointer: artifacts/mb-0009-review-coverage-validation.log
+    pointer: artifacts/mb-0009-final-coverage-validation.log
     access: internal
   - id: E-4
     type: coverage-gate
-    pointer: artifacts/mb-0009-review-production-coverage-gate.txt
+    pointer: artifacts/mb-0009-final-production-coverage-gate.txt
     access: internal
   - id: E-5
     type: coverage-summary
-    pointer: artifacts/mb-0009-review-production-coverage-summary.json
+    pointer: artifacts/mb-0009-final-production-coverage-summary.json
     access: internal
   - id: E-6
     type: negative-control
-    pointer: artifacts/mb-0009-review-coverage-absent-negative.txt
+    pointer: artifacts/mb-0009-final-coverage-absent-negative.txt
     access: internal
   - id: E-7
     type: negative-control
-    pointer: artifacts/mb-0009-review-coverage-below-negative.txt
+    pointer: artifacts/mb-0009-final-coverage-below-negative.txt
     access: internal
   - id: E-8
     type: package-pipeline
@@ -175,15 +177,15 @@ evidence:
     access: github
   - id: E-13
     type: local-ci-comparison
-    pointer: artifacts/mb-0009-review-local-ci-coverage-comparison.txt
+    pointer: artifacts/mb-0009-final-local-ci-coverage-comparison.txt
     access: internal
   - id: E-14
     type: negative-control
-    pointer: artifacts/mb-0009-review-coverage-missing-negative.txt
+    pointer: artifacts/mb-0009-final-coverage-missing-negative.txt
     access: internal
   - id: E-15
     type: negative-control
-    pointer: artifacts/mb-0009-review-coverage-stale-negative.txt
+    pointer: artifacts/mb-0009-final-coverage-stale-negative.txt
     access: internal
   - id: E-16
     type: whitespace-check
@@ -191,12 +193,20 @@ evidence:
     access: internal
   - id: E-17
     type: ci-run
-    pointer: https://github.com/tsgenge/cascade/actions/runs/51634571828
+    pointer: https://github.com/tsgenge/cascade/actions/runs/51636692769
     access: github
   - id: E-18
     type: review-resolution
     pointer: ase/missions/MB-0009/resolutions/RR-MB-0009-01-merge-review-changes-required.md
     access: repo
+  - id: E-19
+    type: ci-artifact-gate
+    pointer: artifacts/mb-0009-final-ci-artifact-gate.txt
+    access: internal
+  - id: E-20
+    type: orchestrator-exit-control
+    pointer: artifacts/mb-0009-final-orchestrator-exit-propagation.txt
+    access: internal
 ```
 
 ## 8. Audit trail [extend]
@@ -207,20 +217,20 @@ evidence:
 - **Mentorship Packs:** MP-MB-0009@1, derived from MP-cascade-core@5
 - **Resolution Records:** RR-MB-0009-01
 - **Consultation Request Packs raised:** none
-- **Implementation commits:** `98b2497` through `23c80ef`; continuity checkpoint `b2356be`; review records `082e441` and `98c1c40`
-- **Key tool outputs / logs / traces:** final C-1/C-2/C-4 logs, fresh coverage validation output, positive/missing/stale/absent/below gate logs, production diff, test inventory, and whitespace check under ignored `artifacts/`
+- **Implementation commits:** `98b2497` through `aeb1964`; continuity checkpoint `b2356be`; review records `082e441` and `98c1c40`
+- **Key tool outputs / logs / traces:** final C-1/C-2/C-4 logs, fresh coverage validation output, positive/missing/stale/absent/below gate logs, downloaded-CI-artifact rerun, orchestrator propagation control, production diff, test inventory, and whitespace check under ignored `artifacts/`
 
 ## 9. Risk and rollout plan [core]
 
 - **Blast radius:** broad test coverage across the repository, but near-zero production runtime blast radius because no production `.cs` file changed. The workflow now has enforcement power and can block future PRs when production coverage regresses or a scoped assembly disappears.
 - **Backward compatibility:** fully preserved. No public API, package dependency, namespace, persisted format, wire format, security behavior, or runtime behavior changes.
 - **Rollout steps:** independent PR validation is captured and green; review the diff and this MRP, then merge through the normal repository process after owner judgment. No migration, package publish, or consumer action is part of this mission.
-- **Rollback plan:** revert implementation commits `98b2497` through `23c80ef` and the workflow enforcement commit if regression is discovered before merge. Generated local packages must not be published.
+- **Rollback plan:** revert implementation commits `98b2497` through `aeb1964` and the workflow enforcement commit if regression is discovered before merge. Generated local packages must not be published.
 - **Open risks:** independent rework implementation validation is green; the remaining gate is explicit repo-owner judgment. Coverage margins are intentionally exact rather than inflated; `Messaging.AzureServiceBus` passes at 259/263, so future production line additions require corresponding behavioral tests. This is a maintenance consequence of the mission, not a correctness defect.
 
 ## 10. Compliance, access, and retention notes [extend]
 
-- **Access control / redaction:** no secrets were added. Test connection strings use emulator-only values; local logs may contain Testcontainers-generated emulator connection strings.
+- **Access control / redaction:** no secrets were added. Test connection strings use emulator-only values; local logs may contain Testcontainers-generated emulator connection strings. `include-hidden-files` is scoped to CI test/coverage artifact upload so `.production-coverage-run.json` remains available for independent reruns; that manifest contains only schema, run ID, and timestamp metadata.
 - **Data-handling constraints:** no production data, migration, persisted schema, event format, or wire format is involved.
 - **Retention expectations:** ASE artifacts remain in repo; command-output logs are local ignored evidence and can be regenerated using the commands above. Local `.nupkg` output is ignored evidence only and must not be published under this mission.
 
