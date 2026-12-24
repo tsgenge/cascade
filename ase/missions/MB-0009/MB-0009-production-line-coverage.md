@@ -1,7 +1,7 @@
 ---
 id: MB-0009
 title: Production assembly line coverage to 95%
-version: 1
+version: 2
 status: active
 owner: Tim Genge
 approver: Tim Genge
@@ -13,7 +13,10 @@ mentorship_packs:
 runbook: WR-cascade-dotnet@4
 mission_runbook: none
 continuity_pack: ase/missions/MB-0009/continuity/CP-MB-0009.md
-resolutions: []
+resolutions:
+  - RR-MB-0009-01
+challenge_status: changes-required-rework-in-progress
+challenge_record: RR-MB-0009-01
 created: 2026-12-23
 ---
 
@@ -195,3 +198,4 @@ created: 2026-12-23
 | 1 | 2026-12-23 | Initial | — |
 | 1 | 2026-12-23 | Status `draft` → `approved` on Tim Genge's explicit selection "Approve MB-0009". Mission mentorship pack activated; execution held pending explicit execution order | — |
 | 1 | 2026-12-23 | Status `approved` → `active` on Tim Genge's explicit instruction "Execute mission brief MB-0009." Execution started | — |
+| 2 | 2026-12-24 | Added challenge metadata after the first merge-readiness review judged `changes required`; no mission scope, acceptance property, target, or autonomy-envelope change | RR-MB-0009-01 |
