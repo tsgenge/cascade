@@ -36,7 +36,11 @@ jobs:
         run: dotnet build --configuration Release --no-restore
 
       - name: Run tests
-        run: dotnet test --configuration Release --no-build --verbosity normal --logger trx --collect:"XPlat Code Coverage"
+        run: dotnet test --configuration Release --no-build --verbosity normal --logger trx --collect:"XPlat Code Coverage" --results-directory artifacts/pr-validation-coverage
+
+      - name: Enforce production line coverage
+        shell: pwsh
+        run: ./scripts/Test-ProductionCoverage.ps1 -CoverageRoot artifacts/pr-validation-coverage -OutputJsonPath artifacts/pr-validation-coverage-summary.json
 
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@v5
@@ -48,4 +52,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: '**/TestResults/**/*'
+          path: |
+            **/TestResults/**/*
+            artifacts/pr-validation-coverage
+            artifacts/pr-validation-coverage-summary.json
