@@ -2,7 +2,7 @@
 id: MB-0009
 title: Production assembly line coverage to 95%
 version: 2
-status: active
+status: done
 owner: Tim Genge
 approver: Tim Genge
 approved: 2026-12-23
@@ -15,7 +15,8 @@ mission_runbook: none
 continuity_pack: ase/missions/MB-0009/continuity/CP-MB-0009.md
 resolutions:
   - RR-MB-0009-01
-challenge_status: changes-required-addressed-pending-owner-review
+  - RR-MB-0009-02
+challenge_status: changes-required-addressed-accepted
 challenge_record: RR-MB-0009-01
 created: 2026-12-23
 ---
@@ -199,3 +200,4 @@ created: 2026-12-23
 | 1 | 2026-12-23 | Status `draft` → `approved` on Tim Genge's explicit selection "Approve MB-0009". Mission mentorship pack activated; execution held pending explicit execution order | — |
 | 1 | 2026-12-23 | Status `approved` → `active` on Tim Genge's explicit instruction "Execute mission brief MB-0009." Execution started | — |
 | 2 | 2026-12-24 | Added challenge metadata after the first merge-readiness review judged `changes required`; no mission scope, acceptance property, target, or autonomy-envelope change | RR-MB-0009-01 |
+| 2 | 2026-12-24 | Status `active` → `done` on Tim Genge's explicit approval of MRP-MB-0009; final acceptance recorded for reviewed implementation commit `aeb196425b803961e99b67b43e2ef3e8ef1aaaf2`, delivery reference https://github.com/tsgenge/cascade/pull/50 | RR-MB-0009-02 |
