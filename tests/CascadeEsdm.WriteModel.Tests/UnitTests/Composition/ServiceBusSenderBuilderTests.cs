@@ -1,4 +1,5 @@
 using Azure.Messaging.ServiceBus;
+using CascadeEsdm.Messaging.AzureServiceBus;
 using CascadeEsdm.SharedKernel.Composition;
 using CascadeEsdm.SharedKernel.Infrastructure.Messaging;
 using FluentAssertions;
@@ -62,12 +63,17 @@ public class ServiceBusSenderBuilderTests
         infraBuilder.UsingAzureServiceBusSender(b =>
         {
             b.WithConnectionString("Endpoint=sb://localhost:5672/;SharedAccessKeyName=RootManageSharedAccessKey;SharedAccessKey=SAS_KEY_VALUE;UseDevelopmentEmulator=true");
-            b.WithClientOptions(new ServiceBusClientOptions());
+            b.WithClientOptions(new ServiceBusClientOptions
+            {
+                TransportType = ServiceBusTransportType.AmqpWebSockets
+            });
         });
 
         await using var provider = services.BuildServiceProvider();
+        var client = provider.GetRequiredKeyedService<ServiceBusClient>(nameof(ServiceBusSenderBuilder));
         var sender = provider.GetRequiredService<IMessageSender>();
 
+        client.TransportType.Should().Be(ServiceBusTransportType.AmqpWebSockets);
         sender.Should().NotBeNull();
     }
 

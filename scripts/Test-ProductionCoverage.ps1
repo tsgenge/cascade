@@ -28,6 +28,27 @@ if (-not (Test-Path $CoverageRoot)) {
     throw "Coverage root '$CoverageRoot' does not exist."
 }
 
+$manifestPath = Join-Path $CoverageRoot ".production-coverage-run.json"
+if (-not (Test-Path $manifestPath)) {
+    throw "Coverage root '$CoverageRoot' does not contain '.production-coverage-run.json'. Prepare every measurement with scripts/New-ProductionCoverageRun.ps1 so the root is guaranteed empty before the test run."
+}
+
+try {
+    $runManifest = Get-Content -Path $manifestPath -Raw | ConvertFrom-Json
+}
+catch {
+    throw "Coverage run manifest '$manifestPath' is not valid JSON: $($_.Exception.Message)"
+}
+
+if ($runManifest.schemaVersion -ne 1 -or [string]::IsNullOrWhiteSpace([string]$runManifest.runId)) {
+    throw "Coverage run manifest '$manifestPath' is not a supported production coverage run manifest."
+}
+
+$runStartedAtUnixTime = 0
+if (-not [int64]::TryParse([string]$runManifest.startedAtUnixTime, [ref]$runStartedAtUnixTime) -or $runStartedAtUnixTime -le 0) {
+    throw "Coverage run manifest '$manifestPath' does not contain a valid startedAtUnixTime."
+}
+
 $coverageFiles = @(Get-ChildItem -Path $CoverageRoot -Recurse -Filter "coverage.cobertura.xml" -File)
 if ($coverageFiles.Count -eq 0) {
     throw "No coverage.cobertura.xml files found under '$CoverageRoot'."
@@ -39,6 +60,16 @@ $testSideAssemblies = @{}
 
 foreach ($coverageFile in $coverageFiles) {
     [xml]$xml = Get-Content -Path $coverageFile.FullName -Raw
+
+    $coverageTimestamp = 0
+    if (-not [int64]::TryParse([string]$xml.coverage.timestamp, [ref]$coverageTimestamp) -or $coverageTimestamp -le 0) {
+        throw "Coverage file '$($coverageFile.FullName)' does not contain a valid Cobertura timestamp, so its freshness cannot be verified."
+    }
+
+    if ($coverageTimestamp -lt $runStartedAtUnixTime) {
+        throw "Coverage file '$($coverageFile.FullName)' predates coverage run '$($runManifest.runId)' and is stale. Prepare a new guaranteed-empty coverage root instead of reusing historical reports."
+    }
+
     foreach ($package in @($xml.coverage.packages.package)) {
         if ($null -eq $package) {
             continue
@@ -130,6 +161,7 @@ $testSideAssemblyList = @($testSideAssemblies.Keys | Sort-Object)
 
 Write-Host "Production line coverage summary"
 Write-Host "Coverage files: $($coverageFiles.Count)"
+Write-Host "Coverage run: $($runManifest.runId)"
 Write-Host "Threshold: $($Threshold * 100)% exact line coverage per assembly"
 Write-Host ""
 Write-Host "Assembly                                      Present  Coverage  Covered/Valid  Status"
@@ -158,6 +190,8 @@ if ($OutputJsonPath -ne "") {
 
     $payload = [ordered]@{
         threshold = $Threshold
+        coverageRunId = $runManifest.runId
+        coverageRunStartedAtUtc = $runManifest.startedAtUtc
         coverageFiles = @($coverageFiles | ForEach-Object { $_.FullName })
         ignoredAssemblies = $ignoredAssemblies
         testSideAssemblies = $testSideAssemblyList

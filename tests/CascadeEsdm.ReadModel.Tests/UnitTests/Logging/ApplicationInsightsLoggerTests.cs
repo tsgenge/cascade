@@ -1,12 +1,19 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using Azure.Core.Pipeline;
+using Azure.Monitor.OpenTelemetry.Exporter;
 using CascadeEsdm.Logging.ApplicationInsights;
 using CascadeEsdm.SharedKernel.Composition;
 using CascadeEsdm.SharedKernel.Infrastructure.Logging;
 using FluentAssertions;
 using Microsoft.ApplicationInsights;
-using Microsoft.ApplicationInsights.Channel;
 using Microsoft.ApplicationInsights.DataContracts;
 using Microsoft.ApplicationInsights.Extensibility;
 using Microsoft.Extensions.DependencyInjection;
+using OpenTelemetry;
+using OpenTelemetry.Logs;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Trace;
 
 namespace CascadeEsdm.ReadModel.Tests.UnitTests.Logging;
 
@@ -25,9 +32,16 @@ public class ApplicationInsightsLoggerTests
     {
         using var harness = new TelemetryHarness();
 
-        var act = () => harness.Logger.AddMetric("coverage", 95.5);
+        harness.Logger.AddMetric("coverage", 95.5);
+        harness.CollectMetrics();
 
-        act.Should().NotThrow();
+        harness.Metrics.Should().ContainSingle(metric =>
+            metric.Name == "coverage" &&
+            metric.Type == MetricType.Histogram &&
+            metric.Sum == 95.5 &&
+            metric.Count == 1 &&
+            metric.Min == 95.5 &&
+            metric.Max == 95.5);
     }
 
     [Fact]
@@ -35,9 +49,12 @@ public class ApplicationInsightsLoggerTests
     {
         using var harness = new TelemetryHarness();
 
-        var act = () => harness.Logger.AddCustomEvent("coverage-event", new Dictionary<string, string> { ["assembly"] = "infrastructure" });
+        harness.Logger.AddCustomEvent("coverage-event", new Dictionary<string, string> { ["assembly"] = "infrastructure" });
 
-        act.Should().NotThrow();
+        var log = harness.Logs.Should().ContainSingle().Which;
+        log.LogLevel.Should().Be(Microsoft.Extensions.Logging.LogLevel.Information);
+        log.Attributes["microsoft.custom_event.name"].Should().Be("coverage-event");
+        log.Attributes["assembly"].Should().Be("infrastructure");
     }
 
     [Fact]
@@ -46,9 +63,12 @@ public class ApplicationInsightsLoggerTests
         using var harness = new TelemetryHarness();
         var exception = new InvalidOperationException("coverage");
 
-        var act = () => harness.Logger.TrackException(exception);
+        harness.Logger.TrackException(exception);
 
-        act.Should().NotThrow();
+        var log = harness.Logs.Should().ContainSingle().Which;
+        log.LogLevel.Should().Be(Microsoft.Extensions.Logging.LogLevel.Error);
+        log.Exception.Should().BeSameAs(exception);
+        log.FormattedMessage.Should().Be("coverage");
     }
 
     [Fact]
@@ -56,10 +76,13 @@ public class ApplicationInsightsLoggerTests
     {
         using var harness = new TelemetryHarness();
 
-        using var operation = harness.Logger.StartOperation("internal-operation");
+        var operation = harness.Logger.StartOperation("internal-operation");
 
-        operation.Should().BeAssignableTo<Microsoft.ApplicationInsights.Extensibility.IOperationHolder<DependencyTelemetry>>()
-            .Which.Telemetry.Name.Should().Be("internal-operation");
+        harness.Activities.Should().BeEmpty();
+        operation.Dispose();
+        var activity = harness.Activities.Should().ContainSingle().Which;
+        activity.DisplayName.Should().Be("internal-operation");
+        activity.Kind.Should().Be(ActivityKind.Client);
     }
 
     [Fact]
@@ -67,25 +90,32 @@ public class ApplicationInsightsLoggerTests
     {
         using var harness = new TelemetryHarness();
 
-        using var operation = harness.Logger.StartOperation("server-operation", kind: TelemetryOperationKind.Server);
+        var operation = harness.Logger.StartOperation("server-operation", kind: TelemetryOperationKind.Server);
 
-        operation.Should().BeAssignableTo<Microsoft.ApplicationInsights.Extensibility.IOperationHolder<RequestTelemetry>>()
-            .Which.Telemetry.Name.Should().Be("server-operation");
+        harness.Activities.Should().BeEmpty();
+        operation.Dispose();
+        var activity = harness.Activities.Should().ContainSingle().Which;
+        activity.DisplayName.Should().Be("server-operation");
+        activity.Kind.Should().Be(ActivityKind.Server);
     }
 
     [Fact]
-    public void StartOperation_WhenParentIsValid_DisposesOperationAndParentActivity()
+    public void StartOperation_WhenParentIsValid_SendsOperationWithParentContextOnDispose()
     {
         using var harness = new TelemetryHarness();
         var parent = new TelemetryParent(
             "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
             "state=value");
 
-        using var operation = harness.Logger.StartOperation("child-operation", parent, TelemetryOperationKind.Consumer);
+        var operation = harness.Logger.StartOperation("child-operation", parent, TelemetryOperationKind.Consumer);
 
-        var act = () => operation.Dispose();
-
-        act.Should().NotThrow();
+        harness.Activities.Should().BeEmpty();
+        operation.Dispose();
+        var activity = harness.Activities.Should().ContainSingle().Which;
+        activity.DisplayName.Should().Be("child-operation");
+        activity.TraceId.Should().Be("4bf92f3577b34da6a3ce929d0e0e4736");
+        activity.ParentId.Should().StartWith("00-4bf92f3577b34da6a3ce929d0e0e4736-");
+        activity.TraceState.Should().Be("state=value");
     }
 
     [Fact]
@@ -106,22 +136,166 @@ public class ApplicationInsightsLoggerTests
     private sealed class TelemetryHarness : IDisposable
     {
         private readonly TelemetryConfiguration _configuration;
+        private readonly BaseExportingMetricReader _metricReader;
+        private readonly HttpClient _httpClient;
+        private readonly ConcurrentQueue<CapturedActivity> _activities = new();
+        private readonly ConcurrentQueue<CapturedLog> _logs = new();
+        private readonly ConcurrentQueue<CapturedMetric> _metrics = new();
 
         public TelemetryHarness()
         {
+            _httpClient = new HttpClient(new ImmediateSuccessHandler());
             _configuration = new TelemetryConfiguration
             {
-                ConnectionString = "InstrumentationKey=00000000-0000-0000-0000-000000000000",
-                DisableTelemetry = true
+                ConnectionString = "InstrumentationKey=00000000-0000-0000-0000-000000000000;IngestionEndpoint=https://localhost/",
+                DisableTelemetry = false,
+                DisableOfflineStorage = true,
+                EnableLiveMetrics = false,
+                EnableTraceBasedLogsSampler = false,
+                SamplingRatio = 1.0f
             };
+            _metricReader = new BaseExportingMetricReader(new CapturingMetricExporter(_metrics));
+            _configuration.ConfigureOpenTelemetryBuilder(builder =>
+            {
+                builder.WithTracing(tracing => tracing.AddProcessor(
+                    new SimpleActivityExportProcessor(new CapturingActivityExporter(_activities))));
+                builder.WithLogging(
+                    logging => logging.AddProcessor(new SimpleLogRecordExportProcessor(new CapturingLogExporter(_logs))),
+                    options =>
+                    {
+                        options.IncludeFormattedMessage = true;
+                        options.ParseStateValues = true;
+                    });
+                builder.WithMetrics(metrics => metrics.AddReader(_metricReader));
+                builder.Services.Configure<AzureMonitorExporterOptions>(options =>
+                {
+                    options.EnableStandardMetrics = false;
+                    options.EnablePerformanceCounters = false;
+                    options.EnableLiveMetrics = false;
+                    options.DisableOfflineStorage = true;
+                    options.Transport = new HttpClientTransport(_httpClient);
+                });
+            });
             Logger = new ApplicationInsightsLogger(new TelemetryClient(_configuration));
         }
 
         public ApplicationInsightsLogger Logger { get; }
 
+        public IReadOnlyCollection<CapturedActivity> Activities => _activities.ToArray();
+
+        public IReadOnlyCollection<CapturedLog> Logs => _logs.ToArray();
+
+        public IReadOnlyCollection<CapturedMetric> Metrics => _metrics.ToArray();
+
+        public void CollectMetrics()
+        {
+            _metricReader.Collect();
+        }
+
         public void Dispose()
         {
             _configuration.Dispose();
+            _httpClient.Dispose();
+        }
+    }
+
+    private sealed class ImmediateSuccessHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new StringContent("{}")
+            });
+        }
+    }
+
+    private sealed record CapturedActivity(string DisplayName, ActivityKind Kind, string TraceId, string? ParentId, string? TraceState);
+
+    private sealed record CapturedLog(
+        string? FormattedMessage,
+        Dictionary<string, object?> Attributes,
+        Exception? Exception,
+        Microsoft.Extensions.Logging.LogLevel LogLevel);
+
+    private sealed record CapturedMetric(string Name, MetricType Type, double Sum, long Count, double Min, double Max);
+
+    private sealed class CapturingActivityExporter : BaseExporter<Activity>
+    {
+        private readonly ConcurrentQueue<CapturedActivity> _activities;
+
+        public CapturingActivityExporter(ConcurrentQueue<CapturedActivity> activities)
+        {
+            _activities = activities;
+        }
+
+        public override ExportResult Export(in Batch<Activity> batch)
+        {
+            foreach (var activity in batch)
+            {
+                _activities.Enqueue(new CapturedActivity(
+                    activity.DisplayName,
+                    activity.Kind,
+                    activity.TraceId.ToString(),
+                    activity.ParentId,
+                    activity.TraceStateString));
+            }
+
+            return ExportResult.Success;
+        }
+    }
+
+    private sealed class CapturingLogExporter : BaseExporter<LogRecord>
+    {
+        private readonly ConcurrentQueue<CapturedLog> _logs;
+
+        public CapturingLogExporter(ConcurrentQueue<CapturedLog> logs)
+        {
+            _logs = logs;
+        }
+
+        public override ExportResult Export(in Batch<LogRecord> batch)
+        {
+            foreach (var log in batch)
+            {
+                _logs.Enqueue(new CapturedLog(
+                    log.FormattedMessage,
+                    log.Attributes?.ToDictionary(pair => pair.Key, pair => pair.Value) ?? [],
+                    log.Exception,
+                    log.LogLevel));
+            }
+
+            return ExportResult.Success;
+        }
+    }
+
+    private sealed class CapturingMetricExporter : BaseExporter<OpenTelemetry.Metrics.Metric>
+    {
+        private readonly ConcurrentQueue<CapturedMetric> _metrics;
+
+        public CapturingMetricExporter(ConcurrentQueue<CapturedMetric> metrics)
+        {
+            _metrics = metrics;
+        }
+
+        public override ExportResult Export(in Batch<OpenTelemetry.Metrics.Metric> batch)
+        {
+            foreach (var metric in batch)
+            {
+                foreach (var point in metric.GetMetricPoints())
+                {
+                    point.TryGetHistogramMinMaxValues(out var min, out var max);
+                    _metrics.Enqueue(new CapturedMetric(
+                        metric.Name,
+                        metric.MetricType,
+                        point.GetHistogramSum(),
+                        point.GetHistogramCount(),
+                        min,
+                        max));
+                }
+            }
+
+            return ExportResult.Success;
         }
     }
 }

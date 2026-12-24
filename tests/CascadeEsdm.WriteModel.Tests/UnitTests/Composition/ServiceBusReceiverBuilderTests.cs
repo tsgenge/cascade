@@ -1,3 +1,5 @@
+using Azure.Messaging.ServiceBus;
+using CascadeEsdm.Messaging.AzureServiceBus;
 using CascadeEsdm.SharedKernel.Composition;
 using CascadeEsdm.SharedKernel.Infrastructure.Messaging;
 using FluentAssertions;
@@ -117,9 +119,15 @@ public class ServiceBusReceiverBuilderTests
         });
 
         await using var provider = services.BuildServiceProvider();
+        var defaultProcessor = provider.GetRequiredKeyedService<ServiceBusSessionProcessor>(nameof(ServiceBusReceiverBuilder));
+        var namedProcessor = provider.GetRequiredKeyedService<ServiceBusSessionProcessor>("orders");
         var defaultReceiver = provider.GetRequiredService<IMessageReceiver>();
         var namedReceiver = provider.GetRequiredKeyedService<IMessageReceiver>("orders");
 
+        defaultProcessor.SessionIdleTimeout.Should().Be(TimeSpan.FromSeconds(30));
+        defaultProcessor.MaxAutoLockRenewalDuration.Should().Be(TimeSpan.FromMinutes(7));
+        namedProcessor.SessionIdleTimeout.Should().Be(TimeSpan.MaxValue);
+        namedProcessor.MaxAutoLockRenewalDuration.Should().Be(TimeSpan.FromMinutes(5));
         defaultReceiver.Should().NotBeNull();
         namedReceiver.Should().NotBeNull();
     }

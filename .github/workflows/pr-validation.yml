@@ -35,6 +35,10 @@ jobs:
       - name: Build solution
         run: dotnet build --configuration Release --no-restore
 
+      - name: Prepare fresh coverage root
+        shell: pwsh
+        run: ./scripts/New-ProductionCoverageRun.ps1 -CoverageRoot artifacts/pr-validation-coverage
+
       - name: Run tests
         run: dotnet test --configuration Release --no-build --verbosity normal --logger trx --collect:"XPlat Code Coverage" --results-directory artifacts/pr-validation-coverage
 

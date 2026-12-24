@@ -209,7 +209,6 @@ public class QueryConfigurationValidationTests
         protected override void Configure(QueryConfigurationBuilder<ValidationModel, ValidationFilter> query)
         {
             query.Key(m => m.Id)
-        
                 .OrderBy(m => m.Name)
                 .OrderByDescending(m => m.Count)
                 .ThenBy(m => m.OptionalCount)
