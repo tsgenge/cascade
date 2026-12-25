@@ -3,7 +3,7 @@
 This directory contains GitHub Actions workflows for validating pull requests and publishing the Cascade Event Sourcing framework to NuGet.
 
 Branch model:
-- **`develop` with `[pub-alpha]` in the head commit message** → pre-release (alpha) packages
+- **`pre-release-yyyymmdd-n` tag targeting `develop`** → pre-release (alpha) packages
 - **`master`** → release packages
 - **Pull requests** → validated by the PR Validation workflow (build + test)
 
@@ -24,11 +24,12 @@ Builds, tests, and publishes packages on pushes to the long-lived branches. It d
 
 **Triggers:**
 - Push to `master` or `develop`
+- Push of a `pre-release-*` tag
 - Manual workflow dispatch
 
 **Jobs:**
 1. **build-and-test**: Builds the solution and runs all tests
-2. **publish-prerelease**: Publishes pre-release packages on push to `develop` only when the head commit message contains `[pub-alpha]`
+2. **publish-prerelease**: Publishes pre-release packages when a `pre-release-*` tag is pushed; the legacy `[pub-alpha]` head-commit trigger on `develop` remains supported
 3. **publish-release**: Publishes release packages on push to `master`
 
 ### `publish-packages.yml` (Reusable Workflow)
@@ -102,16 +103,16 @@ This is controlled by the `UseProjectReferences` property in `Directory.Build.pr
 
 ### Pre-release Publishing
 
-A push to `develop` only publishes when the **head commit message contains `[pub-alpha]`**. To trigger a pre-release without changing code:
+Pre-releases are triggered by lightweight tags, so publishing does not add empty commits to `develop`. Create a tag named `pre-release-yyyymmdd-n`, incrementing `n` when publishing more than once on the same day:
 
 ```bash
-git checkout develop
-git pull origin develop
-git commit --allow-empty -m "chore: trigger prerelease [pub-alpha]"
-git push origin develop
+git fetch origin
+TAG=pre-release-$(date +%Y%m%d)-1
+git tag "$TAG" origin/develop
+git push origin "$TAG"
 ```
 
-For a feature commit, include `[pub-alpha]` in that commit message instead. This publishes packages like `1.0.151-alpha+abc1234` to NuGet.
+The older `[pub-alpha]` head-commit trigger remains supported for compatibility, but tags are the preferred trigger. This publishes packages like `1.0.151-alpha+abc1234` to NuGet.
 
 ### Release Publishing
 ```bash
@@ -135,7 +136,7 @@ This publishes packages with version `1.2.3` and creates a GitHub release.
 
 ### Packages not publishing
 - Verify `NUGET_API_KEY` secret is set correctly and has not expired
-- For pre-releases, verify the `develop` head commit message contains `[pub-alpha]`
+- For pre-releases, verify the pushed tag matches `pre-release-*` and points at the intended `develop` commit
 - Check the Actions tab for error messages
 - Ensure your NuGet API key has push permissions
 

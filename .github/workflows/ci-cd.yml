@@ -5,6 +5,8 @@ on:
     branches:
       - master
       - develop
+    tags:
+      - 'pre-release-*'
   workflow_dispatch:
 
 env:
@@ -87,7 +89,12 @@ jobs:
   publish-prerelease:
     name: Publish Pre-release
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/develop' && contains(github.event.head_commit.message, '[pub-alpha]')
+    if: >-
+      github.event_name == 'push' &&
+      (
+        (github.ref == 'refs/heads/develop' && contains(github.event.head_commit.message || '', '[pub-alpha]')) ||
+        startsWith(github.ref, 'refs/tags/pre-release-')
+      )
     uses: ./.github/workflows/publish-packages.yml
     with:
       is-prerelease: true
