@@ -18,6 +18,9 @@ jobs:
   publish:
     name: Pack and Publish
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
     
     steps:
       - name: Checkout code
@@ -132,16 +135,16 @@ jobs:
           echo "✅ All packages built successfully"
           ls -lh ./artifacts/
 
+      - name: NuGet login (OIDC → temporary API key)
+        id: login
+        uses: NuGet/login@v1
+        with:
+          user: TimGenge
+
       - name: Push packages to NuGet
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
-          if [ -z "$NUGET_API_KEY" ]; then
-            echo "⚠️ NUGET_API_KEY secret is not set. Skipping NuGet push."
-            echo "To publish packages, add your NuGet API key as a repository secret named NUGET_API_KEY"
-            exit 0
-          fi
-          
           echo "📤 Pushing all packages to NuGet.org..."
           dotnet nuget push ./artifacts/*.nupkg \
             --api-key "$NUGET_API_KEY" \
