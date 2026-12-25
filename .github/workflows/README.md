@@ -39,7 +39,7 @@ A reusable workflow (called via `workflow_call`) that handles packaging and publ
 - `is-prerelease`: Boolean flag to determine if this is a pre-release build
 
 **Version Strategy:**
-- **Pre-release** (`develop`): `1.0.{build-number}-alpha+{short-sha}`
+- **Pre-release** (`develop`): `1.0.{build-number}-alpha.{yyyymmdd}.{n}+{short-sha}` for tag-triggered builds; legacy `[pub-alpha]` branch-triggered builds use `1.0.{build-number}-alpha+{short-sha}`
 - **Release** (`master`):
   - If tagged: uses the git tag version (e.g., `v1.2.3` → `1.2.3`)
   - If not tagged: `1.0.{build-number}`
@@ -103,7 +103,7 @@ This is controlled by the `UseProjectReferences` property in `Directory.Build.pr
 
 ### Pre-release Publishing
 
-Pre-releases are triggered by lightweight tags, so publishing does not add empty commits to `develop`. Create a tag named `pre-release-yyyymmdd-n`, incrementing `n` when publishing more than once on the same day:
+Pre-releases are triggered by lightweight tags, so publishing does not add empty commits to `develop`. Create a tag named `pre-release-yyyymmdd-n`, where `n` starts at 1 without leading zeroes. Increment `n` when publishing more than once on the same day. The tag must target a commit already contained in `origin/develop`:
 
 ```bash
 git fetch origin
@@ -112,7 +112,7 @@ git tag "$TAG" origin/develop
 git push origin "$TAG"
 ```
 
-The older `[pub-alpha]` head-commit trigger remains supported for compatibility, but tags are the preferred trigger. This publishes packages like `1.0.151-alpha+abc1234` to NuGet.
+The older `[pub-alpha]` head-commit trigger remains supported for compatibility, but tags are the preferred trigger. This publishes packages like `1.0.151-alpha.20261225.1+abc1234` to NuGet.
 
 ### Release Publishing
 ```bash
@@ -136,7 +136,7 @@ This publishes packages with version `1.2.3` and creates a GitHub release.
 
 ### Packages not publishing
 - Verify `NUGET_API_KEY` secret is set correctly and has not expired
-- For pre-releases, verify the pushed tag matches `pre-release-*` and points at the intended `develop` commit
+- For pre-releases, verify the pushed tag uses `pre-release-yyyymmdd-n` exactly and points at a commit already in `origin/develop`
 - Check the Actions tab for error messages
 - Ensure your NuGet API key has push permissions
 

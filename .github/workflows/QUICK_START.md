@@ -4,7 +4,7 @@
 
 1. **Add NuGet API Key** to GitHub Secrets as `NUGET_API_KEY`
 2. **Open a PR** → PR Validation runs build + tests
-3. **Push a `pre-release-yyyymmdd-n` tag targeting `develop`** → Pre-release packages (e.g., `1.0.151-alpha+abc1234`)
+3. **Push a `pre-release-yyyymmdd-n` tag targeting `develop`** → Pre-release packages (e.g., `1.0.151-alpha.20261225.1+abc1234`)
 4. **Push to `master`** → Release packages (e.g., `1.0.42`)
 5. **Tag on `master`** → Versioned release (e.g., `v1.2.3` → `1.2.3`)
 
@@ -44,7 +44,7 @@ dotnet pack src/contracts/CascadeEsdm.Contracts/CascadeEsdm.Contracts.csproj \
 
 Pre-releases are triggered by lightweight tags, so publishing does not add empty commits to `develop`.
 
-Create a tag named `pre-release-yyyymmdd-n`, incrementing `n` when publishing more than once on the same day:
+Create a tag named `pre-release-yyyymmdd-n`, where `n` starts at 1 without leading zeroes. Increment `n` when publishing more than once on the same day. The tag must target a commit already contained in `origin/develop`:
 
 ```bash
 git fetch origin
@@ -55,7 +55,7 @@ git push origin "$TAG"
 
 The older `[pub-alpha]` head-commit trigger remains supported for compatibility, but tags are the preferred trigger.
 
-→ Publishes `1.0.{build}-alpha+{sha}` to NuGet
+→ Publishes `1.0.{build}-alpha.{yyyymmdd}.{n}+{sha}` to NuGet
 
 ### Release
 ```bash
@@ -107,7 +107,7 @@ AIContext
 | Issue | Solution |
 |-------|----------|
 | Packages not publishing | Check `NUGET_API_KEY` secret is set and has not expired |
-| Pre-release not publishing | Ensure the pushed tag matches `pre-release-*` and points at the intended `develop` commit |
+| Pre-release not publishing | Ensure the pushed tag uses `pre-release-yyyymmdd-n` exactly and points at a commit already in `origin/develop` |
 | Build fails | Verify tests pass locally first |
 | Changes not reflected | Ensure not using `/p:UseProjectReferences=false` locally |
 | Version conflict | Increment version or use a different tag |

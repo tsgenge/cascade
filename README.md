@@ -128,7 +128,7 @@ Packages are available on [NuGet](https://www.nuget.org/packages?q=cascadeesdm).
 
 ## Publishing Packages (maintainers)
 
-Pre-releases are triggered by lightweight tags, so publishing does not add empty commits to `develop`. Create a tag named `pre-release-yyyymmdd-n`, incrementing `n` when publishing more than once on the same day:
+Pre-releases are triggered by lightweight tags, so publishing does not add empty commits to `develop`. Create a tag named `pre-release-yyyymmdd-n`, where `n` starts at 1 without leading zeroes. Increment `n` when publishing more than once on the same day. The tag must target a commit already contained in `origin/develop`:
 
 ```bash
 git fetch origin
