@@ -126,6 +126,21 @@ Packages are available on [NuGet](https://www.nuget.org/packages?q=cascadeesdm).
 
 ---
 
+## Publishing Packages (maintainers)
+
+Pre-releases are triggered by lightweight tags, so publishing does not add empty commits to `develop`. Create a tag named `pre-release-yyyymmdd-n`, where `n` starts at 1 without leading zeroes. Increment `n` when publishing more than once on the same day. The tag must target a commit already contained in `origin/develop`:
+
+```bash
+git fetch origin
+TAG=pre-release-$(date +%Y%m%d)-1
+git tag "$TAG" origin/develop
+git push origin "$TAG"
+```
+
+The older `[pub-alpha]` head-commit trigger remains supported for compatibility, but tags are the preferred trigger. Stable releases publish on every push to `master`. See [.github/workflows/QUICK_START.md](.github/workflows/QUICK_START.md) for the full release workflow.
+
+---
+
 ## Contributing
 
 Issues and discussions welcome via [GitHub](https://github.com/tsgenge/cascade). Pull requests considered — open an issue first to discuss intent.

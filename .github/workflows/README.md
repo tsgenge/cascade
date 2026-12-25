@@ -3,7 +3,7 @@
 This directory contains GitHub Actions workflows for validating pull requests and publishing the Cascade Event Sourcing framework to NuGet.
 
 Branch model:
-- **`develop`** → pre-release (alpha) packages
+- **`pre-release-yyyymmdd-n` tag targeting `develop`** → pre-release (alpha) packages
 - **`master`** → release packages
 - **Pull requests** → validated by the PR Validation workflow (build + test)
 
@@ -24,11 +24,12 @@ Builds, tests, and publishes packages on pushes to the long-lived branches. It d
 
 **Triggers:**
 - Push to `master` or `develop`
+- Push of a `pre-release-*` tag
 - Manual workflow dispatch
 
 **Jobs:**
 1. **build-and-test**: Builds the solution and runs all tests
-2. **publish-prerelease**: Publishes pre-release packages on push to `develop`
+2. **publish-prerelease**: Publishes pre-release packages when a `pre-release-*` tag is pushed; the legacy `[pub-alpha]` head-commit trigger on `develop` remains supported
 3. **publish-release**: Publishes release packages on push to `master`
 
 ### `publish-packages.yml` (Reusable Workflow)
@@ -38,7 +39,7 @@ A reusable workflow (called via `workflow_call`) that handles packaging and publ
 - `is-prerelease`: Boolean flag to determine if this is a pre-release build
 
 **Version Strategy:**
-- **Pre-release** (`develop`): `1.0.0-alpha.{build-number}+{short-sha}`
+- **Pre-release** (`develop`): `1.0.{build-number}-alpha.{yyyymmdd}.{n}+{short-sha}` for tag-triggered builds; legacy `[pub-alpha]` branch-triggered builds use `1.0.{build-number}-alpha+{short-sha}`
 - **Release** (`master`):
   - If tagged: uses the git tag version (e.g., `v1.2.3` → `1.2.3`)
   - If not tagged: `1.0.{build-number}`
@@ -101,14 +102,17 @@ This is controlled by the `UseProjectReferences` property in `Directory.Build.pr
 ## Testing the Workflow
 
 ### Pre-release Publishing
+
+Pre-releases are triggered by lightweight tags, so publishing does not add empty commits to `develop`. Create a tag named `pre-release-yyyymmdd-n`, where `n` starts at 1 without leading zeroes. Increment `n` when publishing more than once on the same day. The tag must target a commit already contained in `origin/develop`:
+
 ```bash
-git checkout develop
-# Make changes
-git commit -m "Test pre-release"
-git push origin develop
+git fetch origin
+TAG=pre-release-$(date +%Y%m%d)-1
+git tag "$TAG" origin/develop
+git push origin "$TAG"
 ```
 
-This publishes packages like `1.0.0-alpha.42+abc1234` to NuGet.
+The older `[pub-alpha]` head-commit trigger remains supported for compatibility, but tags are the preferred trigger. This publishes packages like `1.0.151-alpha.20261225.1+abc1234` to NuGet.
 
 ### Release Publishing
 ```bash
@@ -131,7 +135,8 @@ This publishes packages with version `1.2.3` and creates a GitHub release.
 ## Troubleshooting
 
 ### Packages not publishing
-- Verify `NUGET_API_KEY` secret is set correctly
+- Verify `NUGET_API_KEY` secret is set correctly and has not expired
+- For pre-releases, verify the pushed tag uses `pre-release-yyyymmdd-n` exactly and points at a commit already in `origin/develop`
 - Check the Actions tab for error messages
 - Ensure your NuGet API key has push permissions
 

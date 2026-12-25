@@ -35,8 +35,13 @@ jobs:
         id: version-prerelease
         run: |
           SHORT_SHA=$(git rev-parse --short HEAD)
-          BUILD_NUMBER=$(git rev-list --count develop)
-          VERSION="${{ env.VERSION_MAJOR }}.${{ env.VERSION_MINOR }}.$BUILD_NUMBER-alpha+$SHORT_SHA"
+          BUILD_NUMBER=$(git rev-list --count HEAD)
+          TAG_NAME="${GITHUB_REF_NAME}"
+          PRERELEASE_VERSION="alpha"
+          if [[ "$TAG_NAME" =~ ^pre-release-([0-9]{8})-([1-9][0-9]*)$ ]]; then
+            PRERELEASE_VERSION="alpha.${BASH_REMATCH[1]}.${BASH_REMATCH[2]}"
+          fi
+          VERSION="${{ env.VERSION_MAJOR }}.${{ env.VERSION_MINOR }}.$BUILD_NUMBER-$PRERELEASE_VERSION+$SHORT_SHA"
           echo "version=$VERSION" >> $GITHUB_OUTPUT
           echo "📦 Pre-release version: $VERSION"
 
@@ -44,10 +49,11 @@ jobs:
         if: ${{ !inputs.is-prerelease }}
         id: version-release
         run: |
-          if git describe --tags --exact-match 2>/dev/null; then
-            VERSION=$(git describe --tags --exact-match | sed 's/^v//')
+          TAG=$(git describe --tags --exact-match --match 'v[0-9]*' 2>/dev/null || true)
+          if [ -n "$TAG" ]; then
+            VERSION="${TAG#v}"
           else
-            BUILD_NUMBER=$(git rev-list --count master)
+            BUILD_NUMBER=$(git rev-list --count HEAD)
             VERSION="${{ env.VERSION_MAJOR }}.${{ env.VERSION_MINOR }}.$BUILD_NUMBER"
           fi
           echo "version=$VERSION" >> $GITHUB_OUTPUT

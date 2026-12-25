@@ -4,7 +4,7 @@
 
 1. **Add NuGet API Key** to GitHub Secrets as `NUGET_API_KEY`
 2. **Open a PR** → PR Validation runs build + tests
-3. **Push to `develop`** → Pre-release packages (e.g., `1.0.0-alpha.42+abc1234`)
+3. **Push a `pre-release-yyyymmdd-n` tag targeting `develop`** → Pre-release packages (e.g., `1.0.151-alpha.20261225.1+abc1234`)
 4. **Push to `master`** → Release packages (e.g., `1.0.42`)
 5. **Tag on `master`** → Versioned release (e.g., `v1.2.3` → `1.2.3`)
 
@@ -41,13 +41,21 @@ dotnet pack src/contracts/CascadeEsdm.Contracts/CascadeEsdm.Contracts.csproj \
 ## Publishing Workflow
 
 ### Pre-release (alpha)
+
+Pre-releases are triggered by lightweight tags, so publishing does not add empty commits to `develop`.
+
+Create a tag named `pre-release-yyyymmdd-n`, where `n` starts at 1 without leading zeroes. Increment `n` when publishing more than once on the same day. The tag must target a commit already contained in `origin/develop`:
+
 ```bash
-git checkout develop
-git add .
-git commit -m "Add new feature"
-git push origin develop
+git fetch origin
+TAG=pre-release-$(date +%Y%m%d)-1
+git tag "$TAG" origin/develop
+git push origin "$TAG"
 ```
-→ Publishes `1.0.0-alpha.{build}+{sha}` to NuGet
+
+The older `[pub-alpha]` head-commit trigger remains supported for compatibility, but tags are the preferred trigger.
+
+→ Publishes `1.0.{build}-alpha.{yyyymmdd}.{n}+{sha}` to NuGet
 
 ### Release
 ```bash
@@ -98,7 +106,8 @@ AIContext
 
 | Issue | Solution |
 |-------|----------|
-| Packages not publishing | Check `NUGET_API_KEY` secret is set |
+| Packages not publishing | Check `NUGET_API_KEY` secret is set and has not expired |
+| Pre-release not publishing | Ensure the pushed tag uses `pre-release-yyyymmdd-n` exactly and points at a commit already in `origin/develop` |
 | Build fails | Verify tests pass locally first |
 | Changes not reflected | Ensure not using `/p:UseProjectReferences=false` locally |
 | Version conflict | Increment version or use a different tag |
@@ -115,5 +124,5 @@ AIContext
 
 1. Update package metadata in `Directory.Build.props`
 2. Add `NUGET_API_KEY` to GitHub Secrets
-3. Test by pushing to `develop` (prerelease) or `master` (release)
+3. Test by pushing a `pre-release-yyyymmdd-n` tag (prerelease) or pushing to `master` (release)
 4. Monitor GitHub Actions for build status
