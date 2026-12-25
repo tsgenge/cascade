@@ -60,15 +60,17 @@ Packages are built and published in dependency order:
 
 ## Setup Instructions
 
-### 1. Configure NuGet API Key
+### 1. Configure NuGet Trusted Publishing
 
-Add your NuGet API key as a repository secret:
+Publishing uses GitHub OIDC trusted publishing. The workflow exchanges the GitHub OIDC token for a short-lived NuGet API key immediately before pushing, so no long-lived NuGet API key secret is required.
 
-1. Go to your repository on GitHub
-2. Navigate to **Settings** → **Secrets and variables** → **Actions**
-3. Click **New repository secret**
-4. Name: `NUGET_API_KEY`
-5. Value: Your NuGet API key from https://www.nuget.org/account/apikeys
+Create a trusted publishing policy on nuget.org with:
+
+- Repository Owner: `tsgenge`
+- Repository: `cascade`
+- Workflow File: `publish-packages.yml`
+
+The workflow authenticates as the NuGet user `TimGenge`.
 
 ### 2. Update Package Metadata
 
@@ -135,10 +137,10 @@ This publishes packages with version `1.2.3` and creates a GitHub release.
 ## Troubleshooting
 
 ### Packages not publishing
-- Verify `NUGET_API_KEY` secret is set correctly and has not expired
+- Verify the NuGet trusted publishing policy matches repository owner `tsgenge`, repository `cascade`, and workflow file `publish-packages.yml`
 - For pre-releases, verify the pushed tag uses `pre-release-yyyymmdd-n` exactly and points at a commit already in `origin/develop`
 - Check the Actions tab for error messages
-- Ensure your NuGet API key has push permissions
+- Ensure the trusted publishing policy covers the packages being pushed
 
 ### Version conflicts
 - The workflow uses `--skip-duplicate` to avoid errors when re-pushing the same version

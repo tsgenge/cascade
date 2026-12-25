@@ -2,7 +2,7 @@
 
 ## TL;DR
 
-1. **Add NuGet API Key** to GitHub Secrets as `NUGET_API_KEY`
+1. **Configure NuGet Trusted Publishing** for `tsgenge/cascade` using workflow file `publish-packages.yml`
 2. **Open a PR** → PR Validation runs build + tests
 3. **Push a `pre-release-yyyymmdd-n` tag targeting `develop`** → Pre-release packages (e.g., `1.0.151-alpha.20261225.1+abc1234`)
 4. **Push to `master`** → Release packages (e.g., `1.0.42`)
@@ -106,7 +106,7 @@ AIContext
 
 | Issue | Solution |
 |-------|----------|
-| Packages not publishing | Check `NUGET_API_KEY` secret is set and has not expired |
+| Packages not publishing | Check the NuGet trusted publishing policy matches `tsgenge/cascade` and `publish-packages.yml` |
 | Pre-release not publishing | Ensure the pushed tag uses `pre-release-yyyymmdd-n` exactly and points at a commit already in `origin/develop` |
 | Build fails | Verify tests pass locally first |
 | Changes not reflected | Ensure not using `/p:UseProjectReferences=false` locally |

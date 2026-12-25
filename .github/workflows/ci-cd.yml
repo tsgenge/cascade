@@ -104,6 +104,9 @@ jobs:
   publish-prerelease:
     name: Publish Pre-release
     needs: test
+    permissions:
+      contents: write
+      id-token: write
     if: >-
       github.event_name == 'push' &&
       (
@@ -118,6 +121,9 @@ jobs:
   publish-release:
     name: Publish Release
     needs: test
+    permissions:
+      contents: write
+      id-token: write
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     uses: ./.github/workflows/publish-packages.yml
     with:
