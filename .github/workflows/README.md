@@ -3,7 +3,7 @@
 This directory contains GitHub Actions workflows for validating pull requests and publishing the Cascade Event Sourcing framework to NuGet.
 
 Branch model:
-- **`develop`** → pre-release (alpha) packages
+- **`develop` with `[pub-alpha]` in the head commit message** → pre-release (alpha) packages
 - **`master`** → release packages
 - **Pull requests** → validated by the PR Validation workflow (build + test)
 
@@ -28,7 +28,7 @@ Builds, tests, and publishes packages on pushes to the long-lived branches. It d
 
 **Jobs:**
 1. **build-and-test**: Builds the solution and runs all tests
-2. **publish-prerelease**: Publishes pre-release packages on push to `develop`
+2. **publish-prerelease**: Publishes pre-release packages on push to `develop` only when the head commit message contains `[pub-alpha]`
 3. **publish-release**: Publishes release packages on push to `master`
 
 ### `publish-packages.yml` (Reusable Workflow)
@@ -38,7 +38,7 @@ A reusable workflow (called via `workflow_call`) that handles packaging and publ
 - `is-prerelease`: Boolean flag to determine if this is a pre-release build
 
 **Version Strategy:**
-- **Pre-release** (`develop`): `1.0.0-alpha.{build-number}+{short-sha}`
+- **Pre-release** (`develop`): `1.0.{build-number}-alpha+{short-sha}`
 - **Release** (`master`):
   - If tagged: uses the git tag version (e.g., `v1.2.3` → `1.2.3`)
   - If not tagged: `1.0.{build-number}`
@@ -101,14 +101,17 @@ This is controlled by the `UseProjectReferences` property in `Directory.Build.pr
 ## Testing the Workflow
 
 ### Pre-release Publishing
+
+A push to `develop` only publishes when the **head commit message contains `[pub-alpha]`**. To trigger a pre-release without changing code:
+
 ```bash
 git checkout develop
-# Make changes
-git commit -m "Test pre-release"
+git pull origin develop
+git commit --allow-empty -m "chore: trigger prerelease [pub-alpha]"
 git push origin develop
 ```
 
-This publishes packages like `1.0.0-alpha.42+abc1234` to NuGet.
+For a feature commit, include `[pub-alpha]` in that commit message instead. This publishes packages like `1.0.151-alpha+abc1234` to NuGet.
 
 ### Release Publishing
 ```bash
@@ -131,7 +134,8 @@ This publishes packages with version `1.2.3` and creates a GitHub release.
 ## Troubleshooting
 
 ### Packages not publishing
-- Verify `NUGET_API_KEY` secret is set correctly
+- Verify `NUGET_API_KEY` secret is set correctly and has not expired
+- For pre-releases, verify the `develop` head commit message contains `[pub-alpha]`
 - Check the Actions tab for error messages
 - Ensure your NuGet API key has push permissions
 

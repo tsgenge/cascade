@@ -126,6 +126,21 @@ Packages are available on [NuGet](https://www.nuget.org/packages?q=cascadeesdm).
 
 ---
 
+## Publishing Packages (maintainers)
+
+Pre-releases are opt-in: a push to `develop` publishes only when the **head commit message contains `[pub-alpha]`**. To publish an alpha without changing code:
+
+```bash
+git checkout develop
+git pull origin develop
+git commit --allow-empty -m "chore: trigger prerelease [pub-alpha]"
+git push origin develop
+```
+
+Stable releases publish on every push to `master`. See [.github/workflows/QUICK_START.md](.github/workflows/QUICK_START.md) for the full release workflow.
+
+---
+
 ## Contributing
 
 Issues and discussions welcome via [GitHub](https://github.com/tsgenge/cascade). Pull requests considered — open an issue first to discuss intent.
