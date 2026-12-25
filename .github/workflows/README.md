@@ -70,7 +70,7 @@ Create a trusted publishing policy on nuget.org with:
 - Repository: `cascade`
 - Workflow File: `publish-packages.yml`
 
-The workflow authenticates as the NuGet user `TimGenge`.
+The workflow authenticates as the NuGet user `genget2`.
 
 ### 2. Update Package Metadata
 
