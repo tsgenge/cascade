@@ -119,6 +119,7 @@ Packages are available on [NuGet](https://www.nuget.org/packages?q=cascadeesdm).
 - [docs/PolicyListener.md](docs/PolicyListener.md) — bridging a message bus to the policy dispatcher
 - [docs/EventStreamPublisher.md](docs/EventStreamPublisher.md) — publishing the event stream to a message bus topic
 - [docs/ProjectionListener.md](docs/ProjectionListener.md) — projecting a published event topic into read-model views
+- [docs/ViewProjectionReplay.md](docs/ViewProjectionReplay.md) — discussion proposal for repairing out-of-sequence view projections
 - [docs/Querying.md](docs/Querying.md) — storage-neutral read-model querying and provider capabilities
 - [docs/CompositionUsage.md](docs/CompositionUsage.md) — composition and registration patterns
 - [docs/EventExtractor.md](docs/EventExtractor.md) — the event extractor in detail
